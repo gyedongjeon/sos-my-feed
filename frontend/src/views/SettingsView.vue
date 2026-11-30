@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import AiSettings from '../components/AiSettings.vue'
 import { CREDITS } from '../credits'
 import { t } from '../i18n'
 import { LANGUAGES } from '../languages'
@@ -90,6 +91,8 @@ async function remove(id: number) {
         </div>
       </div>
     </section>
+
+    <AiSettings />
 
     <section class="card card-border bg-base-100">
       <div class="card-body gap-4">

@@ -4,7 +4,7 @@ import type { SavedWord } from '../types'
 import { useWordsStore } from './words'
 
 const ARTICLE = { article_url: 'https://example.org/harbour', article_title: 'Boats at dawn', source: 'Example News' }
-const saved = (id: number, word: string, sentence: string): SavedWord => ({ id, word, sentence, ...ARTICLE, saved_at: `2026-11-30T10:00:0${id}Z` })
+const saved = (id: number, word: string, sentence: string): SavedWord => ({ id, word, sentence, ...ARTICLE, saved_at: `2026-11-30T10:00:0${id}Z`, explanation: null })
 const HARBOUR = saved(1, 'harbour', 'The boats left the harbour.')
 const DAWN = saved(2, 'dawn', 'They left at dawn.')
 
@@ -78,5 +78,24 @@ describe('saving a word', () => {
     await store.load()
     await store.remove(2)
     expect(store.words).toEqual([HARBOUR])
+  })
+})
+
+describe('explaining a word', () => {
+  const EXPLAINED = { headword: 'harbour', pronunciation: 'ˈhɑːbə', part_of_speech: 'noun', meaning: 'port', translation: '' }
+
+  it('gives what the model said, and shows it with the saved word from that sentence', async () => {
+    const fetchMock = backend({ 'GET /api/words': { body: [HARBOUR, DAWN] }, 'POST /api/words/explain': { body: EXPLAINED } })
+    const store = useWordsStore()
+    await store.load()
+    expect(await store.explain('harbour', HARBOUR.sentence)).toEqual(EXPLAINED)
+    expect(JSON.parse(fetchMock.mock.calls[1][1]!.body as string)).toEqual({ word: 'harbour', sentence: HARBOUR.sentence })
+    expect(store.words.map((w) => w.explanation)).toEqual([EXPLAINED, null])
+  })
+
+  it('throws what went wrong, for the place that asked to show', async () => {
+    backend({ 'POST /api/words/explain': { status: 502, body: { detail: 'No model is configured.' } } })
+    const store = useWordsStore()
+    await expect(store.explain('harbour', HARBOUR.sentence)).rejects.toThrow('Could not explain the word: No model is configured.')
   })
 })

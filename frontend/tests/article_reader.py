@@ -3,6 +3,7 @@
 Run after building the frontend, with Chrome installed:
     uv run --project backend --with playwright==1.58.0 python frontend/tests/article_reader.py
 """
+import json
 import os
 import re
 import socket
@@ -52,6 +53,14 @@ def fixture_article(url):
                 b'<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe><p>Closing.</p></article>'), url, headers
     paragraphs = [f'<p>Paragraph {i}. ' + 'Reading words. ' * 15 + '</p>' for i in range(1, 31)]
     return ('<article>' + ''.join(paragraphs) + '</article>').encode(), url, headers
+
+
+def fixture_model(system, user, **params):
+    """A model that says OK to the test request of Settings and explains any word the same way."""
+    if 'Reply with the single word OK' in system:
+        return 'OK'
+    return json.dumps(dict(headword='reading', pronunciation='/ˈriːdɪŋ/', part_of_speech='noun',
+                           meaning='the act of looking at written words', translation=''))
 
 
 def fixture_feed(url):
@@ -287,6 +296,43 @@ def check_words(page, url):
     expect(page.get_by_text('No words yet.', exact=False)).to_be_visible()
 
 
+def check_explained(page, url):
+    """With an AI model set up in Settings, a word selected is explained, and so is the saved word."""
+    page.goto(url + 'settings')
+    ai = page.get_by_role('region', name='AI model')
+    expect(ai.get_by_text('No model is set up yet.')).to_be_visible()
+    ai.get_by_label('API key').fill('test-key-1234')
+    ai.get_by_role('button', name='Save and test').click()
+    expect(ai.get_by_role('status')).to_have_text('Saved. The model answered a test request, so everything is ready.')
+    expect(ai).to_contain_text('gemini/gemini-3.1-flash-lite · key ending in 1234')
+    expect(ai.get_by_label('API key')).to_have_value('')
+
+    page.goto(url)
+    page.get_by_role('button', name='Source Long article').click()
+    dialog = page.get_by_role('dialog')
+    expect(dialog.get_by_text('Paragraph 30.', exact=False)).to_be_attached()
+    word = word_on_page(page, 'Reading', 0.3, 0.7)
+    page.mouse.dblclick(word['x'], word['y'])
+    looked_up = dialog.get_by_role('region', name='Look up a word')
+    expect(looked_up.get_by_text('the act of looking at written words')).to_be_visible()
+    expect(looked_up.get_by_text('/ˈriːdɪŋ/ · noun')).to_be_visible()
+    expect(looked_up.get_by_role('link', name='Look up in Wiktionary')).to_be_visible()
+    looked_up.get_by_role('button', name='Save to my words').click()
+    expect(looked_up.get_by_role('button', name='✓ Saved')).to_be_visible()
+    page.keyboard.press('Escape')
+    page.keyboard.press('Escape')
+    expect(dialog).to_have_count(0)
+
+    page.get_by_role('link', name='My words').click()
+    card = page.get_by_role('listitem').filter(has=page.get_by_role('heading', name='Reading'))
+    expect(card.get_by_text('the act of looking at written words')).to_be_visible()
+
+    # Removed again, the model is no longer asked.
+    page.get_by_role('link', name='Settings').click()
+    ai.get_by_role('button', name='Remove', exact=True).click()
+    expect(ai.get_by_text('No model is set up yet.')).to_be_visible()
+
+
 if __name__ == '__main__':
     with socket.socket() as probe:
         probe.bind(('127.0.0.1', 0))
@@ -295,6 +341,8 @@ if __name__ == '__main__':
     with (
         patch('app.articles.fetch_public', side_effect=fixture_article),
         patch('app.subscriptions.download', side_effect=fixture_feed),
+        patch('app.words.complete', side_effect=fixture_model),
+        patch('app.settings.complete', side_effect=fixture_model),
         sync_playwright() as playwright,
     ):
         subscribe()
@@ -312,6 +360,7 @@ if __name__ == '__main__':
             check_reader(page, address)
             check_media(page, address)
             check_words(page, address)
+            check_explained(page, address)
             browser.close()
         finally:
             server.should_exit = True

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { api } from '../api'
 import { t } from '../i18n'
-import type { SavedWord, WordToSave } from '../types'
+import type { Explanation, SavedWord, WordToSave } from '../types'
 
 /** The reader's list of words, newest first. The backend keeps it. */
 export const useWordsStore = defineStore('words', {
@@ -32,6 +32,18 @@ export const useWordsStore = defineStore('words', {
       } catch (e) {
         this.error = t('words.saveFailed', { error: (e as Error).message })
       }
+    },
+    /** What the AI model says a word means in its sentence, in the language of the pages; it is
+     * also shown with the saved words from that sentence. Throws a message for the reader. */
+    async explain(word: string, sentence: string): Promise<Explanation> {
+      let explanation: Explanation
+      try {
+        explanation = await api<Explanation>('/words/explain', { method: 'POST', json: { word, sentence } })
+      } catch (e) {
+        throw new Error(t('word.explainFailed', { error: (e as Error).message }))
+      }
+      for (const saved of this.words) if (saved.word === word && saved.sentence === sentence) saved.explanation = explanation
+      return explanation
     },
     async remove(id: number) {
       try {
