@@ -95,7 +95,8 @@ all, except those you follow already, and the ones that cannot be read are named
 saves yours the same way, for another reader or as a backup.
 
 The pages start in your system's language where they are written in it, and in English
-otherwise. The language and the theme (system, light, or dark) can be changed under Settings.
+otherwise. Your language (that of the pages, and of words explained by an AI model) and the
+theme (system, light, or dark) can be changed under Settings.
 English and Korean were written by hand; the other languages were translated by AI and have not
 been checked by a native speaker, so a text may read a little oddly (corrections are welcome).
 Messages of the backend's errors and the dialogs of the desktop app are in English.
