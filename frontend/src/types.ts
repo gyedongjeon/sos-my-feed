@@ -95,4 +95,26 @@ export interface WordToSave extends WordSource {
 export interface SavedWord extends WordToSave {
   id: number
   saved_at: string
+  /** In the language of the pages, once the AI model has explained it there. */
+  explanation: Explanation | null
+}
+
+/** The AI model that explains words. */
+export interface LLMSettings {
+  /** "<provider>/<model>" as LiteLLM names it; null when none is set up. */
+  model: string | null
+  /** "app" when saved in Settings, "env" when it comes from the LLM_MODEL environment variable. */
+  source: 'app' | 'env' | null
+  /** The last characters of the saved key; the key itself never leaves the backend. */
+  key_hint: string | null
+}
+
+/** What the AI model says a word means in its sentence, in the language of the pages. */
+export interface Explanation {
+  headword: string
+  pronunciation: string
+  part_of_speech: string
+  meaning: string
+  /** The whole sentence in the language of the pages; empty when it is already in it. */
+  translation: string
 }

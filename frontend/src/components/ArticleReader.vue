@@ -7,9 +7,11 @@ import { t } from '../i18n'
 import { articleMarkdown, markdownFileName } from '../markdown'
 import { imageAddress, isTap, PAGE_GAP, pageCount, type Press, READER_THEMES, SPREAD_MIN_WIDTH, tapZone } from '../reader'
 import { useSettingsStore } from '../stores/settings'
-import type { Block, ReaderSettings, ReaderTheme } from '../types'
+import type { Block, Explanation, ReaderSettings, ReaderTheme } from '../types'
+import { useLLMStore } from '../stores/llm'
 import { useWordsStore } from '../stores/words'
 import { chosenWord, dictionaryLinks, sentenceAround } from '../words'
+import MorseSignal from './MorseSignal.vue'
 import ReaderIcon from './ReaderIcon.vue'
 import ReaderTutorial from './ReaderTutorial.vue'
 
@@ -21,6 +23,7 @@ const emit = defineEmits<{ close: [] }>()
 
 const settings = useSettingsStore()
 const words = useWordsStore()
+const llm = useLLMStore()
 const dialog = ref<HTMLDialogElement>()
 // What is seen of the pages, and all of them laid out side by side behind it.
 const view = ref<HTMLElement>()
@@ -44,6 +47,12 @@ let pressed: Press | undefined
 // The word selected on the page, offered to be looked up next to where it stands.
 const chosen = ref<{ word: string; sentence: string; left: number; top: number; bottom: number } | null>(null)
 const savingWord = ref(false)
+// What the AI model says the chosen word means, when a model is set up.
+const explained = ref<Explanation | null>(null)
+const explaining = ref(false)
+const explainError = ref('')
+// Bumped for every word chosen, so that an answer for an earlier one is not shown.
+let explainRequest = 0
 const WORD_WIDTH = 288
 const WORD_GUTTER = 16
 
@@ -104,6 +113,23 @@ function sentenceOf(range: Range, word: string): string {
   const from = before.toString().length
   const sentence = sentenceAround(block.textContent ?? '', from, from + range.toString().length)
   return sentence.toLowerCase().includes(word.toLowerCase()) ? sentence : word
+}
+
+async function explain() {
+  const at = chosen.value
+  const mine = ++explainRequest
+  explained.value = null
+  explainError.value = ''
+  if (!at || !llm.ready) return
+  explaining.value = true
+  try {
+    const answer = await words.explain(at.word, at.sentence)
+    if (mine === explainRequest) explained.value = answer
+  } catch (e) {
+    if (mine === explainRequest) explainError.value = (e as Error).message
+  } finally {
+    if (mine === explainRequest) explaining.value = false
+  }
 }
 
 /** Saves the chosen word to the list of words, or takes it off when it is there. */
@@ -199,6 +225,8 @@ const tutorialDismissed = ref(false)
 
 // The word looked up stays with its page.
 watch(page, () => (chosen.value = null))
+// Another word chosen is explained in its turn.
+watch(() => chosen.value && `${chosen.value.word}\n${chosen.value.sentence}`, explain)
 
 watch(
   [blocks, broken, status, spread, () => [settings.reader.size, settings.reader.lineHeight, settings.reader.marginV, settings.reader.marginH]],
@@ -213,6 +241,7 @@ onMounted(async () => {
   hideMenu = setTimeout(() => (menuShown.value = false), MENU_GLIMPSE_MS)
   document.addEventListener('selectionchange', selectionChanged)
   void words.load()
+  void llm.load()
   try {
     const text = await api<{ blocks: Block[] }>('/article', {
       method: 'POST',
@@ -320,11 +349,28 @@ onUnmounted(() => {
     >
       <div class="card-body gap-3 p-4">
         <div class="flex items-start justify-between gap-2">
-          <p class="text-lg font-semibold leading-snug">{{ chosen.word }}</p>
+          <p class="text-lg font-semibold leading-snug">{{ explained?.headword || chosen.word }}</p>
           <button class="btn btn-ghost btn-circle btn-xs" :aria-label="t('word.close')" @click="closeWord">
             <ReaderIcon name="x" />
           </button>
         </div>
+        <p v-if="explaining" class="flex items-center gap-2 text-base-content/60">
+          <MorseSignal animated /> {{ t('word.explaining') }}
+        </p>
+        <div v-else-if="explainError" role="alert" class="alert alert-error alert-soft p-2 text-xs">
+          {{ explainError }}
+          <button class="btn btn-xs" @click="explain">{{ t('word.tryAgain') }}</button>
+        </div>
+        <div v-else-if="explained" class="grid gap-1">
+          <p v-if="explained.pronunciation || explained.part_of_speech" class="text-base-content/60">
+            <span v-if="explained.pronunciation">/{{ explained.pronunciation }}/</span>
+            <span v-if="explained.pronunciation && explained.part_of_speech"> · </span>
+            <span v-if="explained.part_of_speech">{{ explained.part_of_speech }}</span>
+          </p>
+          <p class="font-medium">{{ explained.meaning }}</p>
+          <p v-if="explained.translation" class="text-base-content/70">{{ explained.translation }}</p>
+        </div>
+        <p v-else-if="!llm.ready" class="text-xs text-base-content/60">{{ t('word.setUp') }}</p>
         <div class="flex flex-wrap gap-2">
           <a class="btn btn-sm btn-soft btn-primary" :href="links.wiktionary" target="_blank" rel="noreferrer">
             <ReaderIcon name="external" /> {{ t('word.wiktionary') }}

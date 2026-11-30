@@ -1,10 +1,12 @@
 """FastAPI entry point."""
 
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
+from . import llm
 from .articles import router as articles_router
 from .db import init_db
 from .opml import router as opml_router
@@ -17,6 +19,8 @@ from .words import router as words_router
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    # LiteLLM takes seconds to load; the app opens without waiting for it.
+    threading.Thread(target=llm.load, daemon=True).start()
     yield
 
 

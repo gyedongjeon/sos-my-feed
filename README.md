@@ -17,7 +17,7 @@ Part of the SOS series, next to [SOS My Language](https://github.com/gyedongjeon
 ## Features
 - **Popular feeds to start from**: 803 feeds in all 19 languages of the pages: well-known news sites by topic (top stories, world, business, technology, science, sports, culture), among them the English editions of outlets from Europe, Korea, Japan, and elsewhere (DW, Le Monde, Yonhap, The Korea Times, Nikkei Asia, …), and the blogs of well-known people, such as Simon Willison, Paul Krugman, or Cory Doctorow. Pick a language and your interests, tick the feeds, and subscribe to them in one go, without copying an address.
 - **One list for everything you follow**: the articles of every feed, newest first, or those of one feed, with how many of them you have not read yet. Show only the unread ones, or mark them all as read at once. New articles come in on their own while the app is open.
-- **Reading in the app, like a book**: an article opens as its text and pictures, without the page's scripts, ads, or menus, in the manner of the [Re:Leaf](https://github.com/gyedongjeon/releaf) reader: pages instead of scrolling, one or two at a time, turned with a tap on either side. Select a word to look it up in Wiktionary or on Google, or keep it in **My words** with its sentence. YouTube and Vimeo videos play in the reader; any article, and any other video, opens on the site's own page with one click.
+- **Reading in the app, like a book**: an article opens as its text and pictures, without the page's scripts, ads, or menus, in the manner of the [Re:Leaf](https://github.com/gyedongjeon/releaf) reader: pages instead of scrolling, one or two at a time, turned with a tap on either side. Select a word to look it up in Wiktionary or on Google, or, with an AI model of your choice, have it explained in its sentence; keep it in **My words** with its sentence. YouTube and Vimeo videos play in the reader; any article, and any other video, opens on the site's own page with one click.
 - **Paper to your taste**: six background colors, and the text size, line spacing, and margins you choose.
 - **Yours to keep**: the subscriptions, their articles, and your settings are stored in a file on your computer. There is no account and no server besides the one the app runs for itself.
 - **Pages in 19 languages**: English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Polish, Russian, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Hindi, and Bengali, with a light and a dark theme.
@@ -100,6 +100,13 @@ English and Korean were written by hand; the other languages were translated by 
 been checked by a native speaker, so a text may read a little oddly (corrections are welcome).
 Messages of the backend's errors and the dialogs of the desktop app are in English.
 
+Optionally, an AI model can explain the words you look up. Under Settings → **AI model**, choose
+a provider (Google Gemini, Anthropic Claude, OpenAI, OpenRouter, or another that
+[LiteLLM](https://docs.litellm.ai/docs/providers) supports), a model, and paste your API key, then
+**Save and test**. The key is stored only in the app's database on your computer and is sent only
+to that provider, with the word and its sentence. Without a model, a word is looked up in
+Wiktionary or on Google instead, and can still be saved to **My words**.
+
 ## How it works
 ![An article open in the reader of SOS My Feed: two pages side by side on sepia paper, with the menu at the bottom](docs/images/reader.png)
 
@@ -129,10 +136,14 @@ Messages of the backend's errors and the dialogs of the desktop app are in Engli
   it in the middle of the page, or hold it on a touch screen) and a card next to it opens it in
   Wiktionary, in the language of the pages, or searches Google for its meaning, in your browser.
   The page is not turned; Escape or a tap beside the card puts it away.
+  With an AI model set up, the card also shows what the word means in its sentence, in the
+  language of the pages: its dictionary form (or the phrase it is part of, such as "give up"), its
+  pronunciation and part of speech, and the sentence translated. A word is explained once in each
+  sentence and language; the explanation is kept and shown again in **My words**.
 - **My words**: **Save to my words** on that card keeps the word with the sentence it stood in
   and the article it came from (pressed again, it takes the word off). **My words** in the top
   menu lists them, newest first, with the word marked in its sentence and a link to the article;
-  ✕ removes one. The list is kept in the app's database, apart from the feeds, so a word stays
+  ✕ removes one; **Explain** asks the model about a word saved before it was set up. The list is kept in the app's database, apart from the feeds, so a word stays
   after its article has left its feed.
 - **Turning pages**: tap or click the left or right fifth of the window, or use the arrow keys,
   Page Up and Page Down, or the space bar. A tap in the middle shows or hides the menu at the
@@ -160,6 +171,8 @@ frontend in separate terminals, then open http://localhost:5173.
 # Backend (http://127.0.0.1:8000)
 cd backend
 uv run uvicorn app.main:app --reload
+# or, with a model and key from backend/.env.local (copied from backend/.env.example):
+uv run --env-file .env.local uvicorn app.main:app --reload
 
 # Frontend (http://localhost:5173)
 cd frontend
@@ -192,7 +205,15 @@ cd frontend && npm test         # unit tests (Vitest)
 cd desktop && npm test          # unit tests (Vitest)
 ```
 
-The backend tests never reach the network: feeds and articles are read from fixtures.
+The backend tests never reach the network: feeds and articles are read from fixtures, and the
+AI model is mocked. A few tests ask a real model (Gemini by default, or `LLM_MODEL`); they run
+only when asked for, with a key:
+
+```bash
+cd backend && uv run --env-file .env.local pytest -m live
+```
+
+In CI they run in a job of their own, with the `GEMINI_API_KEY` secret of the repository.
 
 One more test reads articles in Chrome against the built frontend and the real backend, since
 turning pages depends on the browser's layout:
@@ -221,7 +242,7 @@ for each other language (`ko.ts`, `ja.ts`, `zh-Hans.ts`, ...) the same keys in t
 A page must not contain a fixed text: use `t('key')`.
 
 ## Structure
-- `backend/` — FastAPI app. Everything it stores lives in `backend/data/` (git-ignored): the SQLite file `app.db` (subscriptions, their articles, and settings).
+- `backend/` — FastAPI app. Everything it stores lives in `backend/data/` (git-ignored): the SQLite file `app.db` (subscriptions, their articles, settings, the AI model and its key, and the saved words with their explanations).
 - `frontend/` — Vue 3 app; `src/catalog.ts` lists the popular feeds (each read and found current on 2026-11-26; a feed that stops working is taken out); `src/i18n/` holds the texts of the pages in each language they are written in; `/api` requests are proxied to the backend by Vite. Once built (`npm run build`), the backend serves it too, so http://127.0.0.1:8000 alone runs the whole app.
 - `desktop/` — Electron shell that starts the backend and shows the app in a window.
 
