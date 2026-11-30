@@ -55,6 +55,18 @@ CREATE TABLE IF NOT EXISTS saved_words (
     saved_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     UNIQUE (word, sentence, article_url)
 );
+
+-- What the AI model said a word means in a sentence, in a language of the pages, so that a word
+-- is asked for once in each sentence and language. Kept apart from `saved_words`: a word can be
+-- explained without being saved, and saved without a model.
+CREATE TABLE IF NOT EXISTS word_explanations (
+    language TEXT NOT NULL,
+    word TEXT NOT NULL,
+    sentence TEXT NOT NULL,
+    -- The explanation as JSON (`Explanation` in words.py).
+    explained TEXT NOT NULL,
+    PRIMARY KEY (language, word, sentence)
+);
 """
 
 

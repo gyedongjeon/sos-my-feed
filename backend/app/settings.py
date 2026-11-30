@@ -46,6 +46,21 @@ class Settings(BaseModel):
         return minutes
 
 
+# The languages of the pages by their English names, as a model is told them.
+LANGUAGE_NAMES = {
+    "en": "English", "ko": "Korean", "ja": "Japanese", "zh-Hans": "Simplified Chinese",
+    "zh-Hant": "Traditional Chinese", "es": "Spanish", "fr": "French", "de": "German",
+    "it": "Italian", "pt": "Portuguese", "pl": "Polish", "ru": "Russian", "uk": "Ukrainian",
+    "tr": "Turkish", "vi": "Vietnamese", "th": "Thai", "id": "Indonesian", "hi": "Hindi",
+    "bn": "Bengali",
+}
+
+
+def page_language() -> str:
+    """The code of the language the pages are shown in; English until one is chosen."""
+    return get_settings().language or "en"
+
+
 @router.get("/settings", response_model=Settings)
 def get_settings() -> Settings:
     with get_connection() as conn:
