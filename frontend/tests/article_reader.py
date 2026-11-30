@@ -201,6 +201,71 @@ def check_media(page, url):
     expect(dialog).to_have_count(0)
 
 
+def word_on_page(page, word, left, right):
+    """The middle of the first `word` on the page shown, between `left` and `right` of the way across."""
+    return page.evaluate('''([word, left, right]) => {
+        const sheet = document.querySelector("dialog article")
+        const walker = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            for (let at = node.data.indexOf(word); at >= 0; at = node.data.indexOf(word, at + 1)) {
+                const range = document.createRange()
+                range.setStart(node, at)
+                range.setEnd(node, at + word.length)
+                const box = range.getBoundingClientRect()
+                if (box.left >= innerWidth * left && box.right <= innerWidth * right && box.top > 0 && box.bottom < innerHeight)
+                    return { x: box.left + box.width / 2, y: box.top + box.height / 2, left: box.left, right: box.right }
+            }
+        }
+        return null
+    }''', [word, left, right])
+
+
+def check_words(page, url):
+    """A word selected in an article is looked up in Wiktionary or on Google, without turning the page."""
+    page.goto(url)
+    page.get_by_role('button', name='Source Long article').click()
+    dialog = page.get_by_role('dialog')
+    counter = dialog.locator('.counter')
+    expect(dialog.get_by_text('Paragraph 30.', exact=False)).to_be_attached()
+    expect(counter).to_have_text(re.compile(r'^1 / \d+$'))
+    looked_up = dialog.get_by_role('region', name='Look up a word')
+
+    # A double click on a word in the middle of the page selects it and offers where to look it up.
+    word = word_on_page(page, 'Reading', 0.3, 0.7)
+    page.mouse.dblclick(word['x'], word['y'])
+    expect(looked_up).to_be_visible()
+    expect(looked_up.get_by_text('Reading', exact=True)).to_be_visible()
+    wiktionary = looked_up.get_by_role('link', name='Look up in Wiktionary')
+    expect(wiktionary).to_have_attribute('href', 'https://en.wiktionary.org/w/index.php?search=Reading&go=Go')
+    expect(wiktionary).to_have_attribute('target', '_blank')
+    google = looked_up.get_by_role('link', name='Search on Google')
+    expect(google).to_have_attribute('href', 'https://www.google.com/search?q=Reading+meaning&hl=en')
+    expect(counter).to_have_text(re.compile(r'^1 / '))
+
+    # Escape puts it away first; the article stays open.
+    page.keyboard.press('Escape')
+    expect(looked_up).to_have_count(0)
+    expect(dialog).to_be_visible()
+
+    # A word dragged over near the right edge is looked up too, and the page is not turned.
+    word = word_on_page(page, 'words', 0.8, 1)
+    page.mouse.move(word['left'] + 1, word['y'])
+    page.mouse.down()
+    page.mouse.move(word['right'] - 1, word['y'], steps=5)
+    page.mouse.up()
+    expect(looked_up.get_by_text('words', exact=True)).to_be_visible()
+    expect(counter).to_have_text(re.compile(r'^1 / '))
+
+    # A tap beside it puts it away, as a tap beside any menu does, without turning the page.
+    tap(page, 0.9)
+    expect(looked_up).to_have_count(0)
+    expect(counter).to_have_text(re.compile(r'^1 / '))
+    tap(page, 0.9)
+    expect(counter).to_have_text(re.compile(r'^2 / '))
+    page.keyboard.press('Escape')
+    expect(dialog).to_have_count(0)
+
+
 if __name__ == '__main__':
     with socket.socket() as probe:
         probe.bind(('127.0.0.1', 0))
@@ -225,6 +290,7 @@ if __name__ == '__main__':
             page = browser.new_page(viewport=dict(width=990, height=750))
             check_reader(page, address)
             check_media(page, address)
+            check_words(page, address)
             browser.close()
         finally:
             server.should_exit = True

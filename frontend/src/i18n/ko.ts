@@ -82,6 +82,12 @@ const ko: Record<MessageKey, string> = {
   'reader.tutorial.skip': '다시 보지 않기',
   'reader.tutorial.close': '안내 닫기',
 
+  'word.title': '단어 찾기',
+  'word.close': '단어 찾기 닫기',
+  'word.wiktionary': 'Wiktionary에서 찾기',
+  'word.google': 'Google에서 검색',
+  'word.searchQuery': '{word} 뜻',
+
   'settings.title': '설정',
   'settings.language': '표시 언어',
   'settings.theme': '화면 테마',

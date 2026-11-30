@@ -8,6 +8,7 @@ import { articleMarkdown, markdownFileName } from '../markdown'
 import { imageAddress, isTap, PAGE_GAP, pageCount, type Press, READER_THEMES, SPREAD_MIN_WIDTH, tapZone } from '../reader'
 import { useSettingsStore } from '../stores/settings'
 import type { Block, ReaderSettings, ReaderTheme } from '../types'
+import { chosenWord, dictionaryLinks } from '../words'
 import ReaderIcon from './ReaderIcon.vue'
 import ReaderTutorial from './ReaderTutorial.vue'
 
@@ -38,6 +39,11 @@ let observer: ResizeObserver | undefined
 let hideMenu: ReturnType<typeof setTimeout> | undefined
 let pressed: Press | undefined
 
+// The word selected on the page, offered to be looked up next to where it stands.
+const chosen = ref<{ word: string; left: number; top: number; bottom: number } | null>(null)
+const WORD_WIDTH = 288
+const WORD_GUTTER = 16
+
 const THEMES = Object.keys(READER_THEMES) as ReaderTheme[]
 // The menu is in sight for this long when an article opens, so that it is known to be there.
 const MENU_GLIMPSE_MS = 3000
@@ -45,6 +51,18 @@ const MENU_GLIMPSE_MS = 3000
 const colours = computed(() => READER_THEMES[settings.reader.theme])
 // Two pages side by side need room; a narrow window shows one whatever was chosen.
 const spread = computed(() => settings.reader.pages === 2 && width.value >= SPREAD_MIN_WIDTH)
+const links = computed(() =>
+  chosen.value ? dictionaryLinks(chosen.value.word, settings.language, t('word.searchQuery', { word: chosen.value.word })) : null,
+)
+// Below the word, or above it when there is no room below; never off the side of the window.
+const wordPlace = computed(() => {
+  const at = chosen.value
+  if (!at) return {}
+  const left = Math.max(WORD_GUTTER, Math.min(at.left, window.innerWidth - WORD_WIDTH - WORD_GUTTER))
+  return window.innerHeight - at.bottom > 180
+    ? { left: `${left}px`, top: `${at.bottom + 6}px` }
+    : { left: `${left}px`, bottom: `${window.innerHeight - at.top + 6}px` }
+})
 
 function turn(to: number) {
   page.value = Math.min(total.value, Math.max(1, to))
@@ -55,6 +73,29 @@ function paginate() {
   width.value = view.value.clientWidth
   total.value = pageCount(sheet.value.scrollWidth, width.value)
   turn(page.value)
+}
+
+/** Offers to look up the word selected on the page, if a word is selected there. */
+function pickWord(): boolean {
+  const selection = window.getSelection()
+  if (!selection || selection.isCollapsed || !selection.rangeCount) return false
+  const range = selection.getRangeAt(0)
+  if (!sheet.value?.contains(range.commonAncestorContainer)) return false
+  const word = chosenWord(selection.toString())
+  if (!word) return false
+  const box = range.getBoundingClientRect()
+  chosen.value = { word, left: box.left, top: box.top, bottom: box.bottom }
+  return true
+}
+
+function closeWord() {
+  chosen.value = null
+  window.getSelection()?.removeAllRanges()
+}
+
+// A word selected by holding it, as on a touch screen, is offered once it is let go.
+function selectionChanged() {
+  if (!pressed) pickWord()
 }
 
 function toggleMenu() {
@@ -77,11 +118,12 @@ function keydown(event: KeyboardEvent) {
   turn(page.value + (forward ? 1 : -1))
 }
 
-// Escape closes the settings first, and the reader only after.
+// Escape closes the settings or the word looked up first, and the reader only after.
 function cancel(event: Event) {
-  if (!settingsShown.value) return
+  if (!settingsShown.value && !chosen.value) return
   event.preventDefault()
-  settingsShown.value = false
+  if (chosen.value) closeWord()
+  else settingsShown.value = false
 }
 
 const onControls = (event: Event) => !!(event.target as HTMLElement).closest('[data-reader-ui]')
@@ -93,8 +135,12 @@ function pointerdown(event: PointerEvent) {
 function pointerup(event: PointerEvent) {
   const down = pressed
   pressed = undefined
-  if (!down || onControls(event) || !isTap(down, { x: event.clientX, y: event.clientY, time: event.timeStamp })) return
-  // A tap beside the open settings puts them away, as a tap beside any menu does.
+  if (!down || onControls(event)) return
+  // A word selected (dragged over, or clicked twice) is offered to be looked up, and the page stays.
+  if (pickWord()) return
+  if (!isTap(down, { x: event.clientX, y: event.clientY, time: event.timeStamp })) return
+  // A tap beside the open settings or word puts them away, as a tap beside any menu does.
+  if (chosen.value) return closeWord()
   if (settingsShown.value) return void (settingsShown.value = false)
   const zone = tapZone(event.clientX, window.innerWidth)
   if (zone === 'menu') toggleMenu()
@@ -123,6 +169,9 @@ function tutorialDone(seen: boolean) {
 // Closed without "don't show again": gone for this article, back for the next.
 const tutorialDismissed = ref(false)
 
+// The word looked up stays with its page.
+watch(page, () => (chosen.value = null))
+
 watch(
   [blocks, broken, status, spread, () => [settings.reader.size, settings.reader.lineHeight, settings.reader.marginV, settings.reader.marginH]],
   paginate,
@@ -134,6 +183,7 @@ onMounted(async () => {
   observer = new ResizeObserver(paginate)
   if (view.value) observer.observe(view.value)
   hideMenu = setTimeout(() => (menuShown.value = false), MENU_GLIMPSE_MS)
+  document.addEventListener('selectionchange', selectionChanged)
   try {
     const text = await api<{ blocks: Block[] }>('/article', {
       method: 'POST',
@@ -153,6 +203,7 @@ onUnmounted(() => {
   controller.abort()
   observer?.disconnect()
   clearTimeout(hideMenu)
+  document.removeEventListener('selectionchange', selectionChanged)
 })
 </script>
 
@@ -175,6 +226,7 @@ onUnmounted(() => {
     @close="emit('close')"
     @pointerdown="pointerdown"
     @pointerup="pointerup"
+    @pointercancel="pressed = undefined"
   >
     <div ref="view" class="view">
       <!-- Focused when the reader opens, so that the keys turn pages and the menu can hide. -->
@@ -228,6 +280,32 @@ onUnmounted(() => {
         </template>
       </article>
     </div>
+
+    <!-- The word selected, with where it can be looked up. -->
+    <section
+      v-if="chosen && links"
+      data-reader-ui
+      class="word card card-border bg-base-100 text-base-content shadow-lg"
+      :aria-label="t('word.title')"
+      :style="{ ...wordPlace, width: `min(${WORD_WIDTH}px, calc(100vw - ${2 * WORD_GUTTER}px))` }"
+    >
+      <div class="card-body gap-3 p-4">
+        <div class="flex items-start justify-between gap-2">
+          <p class="text-lg font-semibold leading-snug">{{ chosen.word }}</p>
+          <button class="btn btn-ghost btn-circle btn-xs" :aria-label="t('word.close')" @click="closeWord">
+            <ReaderIcon name="x" />
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn btn-sm btn-soft btn-primary" :href="links.wiktionary" target="_blank" rel="noreferrer">
+            <ReaderIcon name="external" /> {{ t('word.wiktionary') }}
+          </a>
+          <a class="btn btn-sm btn-soft" :href="links.google" target="_blank" rel="noreferrer">
+            <ReaderIcon name="external" /> {{ t('word.google') }}
+          </a>
+        </div>
+      </div>
+    </section>
 
     <!-- The view settings, above the menu. -->
     <section v-if="settingsShown" data-reader-ui class="settings bg-base-100 text-base-content" :aria-label="t('reader.settings')">
@@ -493,6 +571,16 @@ blockquote {
   text-align: center;
 }
 
+.word {
+  position: fixed;
+  z-index: 30;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.875rem;
+}
+.word svg {
+  width: 1rem;
+  height: 1rem;
+}
 .settings {
   position: absolute;
   bottom: 5rem;

@@ -81,6 +81,12 @@ export default {
   'reader.tutorial.skip': "Don't show again",
   'reader.tutorial.close': 'Close the guide',
 
+  'word.title': 'Look up a word',
+  'word.close': 'Close word lookup',
+  'word.wiktionary': 'Look up in Wiktionary',
+  'word.google': 'Search on Google',
+  'word.searchQuery': '{word} meaning',
+
   'settings.title': 'Settings',
   'settings.language': 'Display language',
   'settings.theme': 'Appearance',

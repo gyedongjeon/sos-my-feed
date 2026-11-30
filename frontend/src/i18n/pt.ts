@@ -83,6 +83,12 @@ const pt: Record<MessageKey, string> = {
   'reader.tutorial.skip': "Não mostrar de novo",
   'reader.tutorial.close': "Fechar o guia",
 
+  'word.title': "Procurar uma palavra",
+  'word.close': "Fechar a busca de palavra",
+  'word.wiktionary': "Procurar no Wikcionário",
+  'word.google': "Pesquisar no Google",
+  'word.searchQuery': "{word} significado",
+
   'settings.title': "Configurações",
   'settings.language': "Idioma da interface",
   'settings.theme': "Aparência",

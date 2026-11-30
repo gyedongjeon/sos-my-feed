@@ -83,6 +83,12 @@ const uk: Record<MessageKey, string> = {
   'reader.tutorial.skip': "Більше не показувати",
   'reader.tutorial.close': "Закрити підказку",
 
+  'word.title': "Знайти слово",
+  'word.close': "Закрити пошук слова",
+  'word.wiktionary': "Знайти у Вікісловнику",
+  'word.google': "Шукати в Google",
+  'word.searchQuery': "{word} значення",
+
   'settings.title': "Налаштування",
   'settings.language': "Мова інтерфейсу",
   'settings.theme': "Оформлення",

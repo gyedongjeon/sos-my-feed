@@ -83,6 +83,12 @@ const fr: Record<MessageKey, string> = {
   'reader.tutorial.skip': "Ne plus afficher",
   'reader.tutorial.close': "Fermer le guide",
 
+  'word.title': "Chercher un mot",
+  'word.close': "Fermer la recherche de mot",
+  'word.wiktionary': "Chercher dans le Wiktionnaire",
+  'word.google': "Rechercher sur Google",
+  'word.searchQuery': "{word} signification",
+
   'settings.title': "Réglages",
   'settings.language': "Langue d’affichage",
   'settings.theme': "Apparence",

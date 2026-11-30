@@ -83,6 +83,12 @@ const ja: Record<MessageKey, string> = {
   'reader.tutorial.skip': "今後表示しない",
   'reader.tutorial.close': "ガイドを閉じる",
 
+  'word.title': "単語を調べる",
+  'word.close': "単語の検索を閉じる",
+  'word.wiktionary': "Wiktionaryで調べる",
+  'word.google': "Googleで検索",
+  'word.searchQuery': "{word} 意味",
+
   'settings.title': "設定",
   'settings.language': "表示言語",
   'settings.theme': "外観",

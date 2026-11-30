@@ -83,6 +83,12 @@ const zhHans: Record<MessageKey, string> = {
   'reader.tutorial.skip': "不再显示",
   'reader.tutorial.close': "关闭指南",
 
+  'word.title': "查词",
+  'word.close': "关闭查词",
+  'word.wiktionary': "在维基词典中查找",
+  'word.google': "在 Google 上搜索",
+  'word.searchQuery': "{word} 意思",
+
   'settings.title': "设置",
   'settings.language': "显示语言",
   'settings.theme': "外观",
