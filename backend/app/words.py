@@ -9,13 +9,9 @@ from .db import get_connection
 router = APIRouter(prefix="/api")
 
 
-class WordToSave(BaseModel):
+class WordInSentence(BaseModel):
     word: str = Field(min_length=1, max_length=100)
     sentence: str = Field(min_length=1, max_length=2000)
-    article_url: str = Field(min_length=1, max_length=2000)
-    article_title: str = Field(default="", max_length=500)
-    # The feed the article came from, by its title.
-    source: str = Field(default="", max_length=500)
 
     @model_validator(mode="after")
     def word_in_sentence(self):
@@ -23,6 +19,13 @@ class WordToSave(BaseModel):
         if not self.word or self.word.lower() not in self.sentence.lower():
             raise ValueError("The word is not in the sentence.")
         return self
+
+
+class WordToSave(WordInSentence):
+    article_url: str = Field(min_length=1, max_length=2000)
+    article_title: str = Field(default="", max_length=500)
+    # The feed the article came from, by its title.
+    source: str = Field(default="", max_length=500)
 
 
 class SavedWord(BaseModel):
