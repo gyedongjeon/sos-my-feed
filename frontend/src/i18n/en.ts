@@ -128,7 +128,10 @@ export default {
   'ai.removeFailed': 'Could not remove: {error}',
 
   'settings.title': 'Settings',
-  'settings.language': 'Display language',
+  'settings.yourLanguage': 'Your language',
+  'settings.yourLanguageBody': 'The pages are shown, and words are explained and their sentences translated, in this language. Articles and the words you save stay in their own language.',
+  'settings.language': 'Language',
+  'settings.yourLanguageNote': "Starts from your browser's language. Saved as soon as you pick one. Most languages of the pages were translated by AI and have not been checked by a native speaker, so a text may read a little oddly.",
   'settings.theme': 'Appearance',
   'settings.auto': 'System',
   'settings.light': 'Light',

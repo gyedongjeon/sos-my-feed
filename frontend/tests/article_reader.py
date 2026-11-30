@@ -172,6 +172,11 @@ def check_reader(page, url):
     page.reload()
     expect(page.get_by_role('heading', name='Subscriptions')).to_be_visible()
 
+    # The reader's own language has a card of its own: the pages, and the words explained, are in it.
+    yours = page.get_by_role('region', name='Your language')
+    expect(yours.get_by_role('combobox', name='Language')).to_have_value('en')
+    expect(yours).to_contain_text('translated by AI')
+
     # The settings page credits the work the app is built with, and links the licenses it ships.
     expect(page.get_by_role('heading', name='Open source')).to_be_visible()
     expect(page.get_by_text('© 2025 Astral Software Inc.')).to_be_visible()

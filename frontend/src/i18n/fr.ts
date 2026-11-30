@@ -130,7 +130,10 @@ const fr: Record<MessageKey, string> = {
   'ai.removeFailed': "Impossible de supprimer : {error}",
 
   'settings.title': "Réglages",
-  'settings.language': "Langue d’affichage",
+  'settings.yourLanguage': "Votre langue",
+  'settings.yourLanguageBody': "Les pages, les explications de mots et les traductions de phrases sont dans cette langue. Les articles et les mots restent dans leur langue d’origine.",
+  'settings.language': "Langue",
+  'settings.yourLanguageNote': "Au départ, c’est la langue de votre navigateur. Votre choix est enregistré aussitôt. La plupart des langues des pages ont été traduites par une IA, sans relecture par un locuteur natif : un texte peut donc sembler un peu étrange.",
   'settings.theme': "Apparence",
   'settings.auto': "Système",
   'settings.light': "Clair",

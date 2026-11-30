@@ -130,7 +130,10 @@ const bn: Record<MessageKey, string> = {
   'ai.removeFailed': "সরানো যায়নি: {error}",
 
   'settings.title': "সেটিংস",
-  'settings.language': "প্রদর্শনের ভাষা",
+  'settings.yourLanguage': "আপনার ভাষা",
+  'settings.yourLanguageBody': "পেজ, শব্দের ব্যাখ্যা ও বাক্যের অনুবাদ এই ভাষায় দেখানো হয়। নিবন্ধ ও শব্দ নিজের ভাষাতেই থাকে।",
+  'settings.language': "ভাষা",
+  'settings.yourLanguageNote': "শুরুতে আপনার ব্রাউজারের ভাষা ধরা হয়। একটি বেছে নিলেই তা সংরক্ষিত হয়ে যায়। পাতাগুলোর বেশির ভাগ ভাষার অনুবাদ AI দিয়ে করা, কোনো মাতৃভাষী তা যাচাই করেননি; তাই কোনো কোনো লেখা একটু অদ্ভুত লাগতে পারে।",
   'settings.theme': "চেহারা",
   'settings.auto': "সিস্টেম অনুযায়ী",
   'settings.light': "হালকা",

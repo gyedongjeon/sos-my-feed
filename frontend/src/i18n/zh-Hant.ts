@@ -130,7 +130,10 @@ const zhHant: Record<MessageKey, string> = {
   'ai.removeFailed': "無法移除:{error}",
 
   'settings.title': "設定",
-  'settings.language': "顯示語言",
+  'settings.yourLanguage': "你的語言",
+  'settings.yourLanguageBody': "介面、字詞解釋和句子翻譯都使用這種語言。文章和字詞保持原本的語言。",
+  'settings.language': "語言",
+  'settings.yourLanguageNote': "預設為瀏覽器的語言,選好後會立即儲存。大部分的頁面語言是由 AI 翻譯的,未經母語人士檢查,有些文字讀起來可能不太自然。",
   'settings.theme': "外觀",
   'settings.auto': "跟隨系統",
   'settings.light': "淺色",

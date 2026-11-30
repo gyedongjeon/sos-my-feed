@@ -130,7 +130,10 @@ const vi: Record<MessageKey, string> = {
   'ai.removeFailed': "Không gỡ được: {error}",
 
   'settings.title': "Cài đặt",
-  'settings.language': "Ngôn ngữ hiển thị",
+  'settings.yourLanguage': "Ngôn ngữ của bạn",
+  'settings.yourLanguageBody': "Giao diện, phần giải thích từ và bản dịch câu hiển thị bằng ngôn ngữ này. Bài viết và các từ giữ nguyên ngôn ngữ gốc.",
+  'settings.language': "Ngôn ngữ",
+  'settings.yourLanguageNote': "Ban đầu lấy theo ngôn ngữ của trình duyệt. Được lưu ngay khi bạn chọn. Phần lớn các ngôn ngữ hiển thị do AI dịch và chưa được người bản ngữ kiểm tra, nên đôi chỗ đọc có thể hơi lạ.",
   'settings.theme': "Giao diện",
   'settings.auto': "Theo hệ thống",
   'settings.light': "Sáng",

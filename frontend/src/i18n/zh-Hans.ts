@@ -130,7 +130,10 @@ const zhHans: Record<MessageKey, string> = {
   'ai.removeFailed': "移除失败：{error}",
 
   'settings.title': "设置",
-  'settings.language': "显示语言",
+  'settings.yourLanguage': "你的语言",
+  'settings.yourLanguageBody': "界面、词语解释和句子翻译都使用这种语言。文章和词语保持原来的语言。",
+  'settings.language': "语言",
+  'settings.yourLanguageNote': "默认跟随浏览器的语言，选择后立即保存。页面的大多数语言版本由 AI 翻译，未经母语者校对，个别文字读起来可能有些别扭。",
   'settings.theme': "外观",
   'settings.auto': "跟随系统",
   'settings.light': "浅色",
