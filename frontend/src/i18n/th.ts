@@ -130,7 +130,10 @@ const th: Record<MessageKey, string> = {
   'ai.removeFailed': "ลบไม่ได้: {error}",
 
   'settings.title': "การตั้งค่า",
-  'settings.language': "ภาษาที่แสดง",
+  'settings.yourLanguage': "ภาษาของคุณ",
+  'settings.yourLanguageBody': "หน้าจอ คำอธิบายคำ และคำแปลประโยคจะแสดงเป็นภาษานี้ ส่วนบทความและคำยังคงเป็นภาษาเดิม",
+  'settings.language': "ภาษา",
+  'settings.yourLanguageNote': "เริ่มต้นจากภาษาของเบราว์เซอร์ และบันทึกทันทีที่คุณเลือก ข้อความส่วนใหญ่ในแอปแปลด้วย AI และยังไม่ได้ให้เจ้าของภาษาตรวจ บางข้อความจึงอาจอ่านแล้วแปลกอยู่บ้าง",
   'settings.theme': "รูปลักษณ์",
   'settings.auto': "ตามระบบ",
   'settings.light': "สว่าง",

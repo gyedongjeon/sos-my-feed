@@ -130,7 +130,10 @@ const id: Record<MessageKey, string> = {
   'ai.removeFailed': "Gagal menghapus: {error}",
 
   'settings.title': "Pengaturan",
-  'settings.language': "Bahasa tampilan",
+  'settings.yourLanguage': "Bahasamu",
+  'settings.yourLanguageBody': "Halaman, penjelasan kata, dan terjemahan kalimat ditampilkan dalam bahasa ini. Artikel dan kata tetap dalam bahasa aslinya.",
+  'settings.language': "Bahasa",
+  'settings.yourLanguageNote': "Awalnya mengikuti bahasa browser-mu. Langsung tersimpan begitu kamu memilih. Sebagian besar bahasa halaman diterjemahkan oleh AI dan belum diperiksa penutur asli, jadi mungkin ada teks yang terasa agak janggal.",
   'settings.theme': "Tampilan",
   'settings.auto': "Ikuti sistem",
   'settings.light': "Terang",

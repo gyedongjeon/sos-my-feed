@@ -129,7 +129,10 @@ const ko: Record<MessageKey, string> = {
   'ai.removeFailed': '삭제하지 못했습니다: {error}',
 
   'settings.title': '설정',
-  'settings.language': '표시 언어',
+  'settings.yourLanguage': '내 언어',
+  'settings.yourLanguageBody': '화면과 단어 설명, 문장 번역이 이 언어로 나옵니다. 기사와 단어는 원래 언어 그대로입니다.',
+  'settings.language': '언어',
+  'settings.yourLanguageNote': '처음에는 브라우저 언어로 정해지고, 고르는 즉시 저장됩니다. 화면의 번역은 대부분 AI가 했고 원어민 검수를 거치지 않아 조금 어색한 문구가 있을 수 있습니다.',
   'settings.theme': '화면 테마',
   'settings.auto': '시스템 설정',
   'settings.light': '라이트',

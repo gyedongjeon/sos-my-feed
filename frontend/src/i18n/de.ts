@@ -130,7 +130,10 @@ const de: Record<MessageKey, string> = {
   'ai.removeFailed': "Entfernen fehlgeschlagen: {error}",
 
   'settings.title': "Einstellungen",
-  'settings.language': "Sprache der Oberfläche",
+  'settings.yourLanguage': "Deine Sprache",
+  'settings.yourLanguageBody': "Seiten, Worterklärungen und Satzübersetzungen erscheinen in dieser Sprache. Artikel und Wörter bleiben in ihrer Originalsprache.",
+  'settings.language': "Sprache",
+  'settings.yourLanguageNote': "Voreingestellt ist die Sprache deines Browsers. Deine Auswahl wird sofort gespeichert. Die meisten Sprachen der Seiten wurden von einer KI übersetzt und nicht von Muttersprachlern geprüft, manches kann daher etwas ungewohnt klingen.",
   'settings.theme': "Darstellung",
   'settings.auto': "System",
   'settings.light': "Hell",

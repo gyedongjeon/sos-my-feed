@@ -130,7 +130,10 @@ const ru: Record<MessageKey, string> = {
   'ai.removeFailed': "Не удалось удалить: {error}",
 
   'settings.title': "Настройки",
-  'settings.language': "Язык интерфейса",
+  'settings.yourLanguage': "Ваш язык",
+  'settings.yourLanguageBody': "Страницы, объяснения слов и переводы предложений показываются на этом языке. Статьи и слова остаются на своём языке.",
+  'settings.language': "Язык",
+  'settings.yourLanguageNote': "Сначала берётся язык вашего браузера. Выбор сохраняется сразу. Тексты страниц на большинстве языков переведены ИИ и не проверены носителем языка, поэтому некоторые формулировки могут звучать непривычно.",
   'settings.theme': "Оформление",
   'settings.auto': "Как в системе",
   'settings.light': "Светлое",

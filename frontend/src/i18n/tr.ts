@@ -130,7 +130,10 @@ const tr: Record<MessageKey, string> = {
   'ai.removeFailed': "Kaldırılamadı: {error}",
 
   'settings.title': "Ayarlar",
-  'settings.language': "Arayüz dili",
+  'settings.yourLanguage': "Kendi dilin",
+  'settings.yourLanguageBody': "Sayfalar, kelime açıklamaları ve cümle çevirileri bu dilde gösterilir. Makaleler ve kelimeler kendi dillerinde kalır.",
+  'settings.language': "Dil",
+  'settings.yourLanguageNote': "Başlangıçta tarayıcının dili kullanılır. Bir dil seçtiğin anda kaydedilir. Sayfaların çoğu dildeki çevirisi yapay zekâ ile yapıldı ve ana dili o dil olan biri tarafından kontrol edilmedi; bu yüzden bazı metinler biraz tuhaf gelebilir.",
   'settings.theme': "Görünüm",
   'settings.auto': "Sistem",
   'settings.light': "Açık",

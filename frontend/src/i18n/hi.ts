@@ -130,7 +130,10 @@ const hi: Record<MessageKey, string> = {
   'ai.removeFailed': "हटाया नहीं जा सका: {error}",
 
   'settings.title': "सेटिंग्स",
-  'settings.language': "दिखने की भाषा",
+  'settings.yourLanguage': "आपकी भाषा",
+  'settings.yourLanguageBody': "पेज, शब्दों की व्याख्या और वाक्यों का अनुवाद इसी भाषा में दिखते हैं। लेख और शब्द अपनी मूल भाषा में ही रहते हैं।",
+  'settings.language': "भाषा",
+  'settings.yourLanguageNote': "शुरुआत में आपके ब्राउज़र की भाषा चुनी जाती है। आप जैसे ही कोई भाषा चुनते हैं, वह सेव हो जाती है। पेजों की ज़्यादातर भाषाओं का अनुवाद AI ने किया है और किसी मूल भाषी ने उसे जांचा नहीं है, इसलिए कोई टेक्स्ट थोड़ा अटपटा लग सकता है।",
   'settings.theme': "रूप",
   'settings.auto': "सिस्टम के अनुसार",
   'settings.light': "हल्का",

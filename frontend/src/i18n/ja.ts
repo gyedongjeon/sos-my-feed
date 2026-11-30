@@ -130,7 +130,10 @@ const ja: Record<MessageKey, string> = {
   'ai.removeFailed': "削除できませんでした: {error}",
 
   'settings.title': "設定",
-  'settings.language': "表示言語",
+  'settings.yourLanguage': "自分の言語",
+  'settings.yourLanguageBody': "画面の表示、単語の説明と文の翻訳はこの言語になります。記事と単語は元の言語のままです。",
+  'settings.language': "言語",
+  'settings.yourLanguageNote': "最初はブラウザーの言語に合わせて設定され、選ぶとすぐに保存されます。画面の翻訳の多くはAIによるもので、ネイティブスピーカーの確認を受けていないため、少し不自然な表現があるかもしれません。",
   'settings.theme': "外観",
   'settings.auto': "システム設定",
   'settings.light': "ライト",

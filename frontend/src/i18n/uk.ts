@@ -130,7 +130,10 @@ const uk: Record<MessageKey, string> = {
   'ai.removeFailed': "Не вдалося видалити: {error}",
 
   'settings.title': "Налаштування",
-  'settings.language': "Мова інтерфейсу",
+  'settings.yourLanguage': "Ваша мова",
+  'settings.yourLanguageBody': "Сторінки, пояснення слів і переклади речень показуються цією мовою. Статті й слова лишаються своєю мовою.",
+  'settings.language': "Мова",
+  'settings.yourLanguageNote': "Спочатку береться мова вашого браузера. Вибір зберігається одразу. Тексти сторінок більшістю мов переклав ШІ, і носії мови їх не перевіряли, тож подекуди текст може звучати трохи дивно.",
   'settings.theme': "Оформлення",
   'settings.auto': "Як у системі",
   'settings.light': "Світле",

@@ -130,7 +130,10 @@ const pt: Record<MessageKey, string> = {
   'ai.removeFailed': "Não foi possível remover: {error}",
 
   'settings.title': "Configurações",
-  'settings.language': "Idioma da interface",
+  'settings.yourLanguage': "Seu idioma",
+  'settings.yourLanguageBody': "As páginas, as explicações de palavras e as traduções de frases aparecem neste idioma. Os artigos e as palavras ficam no idioma original.",
+  'settings.language': "Idioma",
+  'settings.yourLanguageNote': "Começa pelo idioma do seu navegador e é salvo assim que você escolhe um. A maioria dos idiomas das páginas foi traduzida por IA e não foi revisada por um falante nativo, então um texto ou outro pode soar um pouco estranho.",
   'settings.theme': "Aparência",
   'settings.auto': "Sistema",
   'settings.light': "Claro",

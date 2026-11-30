@@ -39,14 +39,24 @@ async function remove(id: number) {
 <template>
   <main class="mx-auto max-w-3xl p-4 sm:p-8">
     <h1 class="my-6 text-2xl font-semibold">{{ t('settings.title') }}</h1>
-    <section class="card card-border mb-4 bg-base-100">
+    <section class="card card-border mb-4 bg-base-100" aria-labelledby="your-language">
       <div class="card-body gap-4">
-        <label class="grid gap-2 font-semibold">
-          {{ t('settings.language') }}
-          <select class="select" :value="settings.language" @change="settings.setLanguage(chosen($event) as PageLanguage)">
+        <div>
+          <h2 id="your-language" class="card-title">{{ t('settings.yourLanguage') }}</h2>
+          <p class="text-sm text-base-content/70">{{ t('settings.yourLanguageBody') }}</p>
+        </div>
+        <label class="flex flex-col gap-1">
+          <span class="text-sm font-medium">{{ t('settings.language') }}</span>
+          <select class="select w-full" :value="settings.language" @change="settings.setLanguage(chosen($event) as PageLanguage)">
             <option v-for="l in LANGUAGES" :key="l.code" :value="l.code">{{ l.label }}</option>
           </select>
+          <span class="text-xs text-base-content/60">{{ t('settings.yourLanguageNote') }}</span>
         </label>
+      </div>
+    </section>
+
+    <section class="card card-border mb-4 bg-base-100">
+      <div class="card-body gap-4">
         <label class="grid gap-2 font-semibold">
           {{ t('settings.theme') }}
           <select class="select" :value="settings.theme" @change="settings.setTheme(chosen($event) as Theme)">
