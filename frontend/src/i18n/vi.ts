@@ -83,6 +83,12 @@ const vi: Record<MessageKey, string> = {
   'reader.tutorial.skip': "Không hiện lại",
   'reader.tutorial.close': "Đóng hướng dẫn",
 
+  'word.title': "Tra từ",
+  'word.close': "Đóng tra từ",
+  'word.wiktionary': "Tra trong Wiktionary",
+  'word.google': "Tìm trên Google",
+  'word.searchQuery': "{word} nghĩa là gì",
+
   'settings.title': "Cài đặt",
   'settings.language': "Ngôn ngữ hiển thị",
   'settings.theme': "Giao diện",

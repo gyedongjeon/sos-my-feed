@@ -83,6 +83,12 @@ const tr: Record<MessageKey, string> = {
   'reader.tutorial.skip': "Bir daha gösterme",
   'reader.tutorial.close': "Rehberi kapat",
 
+  'word.title': "Kelime ara",
+  'word.close': "Kelime aramayı kapat",
+  'word.wiktionary': "Vikisözlük'te ara",
+  'word.google': "Google'da ara",
+  'word.searchQuery': "{word} anlamı",
+
   'settings.title': "Ayarlar",
   'settings.language': "Arayüz dili",
   'settings.theme': "Görünüm",

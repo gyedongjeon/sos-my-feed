@@ -83,6 +83,12 @@ const th: Record<MessageKey, string> = {
   'reader.tutorial.skip': "ไม่ต้องแสดงอีก",
   'reader.tutorial.close': "ปิดคำแนะนำ",
 
+  'word.title': "ค้นหาคำ",
+  'word.close': "ปิดการค้นหาคำ",
+  'word.wiktionary': "ค้นหาในวิกิพจนานุกรม",
+  'word.google': "ค้นหาบน Google",
+  'word.searchQuery': "{word} แปลว่า",
+
   'settings.title': "การตั้งค่า",
   'settings.language': "ภาษาที่แสดง",
   'settings.theme': "รูปลักษณ์",

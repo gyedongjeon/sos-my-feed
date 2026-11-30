@@ -83,6 +83,12 @@ const zhHant: Record<MessageKey, string> = {
   'reader.tutorial.skip': "不再顯示",
   'reader.tutorial.close': "關閉導覽",
 
+  'word.title': "查詢單字",
+  'word.close': "關閉查詢單字",
+  'word.wiktionary': "在維基詞典中查詢",
+  'word.google': "在 Google 上搜尋",
+  'word.searchQuery': "{word} 意思",
+
   'settings.title': "設定",
   'settings.language': "顯示語言",
   'settings.theme': "外觀",

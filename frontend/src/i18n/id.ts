@@ -83,6 +83,12 @@ const id: Record<MessageKey, string> = {
   'reader.tutorial.skip': "Jangan tampilkan lagi",
   'reader.tutorial.close': "Tutup panduan",
 
+  'word.title': "Cari kata",
+  'word.close': "Tutup pencarian kata",
+  'word.wiktionary': "Cari di Wikikamus",
+  'word.google': "Cari di Google",
+  'word.searchQuery': "arti {word}",
+
   'settings.title': "Pengaturan",
   'settings.language': "Bahasa tampilan",
   'settings.theme': "Tampilan",

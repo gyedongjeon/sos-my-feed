@@ -83,6 +83,12 @@ const hi: Record<MessageKey, string> = {
   'reader.tutorial.skip': "फिर न दिखाएँ",
   'reader.tutorial.close': "गाइड बंद करें",
 
+  'word.title': "शब्द खोजें",
+  'word.close': "शब्द खोज बंद करें",
+  'word.wiktionary': "विक्षनरी में खोजें",
+  'word.google': "Google पर खोजें",
+  'word.searchQuery': "{word} का अर्थ",
+
   'settings.title': "सेटिंग्स",
   'settings.language': "दिखने की भाषा",
   'settings.theme': "रूप",

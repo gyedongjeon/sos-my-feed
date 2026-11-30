@@ -83,6 +83,12 @@ const bn: Record<MessageKey, string> = {
   'reader.tutorial.skip': "আর দেখাবেন না",
   'reader.tutorial.close': "নির্দেশিকা বন্ধ করুন",
 
+  'word.title': "শব্দ খুঁজুন",
+  'word.close': "শব্দ খোঁজা বন্ধ করুন",
+  'word.wiktionary': "উইকিঅভিধানে খুঁজুন",
+  'word.google': "Google-এ খুঁজুন",
+  'word.searchQuery': "{word} এর অর্থ",
+
   'settings.title': "সেটিংস",
   'settings.language': "প্রদর্শনের ভাষা",
   'settings.theme': "চেহারা",
