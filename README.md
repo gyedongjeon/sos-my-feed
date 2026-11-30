@@ -17,7 +17,7 @@ Part of the SOS series, next to [SOS My Language](https://github.com/gyedongjeon
 ## Features
 - **Popular feeds to start from**: 803 feeds in all 19 languages of the pages: well-known news sites by topic (top stories, world, business, technology, science, sports, culture), among them the English editions of outlets from Europe, Korea, Japan, and elsewhere (DW, Le Monde, Yonhap, The Korea Times, Nikkei Asia, …), and the blogs of well-known people, such as Simon Willison, Paul Krugman, or Cory Doctorow. Pick a language and your interests, tick the feeds, and subscribe to them in one go, without copying an address.
 - **One list for everything you follow**: the articles of every feed, newest first, or those of one feed, with how many of them you have not read yet. Show only the unread ones, or mark them all as read at once. New articles come in on their own while the app is open.
-- **Reading in the app, like a book**: an article opens as its text and pictures, without the page's scripts, ads, or menus, in the manner of the [Re:Leaf](https://github.com/gyedongjeon/releaf) reader: pages instead of scrolling, one or two at a time, turned with a tap on either side. Select a word to look it up in Wiktionary or on Google. YouTube and Vimeo videos play in the reader; any article, and any other video, opens on the site's own page with one click.
+- **Reading in the app, like a book**: an article opens as its text and pictures, without the page's scripts, ads, or menus, in the manner of the [Re:Leaf](https://github.com/gyedongjeon/releaf) reader: pages instead of scrolling, one or two at a time, turned with a tap on either side. Select a word to look it up in Wiktionary or on Google, or keep it in **My words** with its sentence. YouTube and Vimeo videos play in the reader; any article, and any other video, opens on the site's own page with one click.
 - **Paper to your taste**: six background colors, and the text size, line spacing, and margins you choose.
 - **Yours to keep**: the subscriptions, their articles, and your settings are stored in a file on your computer. There is no account and no server besides the one the app runs for itself.
 - **Pages in 19 languages**: English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Polish, Russian, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Hindi, and Bengali, with a light and a dark theme.
@@ -129,6 +129,11 @@ Messages of the backend's errors and the dialogs of the desktop app are in Engli
   it in the middle of the page, or hold it on a touch screen) and a card next to it opens it in
   Wiktionary, in the language of the pages, or searches Google for its meaning, in your browser.
   The page is not turned; Escape or a tap beside the card puts it away.
+- **My words**: **Save to my words** on that card keeps the word with the sentence it stood in
+  and the article it came from (pressed again, it takes the word off). **My words** in the top
+  menu lists them, newest first, with the word marked in its sentence and a link to the article;
+  ✕ removes one. The list is kept in the app's database, apart from the feeds, so a word stays
+  after its article has left its feed.
 - **Turning pages**: tap or click the left or right fifth of the window, or use the arrow keys,
   Page Up and Page Down, or the space bar. A tap in the middle shows or hides the menu at the
   bottom, which has the page number, buttons for the previous and next page, and:
