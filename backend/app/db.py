@@ -41,6 +41,20 @@ CREATE TABLE IF NOT EXISTS read_articles (
     url TEXT NOT NULL,
     PRIMARY KEY (feed_id, url)
 );
+
+-- The reader's list of words, each with the sentence and the article it was chosen in. Kept
+-- apart from the feeds, so a word stays after its article has left its feed.
+CREATE TABLE IF NOT EXISTS saved_words (
+    id INTEGER PRIMARY KEY,
+    word TEXT NOT NULL,
+    sentence TEXT NOT NULL,
+    article_url TEXT NOT NULL,
+    article_title TEXT NOT NULL,
+    -- The title of the feed the article came from.
+    source TEXT NOT NULL,
+    saved_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    UNIQUE (word, sentence, article_url)
+);
 """
 
 

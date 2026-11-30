@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chosenWord, dictionaryLinks } from './words'
+import { chosenWord, dictionaryLinks, markWord, sentenceAround } from './words'
 
 describe('the words chosen in an article', () => {
   it('are what was selected, without the punctuation and spaces around them', () => {
@@ -48,5 +48,39 @@ describe('the links to look a word up', () => {
 
   it('escape the word', () => {
     expect(dictionaryLinks('R&D', 'en').wiktionary).toContain('search=R%26D&')
+  })
+})
+
+describe('the sentence a word was chosen in', () => {
+  const text = 'Boats left at dawn. The harbour was quiet! Gulls flew over it.'
+
+  it('is the one the selection starts in', () => {
+    const at = text.indexOf('harbour')
+    expect(sentenceAround(text, at, at + 'harbour'.length)).toBe('The harbour was quiet!')
+    expect(sentenceAround(text, 0, 5)).toBe('Boats left at dawn.')
+    expect(sentenceAround(text, text.length - 3, text.length - 1)).toBe('Gulls flew over it.')
+  })
+
+  it('runs on to the end of the selection when it spans two sentences', () => {
+    const start = text.indexOf('dawn')
+    expect(sentenceAround(text, start, text.indexOf('harbour') + 3)).toBe('Boats left at dawn. The harbour was quiet!')
+  })
+
+  it('is cut where a sentence ends in any script', () => {
+    const chinese = '船在黎明离开。港口很安静。'
+    expect(sentenceAround(chinese, chinese.indexOf('港口'), chinese.indexOf('港口') + 2)).toBe('港口很安静。')
+  })
+})
+
+describe('a saved word in its sentence', () => {
+  it('is marked where it first stands, whatever its case', () => {
+    expect(markWord('Harbour lights. The harbour.', 'harbour')).toEqual([
+      { text: 'Harbour', marked: true },
+      { text: ' lights. The harbour.', marked: false },
+    ])
+  })
+
+  it('leaves the sentence unmarked when the word is not there', () => {
+    expect(markWord('The boats.', 'harbour')).toEqual([{ text: 'The boats.', marked: false }])
   })
 })

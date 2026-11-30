@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const id: Record<MessageKey, string> = {
   'nav.feed': "Feed saya",
+  'nav.words': "Kata saya",
   'nav.settings': "Pengaturan",
 
   'feed.titleFirst': "Langganan Anda,",
@@ -88,6 +89,17 @@ const id: Record<MessageKey, string> = {
   'word.wiktionary': "Cari di Wikikamus",
   'word.google': "Cari di Google",
   'word.searchQuery': "arti {word}",
+  'word.save': "Simpan ke kata saya",
+  'word.saved': "Tersimpan",
+  'word.unsave': "Hapus dari kata saya",
+
+  'words.intro': "Kata yang kamu simpan saat membaca, beserta kalimat dan artikel asalnya.",
+  'words.empty': "Belum ada kata. Pilih kata di sebuah artikel lalu simpan.",
+  'words.loadFailed': "Tidak dapat memuat kata-katamu: {error}",
+  'words.saveFailed': "Tidak dapat menyimpan kata: {error}",
+  'words.removeFailed': "Tidak dapat menghapus kata: {error}",
+  'words.remove': "Hapus {word}",
+  'words.count': "{count} kata",
 
   'settings.title': "Pengaturan",
   'settings.language': "Bahasa tampilan",

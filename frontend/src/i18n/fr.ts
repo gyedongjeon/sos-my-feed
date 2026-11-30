@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const fr: Record<MessageKey, string> = {
   'nav.feed': "Mon fil",
+  'nav.words': "Mes mots",
   'nav.settings': "Réglages",
 
   'feed.titleFirst': "Vos abonnements,",
@@ -88,6 +89,17 @@ const fr: Record<MessageKey, string> = {
   'word.wiktionary': "Chercher dans le Wiktionnaire",
   'word.google': "Rechercher sur Google",
   'word.searchQuery': "{word} signification",
+  'word.save': "Ajouter à mes mots",
+  'word.saved': "Ajouté",
+  'word.unsave': "Retirer de mes mots",
+
+  'words.intro': "Les mots enregistrés pendant la lecture, avec leur phrase et leur article.",
+  'words.empty': "Aucun mot pour l'instant. Sélectionnez un mot dans un article et enregistrez-le.",
+  'words.loadFailed': "Impossible de charger vos mots : {error}",
+  'words.saveFailed': "Impossible d'enregistrer le mot : {error}",
+  'words.removeFailed': "Impossible de retirer le mot : {error}",
+  'words.remove': "Retirer {word}",
+  'words.count': "{count} mots",
 
   'settings.title': "Réglages",
   'settings.language': "Langue d’affichage",

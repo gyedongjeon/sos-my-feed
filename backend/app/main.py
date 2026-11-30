@@ -11,6 +11,7 @@ from .opml import router as opml_router
 from .paths import FRONTEND_DIST
 from .settings import router as settings_router
 from .subscriptions import router as subscriptions_router
+from .words import router as words_router
 
 
 @asynccontextmanager
@@ -24,6 +25,7 @@ app.include_router(articles_router)
 app.include_router(opml_router)
 app.include_router(settings_router)
 app.include_router(subscriptions_router)
+app.include_router(words_router)
 
 
 @app.get("/api/health")

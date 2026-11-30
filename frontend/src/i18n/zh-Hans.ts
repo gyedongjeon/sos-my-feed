@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const zhHans: Record<MessageKey, string> = {
   'nav.feed': "我的订阅",
+  'nav.words': "生词本",
   'nav.settings': "设置",
 
   'feed.titleFirst': "你订阅的内容，",
@@ -88,6 +89,17 @@ const zhHans: Record<MessageKey, string> = {
   'word.wiktionary': "在维基词典中查找",
   'word.google': "在 Google 上搜索",
   'word.searchQuery': "{word} 意思",
+  'word.save': "保存到生词本",
+  'word.saved': "已保存",
+  'word.unsave': "从生词本中移除",
+
+  'words.intro': "阅读时保存的生词，连同原句和文章。",
+  'words.empty': "还没有生词。在文章中选中一个词并保存。",
+  'words.loadFailed': "无法加载生词本：{error}",
+  'words.saveFailed': "无法保存这个词：{error}",
+  'words.removeFailed': "无法移除这个词：{error}",
+  'words.remove': "移除 {word}",
+  'words.count': "{count} 个词",
 
   'settings.title': "设置",
   'settings.language': "显示语言",

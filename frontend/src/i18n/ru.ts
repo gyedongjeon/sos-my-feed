@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const ru: Record<MessageKey, string> = {
   'nav.feed': "Моя лента",
+  'nav.words': "Мои слова",
   'nav.settings': "Настройки",
 
   'feed.titleFirst': "Ваши подписки —",
@@ -88,6 +89,17 @@ const ru: Record<MessageKey, string> = {
   'word.wiktionary': "Найти в Викисловаре",
   'word.google': "Искать в Google",
   'word.searchQuery': "{word} значение",
+  'word.save': "Сохранить в мои слова",
+  'word.saved': "Сохранено",
+  'word.unsave': "Убрать из моих слов",
+
+  'words.intro': "Слова, сохранённые при чтении, вместе с предложением и статьёй, откуда они взяты.",
+  'words.empty': "Слов пока нет. Выделите слово в статье и сохраните его.",
+  'words.loadFailed': "Не удалось загрузить ваши слова: {error}",
+  'words.saveFailed': "Не удалось сохранить слово: {error}",
+  'words.removeFailed': "Не удалось убрать слово: {error}",
+  'words.remove': "Убрать {word}",
+  'words.count': "Слов: {count}",
 
   'settings.title': "Настройки",
   'settings.language': "Язык интерфейса",

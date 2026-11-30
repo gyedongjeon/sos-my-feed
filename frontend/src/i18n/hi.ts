@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const hi: Record<MessageKey, string> = {
   'nav.feed': "मेरी फ़ीड",
+  'nav.words': "मेरे शब्द",
   'nav.settings': "सेटिंग्स",
 
   'feed.titleFirst': "आपकी सदस्यताएँ,",
@@ -88,6 +89,17 @@ const hi: Record<MessageKey, string> = {
   'word.wiktionary': "विक्षनरी में खोजें",
   'word.google': "Google पर खोजें",
   'word.searchQuery': "{word} का अर्थ",
+  'word.save': "मेरे शब्दों में सहेजें",
+  'word.saved': "सहेजा गया",
+  'word.unsave': "मेरे शब्दों से हटाएँ",
+
+  'words.intro': "पढ़ते समय सहेजे गए शब्द, उनके वाक्य और लेख के साथ।",
+  'words.empty': "अभी कोई शब्द नहीं है। किसी लेख में शब्द चुनकर सहेजें।",
+  'words.loadFailed': "आपके शब्द लोड नहीं हो सके: {error}",
+  'words.saveFailed': "शब्द सहेजा नहीं जा सका: {error}",
+  'words.removeFailed': "शब्द हटाया नहीं जा सका: {error}",
+  'words.remove': "{word} हटाएँ",
+  'words.count': "{count} शब्द",
 
   'settings.title': "सेटिंग्स",
   'settings.language': "दिखने की भाषा",

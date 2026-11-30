@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const bn: Record<MessageKey, string> = {
   'nav.feed': "আমার ফিড",
+  'nav.words': "আমার শব্দ",
   'nav.settings': "সেটিংস",
 
   'feed.titleFirst': "আপনার সাবস্ক্রিপশন,",
@@ -88,6 +89,17 @@ const bn: Record<MessageKey, string> = {
   'word.wiktionary': "উইকিঅভিধানে খুঁজুন",
   'word.google': "Google-এ খুঁজুন",
   'word.searchQuery': "{word} এর অর্থ",
+  'word.save': "আমার শব্দে সংরক্ষণ করুন",
+  'word.saved': "সংরক্ষিত",
+  'word.unsave': "আমার শব্দ থেকে সরান",
+
+  'words.intro': "পড়ার সময় সংরক্ষণ করা শব্দ, তাদের বাক্য ও নিবন্ধসহ।",
+  'words.empty': "এখনও কোনো শব্দ নেই। কোনো নিবন্ধে একটি শব্দ বেছে সংরক্ষণ করুন।",
+  'words.loadFailed': "আপনার শব্দগুলো লোড করা যায়নি: {error}",
+  'words.saveFailed': "শব্দটি সংরক্ষণ করা যায়নি: {error}",
+  'words.removeFailed': "শব্দটি সরানো যায়নি: {error}",
+  'words.remove': "{word} সরান",
+  'words.count': "{count}টি শব্দ",
 
   'settings.title': "সেটিংস",
   'settings.language': "প্রদর্শনের ভাষা",

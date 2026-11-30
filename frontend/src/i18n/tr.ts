@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const tr: Record<MessageKey, string> = {
   'nav.feed': "Akışım",
+  'nav.words': "Kelimelerim",
   'nav.settings': "Ayarlar",
 
   'feed.titleFirst': "Abonelikleriniz",
@@ -88,6 +89,17 @@ const tr: Record<MessageKey, string> = {
   'word.wiktionary': "Vikisözlük'te ara",
   'word.google': "Google'da ara",
   'word.searchQuery': "{word} anlamı",
+  'word.save': "Kelimelerime kaydet",
+  'word.saved': "Kaydedildi",
+  'word.unsave': "Kelimelerimden çıkar",
+
+  'words.intro': "Okurken kaydettiğin kelimeler, geldikleri cümle ve makaleyle birlikte.",
+  'words.empty': "Henüz kelime yok. Bir makalede bir kelime seçip kaydet.",
+  'words.loadFailed': "Kelimelerin yüklenemedi: {error}",
+  'words.saveFailed': "Kelime kaydedilemedi: {error}",
+  'words.removeFailed': "Kelime çıkarılamadı: {error}",
+  'words.remove': "{word} çıkar",
+  'words.count': "{count} kelime",
 
   'settings.title': "Ayarlar",
   'settings.language': "Arayüz dili",

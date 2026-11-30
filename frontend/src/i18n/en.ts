@@ -2,6 +2,7 @@
 // "{name}" is filled in.
 export default {
   'nav.feed': 'My feed',
+  'nav.words': 'My words',
   'nav.settings': 'Settings',
 
   'feed.titleFirst': 'Your subscriptions,',
@@ -86,6 +87,17 @@ export default {
   'word.wiktionary': 'Look up in Wiktionary',
   'word.google': 'Search on Google',
   'word.searchQuery': '{word} meaning',
+  'word.save': 'Save to my words',
+  'word.saved': 'Saved',
+  'word.unsave': 'Remove from my words',
+
+  'words.intro': 'Words you saved while reading, with the sentence and the article they came from.',
+  'words.empty': 'No words yet. Select a word in an article and save it.',
+  'words.loadFailed': 'Could not load your words: {error}',
+  'words.saveFailed': 'Could not save the word: {error}',
+  'words.removeFailed': 'Could not remove the word: {error}',
+  'words.remove': 'Remove {word}',
+  'words.count': '{count} words',
 
   'settings.title': 'Settings',
   'settings.language': 'Display language',

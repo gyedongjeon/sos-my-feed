@@ -3,6 +3,7 @@ import type { MessageKey } from './index'
 
 const ko: Record<MessageKey, string> = {
   'nav.feed': '내 피드',
+  'nav.words': '단어장',
   'nav.settings': '설정',
 
   'feed.titleFirst': '구독한 글을',
@@ -87,6 +88,17 @@ const ko: Record<MessageKey, string> = {
   'word.wiktionary': 'Wiktionary에서 찾기',
   'word.google': 'Google에서 검색',
   'word.searchQuery': '{word} 뜻',
+  'word.save': '단어장에 저장',
+  'word.saved': '저장됨',
+  'word.unsave': '단어장에서 빼기',
+
+  'words.intro': '읽으면서 저장한 단어를 원래 문장, 기사와 함께 모아 둡니다.',
+  'words.empty': '아직 저장한 단어가 없습니다. 기사에서 단어를 선택해 저장해 보세요.',
+  'words.loadFailed': '단어장을 불러오지 못했습니다: {error}',
+  'words.saveFailed': '단어를 저장하지 못했습니다: {error}',
+  'words.removeFailed': '단어를 빼지 못했습니다: {error}',
+  'words.remove': '{word} 빼기',
+  'words.count': '단어 {count}개',
 
   'settings.title': '설정',
   'settings.language': '표시 언어',
