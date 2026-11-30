@@ -8,7 +8,8 @@ import { articleMarkdown, markdownFileName } from '../markdown'
 import { imageAddress, isTap, PAGE_GAP, pageCount, type Press, READER_THEMES, SPREAD_MIN_WIDTH, tapZone } from '../reader'
 import { useSettingsStore } from '../stores/settings'
 import type { Block, ReaderSettings, ReaderTheme } from '../types'
-import { chosenWord, dictionaryLinks } from '../words'
+import { useWordsStore } from '../stores/words'
+import { chosenWord, dictionaryLinks, sentenceAround } from '../words'
 import ReaderIcon from './ReaderIcon.vue'
 import ReaderTutorial from './ReaderTutorial.vue'
 
@@ -19,6 +20,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>()
 
 const settings = useSettingsStore()
+const words = useWordsStore()
 const dialog = ref<HTMLDialogElement>()
 // What is seen of the pages, and all of them laid out side by side behind it.
 const view = ref<HTMLElement>()
@@ -40,7 +42,8 @@ let hideMenu: ReturnType<typeof setTimeout> | undefined
 let pressed: Press | undefined
 
 // The word selected on the page, offered to be looked up next to where it stands.
-const chosen = ref<{ word: string; left: number; top: number; bottom: number } | null>(null)
+const chosen = ref<{ word: string; sentence: string; left: number; top: number; bottom: number } | null>(null)
+const savingWord = ref(false)
 const WORD_WIDTH = 288
 const WORD_GUTTER = 16
 
@@ -54,6 +57,8 @@ const spread = computed(() => settings.reader.pages === 2 && width.value >= SPRE
 const links = computed(() =>
   chosen.value ? dictionaryLinks(chosen.value.word, settings.language, t('word.searchQuery', { word: chosen.value.word })) : null,
 )
+// The chosen word as it is in the list of words, if it is there.
+const savedWord = computed(() => chosen.value && words.find(chosen.value.word, chosen.value.sentence, props.article.url))
 // Below the word, or above it when there is no room below; never off the side of the window.
 const wordPlace = computed(() => {
   const at = chosen.value
@@ -84,8 +89,31 @@ function pickWord(): boolean {
   const word = chosenWord(selection.toString())
   if (!word) return false
   const box = range.getBoundingClientRect()
-  chosen.value = { word, left: box.left, top: box.top, bottom: box.bottom }
+  chosen.value = { word, sentence: sentenceOf(range, word), left: box.left, top: box.top, bottom: box.bottom }
   return true
+}
+
+// The sentence of the paragraph (or heading, quote, caption) that a selection starts in.
+function sentenceOf(range: Range, word: string): string {
+  const start = range.startContainer
+  const block = (start instanceof Element ? start : start.parentElement)?.closest('p, h1, h2, blockquote, figcaption')
+  if (!block) return word
+  const before = document.createRange()
+  before.setStart(block, 0)
+  before.setEnd(range.startContainer, range.startOffset)
+  const from = before.toString().length
+  const sentence = sentenceAround(block.textContent ?? '', from, from + range.toString().length)
+  return sentence.toLowerCase().includes(word.toLowerCase()) ? sentence : word
+}
+
+/** Saves the chosen word to the list of words, or takes it off when it is there. */
+async function toggleSaved() {
+  const at = chosen.value
+  if (!at || savingWord.value) return
+  savingWord.value = true
+  if (savedWord.value) await words.remove(savedWord.value.id)
+  else await words.save({ word: at.word, sentence: at.sentence, article_url: props.article.url, article_title: props.article.title, source: props.source })
+  savingWord.value = false
 }
 
 function closeWord() {
@@ -184,6 +212,7 @@ onMounted(async () => {
   if (view.value) observer.observe(view.value)
   hideMenu = setTimeout(() => (menuShown.value = false), MENU_GLIMPSE_MS)
   document.addEventListener('selectionchange', selectionChanged)
+  void words.load()
   try {
     const text = await api<{ blocks: Block[] }>('/article', {
       method: 'POST',
@@ -304,6 +333,18 @@ onUnmounted(() => {
             <ReaderIcon name="external" /> {{ t('word.google') }}
           </a>
         </div>
+        <!-- Pressed again, a saved word is taken off the list. -->
+        <button
+          class="btn btn-sm"
+          :class="savedWord ? 'btn-soft btn-success' : 'btn-primary'"
+          :aria-pressed="!!savedWord"
+          :title="savedWord ? t('word.unsave') : undefined"
+          :disabled="savingWord"
+          @click="toggleSaved"
+        >
+          {{ savedWord ? `✓ ${t('word.saved')}` : t('word.save') }}
+        </button>
+        <p v-if="words.error" role="alert" class="text-error">{{ words.error }}</p>
       </div>
     </section>
 

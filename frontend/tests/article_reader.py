@@ -242,6 +242,16 @@ def check_words(page, url):
     expect(google).to_have_attribute('href', 'https://www.google.com/search?q=Reading+meaning&hl=en')
     expect(counter).to_have_text(re.compile(r'^1 / '))
 
+    # It can be kept in the list of words, with its sentence and article; pressed again, it is taken off.
+    save = looked_up.get_by_role('button', name='Save to my words')
+    save.click()
+    saved = looked_up.get_by_role('button', name='✓ Saved')
+    expect(saved).to_have_attribute('aria-pressed', 'true')
+    saved.click()
+    expect(save).to_have_attribute('aria-pressed', 'false')
+    save.click()
+    expect(saved).to_be_visible()
+
     # Escape puts it away first; the article stays open.
     page.keyboard.press('Escape')
     expect(looked_up).to_have_count(0)
@@ -264,6 +274,17 @@ def check_words(page, url):
     expect(counter).to_have_text(re.compile(r'^2 / '))
     page.keyboard.press('Escape')
     expect(dialog).to_have_count(0)
+
+    # The list of words shows the word in its sentence, with the article it came from.
+    page.get_by_role('link', name='My words').click()
+    assert page.url == url + 'words'
+    card = page.get_by_role('listitem').filter(has=page.get_by_role('heading', name='Reading'))
+    expect(card.locator('mark')).to_have_text('Reading')
+    expect(card.get_by_text('Reading words.', exact=True)).to_be_visible()
+    expect(card.get_by_role('link', name='Long article')).to_have_attribute('href', 'https://example.org/long')
+    expect(card).to_contain_text('Source')
+    card.get_by_role('button', name='Remove Reading').click()
+    expect(page.get_by_text('No words yet.', exact=False)).to_be_visible()
 
 
 if __name__ == '__main__':

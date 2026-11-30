@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const th: Record<MessageKey, string> = {
   'nav.feed': "ฟีดของฉัน",
+  'nav.words': "คำศัพท์ของฉัน",
   'nav.settings': "การตั้งค่า",
 
   'feed.titleFirst': "สิ่งที่คุณติดตาม",
@@ -88,6 +89,17 @@ const th: Record<MessageKey, string> = {
   'word.wiktionary': "ค้นหาในวิกิพจนานุกรม",
   'word.google': "ค้นหาบน Google",
   'word.searchQuery': "{word} แปลว่า",
+  'word.save': "บันทึกลงคำศัพท์ของฉัน",
+  'word.saved': "บันทึกแล้ว",
+  'word.unsave': "นำออกจากคำศัพท์ของฉัน",
+
+  'words.intro': "คำที่คุณบันทึกไว้ระหว่างอ่าน พร้อมประโยคและบทความที่มา",
+  'words.empty': "ยังไม่มีคำศัพท์ เลือกคำในบทความแล้วบันทึกไว้",
+  'words.loadFailed': "โหลดคำศัพท์ของคุณไม่ได้: {error}",
+  'words.saveFailed': "บันทึกคำไม่ได้: {error}",
+  'words.removeFailed': "นำคำออกไม่ได้: {error}",
+  'words.remove': "นำ {word} ออก",
+  'words.count': "{count} คำ",
 
   'settings.title': "การตั้งค่า",
   'settings.language': "ภาษาที่แสดง",

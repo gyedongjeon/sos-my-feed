@@ -77,3 +77,22 @@ export interface Settings {
   /** How often the feeds are read again while the app is open, in minutes; 0 never. */
   refresh_minutes: RefreshMinutes
 }
+
+/** Where a word was chosen: the address and title of its article, and the title of its feed. */
+export interface WordSource {
+  article_url: string
+  article_title: string
+  source: string
+}
+
+/** A word to keep in the list of words, with the sentence it stood in. */
+export interface WordToSave extends WordSource {
+  word: string
+  sentence: string
+}
+
+/** A word in the list of words. */
+export interface SavedWord extends WordToSave {
+  id: number
+  saved_at: string
+}

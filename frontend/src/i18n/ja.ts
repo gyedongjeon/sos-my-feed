@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const ja: Record<MessageKey, string> = {
   'nav.feed': "マイフィード",
+  'nav.words': "単語帳",
   'nav.settings': "設定",
 
   'feed.titleFirst': "購読した記事を、",
@@ -88,6 +89,17 @@ const ja: Record<MessageKey, string> = {
   'word.wiktionary': "Wiktionaryで調べる",
   'word.google': "Googleで検索",
   'word.searchQuery': "{word} 意味",
+  'word.save': "単語帳に保存",
+  'word.saved': "保存済み",
+  'word.unsave': "単語帳から外す",
+
+  'words.intro': "読みながら保存した単語を、元の文と記事と一緒にまとめています。",
+  'words.empty': "まだ単語はありません。記事で単語を選んで保存しましょう。",
+  'words.loadFailed': "単語帳を読み込めませんでした: {error}",
+  'words.saveFailed': "単語を保存できませんでした: {error}",
+  'words.removeFailed': "単語を外せませんでした: {error}",
+  'words.remove': "{word}を外す",
+  'words.count': "{count}語",
 
   'settings.title': "設定",
   'settings.language': "表示言語",

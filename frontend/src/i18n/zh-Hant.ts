@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const zhHant: Record<MessageKey, string> = {
   'nav.feed': "我的訂閱",
+  'nav.words': "單字本",
   'nav.settings': "設定",
 
   'feed.titleFirst': "你訂閱的內容，",
@@ -88,6 +89,17 @@ const zhHant: Record<MessageKey, string> = {
   'word.wiktionary': "在維基詞典中查詢",
   'word.google': "在 Google 上搜尋",
   'word.searchQuery': "{word} 意思",
+  'word.save': "儲存到單字本",
+  'word.saved': "已儲存",
+  'word.unsave': "從單字本中移除",
+
+  'words.intro': "閱讀時儲存的單字，連同原句和文章。",
+  'words.empty': "還沒有單字。在文章中選取一個字詞並儲存。",
+  'words.loadFailed': "無法載入單字本：{error}",
+  'words.saveFailed': "無法儲存這個字詞：{error}",
+  'words.removeFailed': "無法移除這個字詞：{error}",
+  'words.remove': "移除 {word}",
+  'words.count': "{count} 個字詞",
 
   'settings.title': "設定",
   'settings.language': "顯示語言",

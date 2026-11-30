@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const vi: Record<MessageKey, string> = {
   'nav.feed': "Bảng tin của tôi",
+  'nav.words': "Sổ từ",
   'nav.settings': "Cài đặt",
 
   'feed.titleFirst': "Những gì bạn theo dõi,",
@@ -88,6 +89,17 @@ const vi: Record<MessageKey, string> = {
   'word.wiktionary': "Tra trong Wiktionary",
   'word.google': "Tìm trên Google",
   'word.searchQuery': "{word} nghĩa là gì",
+  'word.save': "Lưu vào sổ từ",
+  'word.saved': "Đã lưu",
+  'word.unsave': "Bỏ khỏi sổ từ",
+
+  'words.intro': "Những từ bạn đã lưu khi đọc, kèm câu và bài viết chứa chúng.",
+  'words.empty': "Chưa có từ nào. Hãy chọn một từ trong bài viết và lưu lại.",
+  'words.loadFailed': "Không tải được sổ từ: {error}",
+  'words.saveFailed': "Không lưu được từ: {error}",
+  'words.removeFailed': "Không bỏ được từ: {error}",
+  'words.remove': "Bỏ {word}",
+  'words.count': "{count} từ",
 
   'settings.title': "Cài đặt",
   'settings.language': "Ngôn ngữ hiển thị",

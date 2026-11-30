@@ -45,6 +45,7 @@ onUnmounted(() => stopRefreshing())
         </RouterLink>
         <ul class="menu menu-horizontal ml-auto gap-1 px-0">
           <li><RouterLink :class="LINK" to="/" exact-active-class="bg-primary text-primary-content hover:bg-primary">{{ t('nav.feed') }}</RouterLink></li>
+          <li><RouterLink :class="LINK" to="/words" active-class="bg-primary text-primary-content hover:bg-primary">{{ t('nav.words') }}</RouterLink></li>
           <li><RouterLink :class="LINK" to="/settings" active-class="bg-primary text-primary-content hover:bg-primary">{{ t('nav.settings') }}</RouterLink></li>
         </ul>
       </div>
