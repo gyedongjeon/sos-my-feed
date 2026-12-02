@@ -88,8 +88,8 @@ class BridgeClient:
         return self.request("DELETE", path, **kwargs)
 
 
-# What only the desktop has: the pages served over HTTP and the AI model.
-HTTP_ONLY = {"test_app", "test_llm_settings", "test_live_llm", "test_word_meaning"}
+# What only the desktop has: the pages served over HTTP, and (live) the real models through LiteLLM.
+HTTP_ONLY = {"test_app", "test_live_llm"}
 
 
 def pytest_generate_tests(metafunc):

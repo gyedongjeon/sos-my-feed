@@ -8,9 +8,13 @@ Left out of a normal run. With a key in `.env.local` (see `.env.example`):
 Replies differ every time, so these tests check the shape of a reply, never its wording.
 """
 
+import os
 import re
 
 import pytest
+
+from app import explanations, llm, providers
+from conftest import KEY_VARIABLES
 
 pytestmark = pytest.mark.live
 
@@ -37,3 +41,13 @@ def test_a_word_in_the_language_of_the_pages_has_no_translation(client):
     response = client.post("/api/words/explain", json={"word": "harbour", "sentence": "The boats left the harbour."})
     assert response.status_code == 200, response.text
     assert response.json()["translation"] == ""
+
+
+def test_the_model_is_asked_without_litellm(monkeypatch):
+    """As the Android app asks it. Its form of the request is ours, so only a real answer shows it holds."""
+    model = os.environ["LLM_MODEL"]
+    key = os.environ[KEY_VARIABLES[model.split("/")[0]]]
+    monkeypatch.setattr(llm, "send", providers.send)
+    monkeypatch.setattr(llm, "llm_config", lambda: (model, key))
+    explained = explanations.explain_word("gave", "She finally gave up smoking after ten years.")
+    assert explained["headword"].lower() == "give up"
