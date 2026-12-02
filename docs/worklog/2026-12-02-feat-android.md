@@ -24,4 +24,6 @@ Make an Android version, and keep Android's generated files out of the repositor
 
 - Backend `uv run pytest`; frontend `npm test`, `npm run build`, and `frontend/tests/article_reader.py`; desktop `npm test` and `npx tsc --noEmit`; Android unit tests, lint, and builds.
 - On an Android 16 emulator (arm64): subscribed to a live feed, read an article with its pictures, turned pages, looked up and saved a word, went back step by step, reopened with the subscriptions kept, was refused a private address, exported OPML also when the app was ended while choosing the file, and opened an outside link. A release build signed with a throwaway key installed and started.
-- Not checked: a real phone, Android 8 to 15, choosing a file for OPML import, saving an article as Markdown, playing a video, and the GitHub jobs, which have not run.
+- The debug APK was also tried by the requester, who reported that it works; on what device was not recorded.
+- The desktop app was started from this branch (`npm run dev`): its backend answered the requests for feeds, settings, words, the model's settings, and OPML.
+- Not checked by the author: a real phone, Android 8 to 15, choosing a file for OPML import, saving an article as Markdown, playing a video, and the GitHub jobs, which have not run.
