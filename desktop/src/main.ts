@@ -8,6 +8,7 @@ import { createServer } from 'node:net'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { backendLaunch, startupProgress, stopCommand } from './backend'
+import { isAllowed } from './permissions'
 import {
   bundlePath,
   download,
@@ -287,8 +288,10 @@ async function main() {
   // The packaged app gets its icon from the bundle; from a checkout the Dock would show Electron's.
   if (!app.isPackaged) app.dock?.setIcon(join(__dirname, '..', 'assets', 'icon.png'))
 
-  // Reading feeds needs none of what a page can ask the system for.
-  session.defaultSession.setPermissionRequestHandler((_contents, _permission, allow) => allow(false))
+  // What a page can ask the system for is refused, with the exceptions in permissions.ts.
+  session.defaultSession.setPermissionRequestHandler((_contents, permission, allow, details) => {
+    allow(isAllowed(permission, details.isMainFrame))
+  })
 
   window = new BrowserWindow({ width: 990, height: 750, minWidth: 360, minHeight: 520, title: 'SOS My Feed' })
   window.on('closed', () => (window = null))
