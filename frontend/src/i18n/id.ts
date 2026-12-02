@@ -106,7 +106,7 @@ const id: Record<MessageKey, string> = {
   'words.count': "{count} kata",
   'words.explain': "Jelaskan",
 
-  'ai.body': "Kata yang kamu cari dijelaskan oleh model AI dengan kunci API milikmu sendiri: artinya dalam kalimat dan terjemahan kalimatnya. Kunci hanya disimpan di komputer ini dan hanya dikirim ke penyedia yang kamu pilih, bersama kata dan kalimatnya. Tanpa model, kata dicari di Wikikamus atau Google.",
+  'ai.body': "Kata yang kamu cari dijelaskan oleh model AI dengan kunci API milikmu sendiri: artinya dalam kalimat dan terjemahan kalimatnya. Kunci hanya disimpan di perangkat ini dan hanya dikirim ke penyedia yang kamu pilih, bersama kata dan kalimatnya. Tanpa model, kata dicari di Wikikamus atau Google.",
   'ai.other': "Lainnya (LiteLLM)",
   'ai.title': "Model AI",
   'ai.current': "Saat ini:",

@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import llm
+from . import llm, via_litellm
 from .db import init_db
 from .paths import FRONTEND_DIST
 from .problem import Problem
@@ -18,12 +18,14 @@ from .routes.settings import router as settings_router
 from .routes.subscriptions import router as subscriptions_router
 from .routes.words import router as words_router
 
+llm.send = via_litellm.send
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
     # LiteLLM takes seconds to load; the app opens without waiting for it.
-    threading.Thread(target=llm.load, daemon=True).start()
+    threading.Thread(target=via_litellm.load, daemon=True).start()
     yield
 
 

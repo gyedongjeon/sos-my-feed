@@ -106,7 +106,7 @@ const ja: Record<MessageKey, string> = {
   'words.count': "{count}語",
   'words.explain': "説明する",
 
-  'ai.body': "調べた単語は、自分の API キーで使う AI モデルが説明します。文中での意味と文の翻訳を表示します。キーはこのコンピューターにだけ保存され、単語とその文とともに選んだプロバイダーにだけ送られます。モデルがなければ、Wiktionary や Google で調べます。",
+  'ai.body': "調べた単語は、自分の API キーで使う AI モデルが説明します。文中での意味と文の翻訳を表示します。キーはこのデバイスにだけ保存され、単語とその文とともに選んだプロバイダーにだけ送られます。モデルがなければ、Wiktionary や Google で調べます。",
   'ai.other': "その他 (LiteLLM)",
   'ai.title': "AIモデル",
   'ai.current': "現在:",

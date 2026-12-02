@@ -14,7 +14,7 @@ def test_the_bridge_needs_only_python_itself():
     """Pydantic and LiteLLM are not built for Android."""
     script = (
         "import sys\n"
-        "for name in ('fastapi', 'pydantic', 'pydantic_core', 'litellm', 'starlette'):\n"
+        "for name in ('fastapi', 'pydantic', 'pydantic_core', 'litellm', 'starlette', 'app.via_litellm'):\n"
         "    sys.modules[name] = None\n"
         "import app.bridge\n"
     )
@@ -25,7 +25,6 @@ def test_the_bridge_needs_only_python_itself():
 def test_an_address_the_app_does_not_have_is_not_found():
     assert bridge.handle("GET", "/api/nothing").status == 404
     assert bridge.handle("DELETE", "/api/feeds").status == 404
-    assert bridge.handle("GET", "/api/settings/llm").status == 404
 
 
 def test_a_body_that_is_not_json_is_refused():

@@ -24,6 +24,14 @@ def download(url):
     return parse_feed(data, final_url)
 
 
+def tls_context():
+    context = ssl.create_default_context()
+    system_bundle = Path('/etc/ssl/cert.pem')
+    if not context.get_ca_certs() and system_bundle.is_file():
+        context.load_verify_locations(str(system_bundle))
+    return context
+
+
 def fetch_public(url):
     for _ in range(5):
         parts = urlsplit(url)
@@ -36,11 +44,7 @@ def fetch_public(url):
         if not ipaddress.ip_address(address).is_global or ipaddress.ip_address(address).is_multicast:
             raise ValueError('Expected a public host')
         if secure:
-            context = ssl.create_default_context()
-            system_bundle = Path('/etc/ssl/cert.pem')
-            if not context.get_ca_certs() and system_bundle.is_file():
-                context.load_verify_locations(str(system_bundle))
-            connection = http.client.HTTPSConnection(parts.hostname, port, timeout=8, context=context)
+            connection = http.client.HTTPSConnection(parts.hostname, port, timeout=8, context=tls_context())
         else:
             connection = http.client.HTTPConnection(parts.hostname, port, timeout=8)
         # Connect to the checked address, preserving the hostname for TLS and Host.

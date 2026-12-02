@@ -106,7 +106,7 @@ const vi: Record<MessageKey, string> = {
   'words.count': "{count} từ",
   'words.explain': "Giải thích",
 
-  'ai.body': "Từ bạn tra được giải thích bởi một mô hình AI dùng khóa API của riêng bạn: nghĩa của từ trong câu và bản dịch của câu. Khóa chỉ được lưu trên máy tính này và chỉ được gửi tới nhà cung cấp bạn chọn, cùng với từ và câu của nó. Khi không có mô hình, từ được tra trên Wiktionary hoặc Google.",
+  'ai.body': "Từ bạn tra được giải thích bởi một mô hình AI dùng khóa API của riêng bạn: nghĩa của từ trong câu và bản dịch của câu. Khóa chỉ được lưu trên thiết bị này và chỉ được gửi tới nhà cung cấp bạn chọn, cùng với từ và câu của nó. Khi không có mô hình, từ được tra trên Wiktionary hoặc Google.",
   'ai.other': "Khác (LiteLLM)",
   'ai.title': "Mô hình AI",
   'ai.current': "Hiện tại:",

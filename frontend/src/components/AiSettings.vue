@@ -2,6 +2,7 @@
 // The AI model that explains words, and its API key, as sos-my-language sets them up.
 import { computed, onMounted, ref } from 'vue'
 import { t } from '../i18n'
+import { isNative } from '../native'
 import { useLLMStore } from '../stores/llm'
 import type { LLMSettings } from '../types'
 
@@ -14,6 +15,9 @@ const PROVIDERS = [
   // Anything else LiteLLM supports, written out in full as "<provider>/<model>".
   { id: 'other', label: '', prefix: '', model: '', example: 'mistral/mistral-small-latest', keyUrl: '' },
 ] as const
+
+// LiteLLM does not run in the Android app, which asks the named providers itself.
+const offered = PROVIDERS.filter((p) => p.id !== 'other' || !isNative())
 
 const llm = useLLMStore()
 const providerId = ref<(typeof PROVIDERS)[number]['id']>('gemini')
@@ -72,7 +76,7 @@ onMounted(async () => {
       <label class="flex flex-col gap-1">
         <span class="text-sm font-medium">{{ t('ai.provider') }}</span>
         <select v-model="providerId" class="select w-full" :disabled="llm.busy" @change="onProviderChange">
-          <option v-for="p in PROVIDERS" :key="p.id" :value="p.id">{{ label(p) }}</option>
+          <option v-for="p in offered" :key="p.id" :value="p.id">{{ label(p) }}</option>
         </select>
       </label>
 

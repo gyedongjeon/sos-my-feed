@@ -33,7 +33,7 @@ async function importOpml(event: Event) {
   if (file) await feeds.importOpml(await file.text())
 }
 
-// The Android app has no AI model to set up, and does not follow a link to a download.
+// The Android app does not follow a link to a download.
 const native = isNative()
 
 async function exportOpml() {
@@ -139,7 +139,7 @@ watch(
       </div>
     </section>
 
-    <AiSettings v-if="!native" />
+    <AiSettings />
 
     <section class="card card-border mb-4 bg-base-100" aria-labelledby="share">
       <div class="card-body gap-4">

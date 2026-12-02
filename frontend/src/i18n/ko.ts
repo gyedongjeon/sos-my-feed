@@ -105,7 +105,7 @@ const ko: Record<MessageKey, string> = {
   'words.count': '단어 {count}개',
   'words.explain': '설명 보기',
 
-  'ai.body': '찾아보는 단어를, 직접 API 키를 넣은 AI 모델이 설명합니다. 문장 속 뜻과 문장 번역을 함께 보여 줍니다. 키는 이 컴퓨터에만 저장되고, 단어와 문장과 함께 선택한 제공자에게만 전송됩니다. 모델이 없으면 Wiktionary나 Google에서 찾아봅니다.',
+  'ai.body': '찾아보는 단어를, 직접 API 키를 넣은 AI 모델이 설명합니다. 문장 속 뜻과 문장 번역을 함께 보여 줍니다. 키는 이 기기에만 저장되고, 단어와 문장과 함께 선택한 제공자에게만 전송됩니다. 모델이 없으면 Wiktionary나 Google에서 찾아봅니다.',
   'ai.other': '기타 (LiteLLM)',
   'ai.title': 'AI 모델',
   'ai.current': '현재:',

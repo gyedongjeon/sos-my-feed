@@ -12,7 +12,7 @@ import re
 from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 
-from . import articles, opml, other_apps, settings, subscriptions, words
+from . import articles, explanations, llm, llm_settings, opml, other_apps, providers, settings, subscriptions, words
 from .problem import Problem
 
 JSON = {"Content-Type": "application/json"}
@@ -116,12 +116,32 @@ def _save_settings(body, query):
     return 200, settings.save_settings({key: _setting(key, chosen[key]) for key in settings.DEFAULTS})
 
 
-def _save_word(body, query):
+def _save_llm(body, query):
     values = _object(body)
+    model, api_key = _text(values, "model", 200, shortest=3), _text(values, "api_key", 500, shortest=0, default="")
+    if not re.fullmatch(r"[^/\s]+/\S+", model):
+        _refuse()
+    provider = model.split("/")[0]
+    if llm.send is providers.send and provider not in providers.PROVIDERS:
+        raise Problem(422, f"The provider {provider} cannot be used on this device.")
+    return 200, llm_settings.save_llm_settings(model, api_key)
+
+
+def _word_in_sentence(values):
     # The lengths are checked before trimming, as for HTTP.
     word, sentence = _text(values, "word", 100).strip(), _text(values, "sentence", 2000).strip()
     if not word or word.lower() not in sentence.lower():
         _refuse()
+    return word, sentence
+
+
+def _explain(body, query):
+    return 200, explanations.explain_word(*_word_in_sentence(_object(body)))
+
+
+def _save_word(body, query):
+    values = _object(body)
+    word, sentence = _word_in_sentence(values)
     return 201, words.save_word(
         word,
         sentence,
@@ -147,6 +167,11 @@ ROUTES = [
         ("GET", r"/api/other-apps", _other_apps),
         ("GET", r"/api/settings", lambda body, query: (200, settings.get_settings())),
         ("PUT", r"/api/settings", _save_settings),
+        ("GET", r"/api/settings/llm", lambda body, query: (200, llm_settings.get_llm_settings())),
+        ("PUT", r"/api/settings/llm", _save_llm),
+        ("DELETE", r"/api/settings/llm", lambda body, query: (200, llm_settings.delete_llm_settings())),
+        ("POST", r"/api/settings/llm/test", lambda body, query: (204, llm_settings.test_llm_settings())),
+        ("POST", r"/api/words/explain", _explain),
         ("GET", r"/api/words", lambda body, query: (200, words.list_words())),
         ("POST", r"/api/words", _save_word),
         ("DELETE", r"/api/words/([0-9]{1,18})", lambda word, body, query: (204, words.remove_word(word))),
@@ -167,6 +192,11 @@ def _answer(method: str, address: str, body: str) -> Answer:
         status, value = answered
         return Answer(status, b"" if status == 204 else json.dumps(value).encode(), JSON)
     raise Problem(404, "Not found")
+
+
+def use_providers() -> None:
+    """Has models asked directly, where LiteLLM cannot run."""
+    llm.send = providers.send
 
 
 def handle(method: str, address: str, body: str | None = None) -> Answer:

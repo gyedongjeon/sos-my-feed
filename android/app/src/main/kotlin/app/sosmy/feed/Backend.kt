@@ -10,7 +10,7 @@ object Backend {
     private val bridge: PyObject by lazy {
         val python = Python.getInstance()
         python.getModule("app.db").callAttr("init_db")
-        python.getModule("app.bridge")
+        python.getModule("app.bridge").apply { callAttr("use_providers") }
     }
 
     fun handle(method: String, address: String, body: String? = null): Answer {

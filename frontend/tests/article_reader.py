@@ -62,6 +62,9 @@ def fixture_model(system, user, **params):
     """A model that says OK to the test request of Settings and explains any word the same way."""
     if 'Reply with the single word OK' in system:
         return 'OK'
+    if user.endswith('Selected: words'):
+        return json.dumps(dict(headword='word', pronunciation='wɜːd', part_of_speech='noun', meaning='a unit of language',
+                               translation='A long sentence translated into the language of the pages. ' * 12))
     return json.dumps(dict(headword='reading', pronunciation='/ˈriːdɪŋ/', part_of_speech='noun',
                            meaning='the act of looking at written words', translation=''))
 
@@ -390,6 +393,44 @@ def check_explained(page, url):
     looked_up.get_by_role('button', name='Save to my words').click()
     expect(looked_up.get_by_role('button', name='✓ Saved')).to_be_visible()
     page.keyboard.press('Escape')
+
+    # However long the explanation and wherever the word is, its card stays on a phone's screen.
+    for width, height in ((412, 820), (360, 640), (820, 380)):
+        page.set_viewport_size(dict(width=width, height=height))
+        # The text is laid out anew, which puts a card away.
+        page.wait_for_timeout(600)
+        for top, bottom in ((0, 0.35), (0.35, 0.65), (0.65, 1)):
+            word = page.evaluate('''([top, bottom]) => {
+                const walker = document.createTreeWalker(document.querySelector("dialog article"), NodeFilter.SHOW_TEXT)
+                for (let node = walker.nextNode(); node; node = walker.nextNode())
+                    for (let at = node.data.indexOf("words"); at >= 0; at = node.data.indexOf("words", at + 1)) {
+                        const range = document.createRange()
+                        range.setStart(node, at)
+                        range.setEnd(node, at + 5)
+                        const box = range.getBoundingClientRect()
+                        const y = box.top + box.height / 2
+                        if (box.left >= 0 && box.right <= innerWidth && y >= innerHeight * top && y < innerHeight * bottom) {
+                            getSelection().removeAllRanges()
+                            getSelection().addRange(range)
+                            return true
+                        }
+                    }
+                return false
+            }''', [top, bottom])
+            if not word:
+                continue
+            expect(looked_up.get_by_text('a unit of language')).to_be_attached()
+            card, save = looked_up.bounding_box(), looked_up.get_by_role('button', name='Save to my words')
+            assert card['y'] >= 0 and card['y'] + card['height'] <= height + 1, (width, height, top, card)
+            save.scroll_into_view_if_needed()
+            expect(save).to_be_in_viewport(ratio=0.95)
+            if height > 500:
+                assert card['x'] == 0 and card['width'] == width
+                # On an upright phone the button is there without scrolling to it.
+                assert save.bounding_box()['y'] + save.bounding_box()['height'] <= card['y'] + card['height']
+            looked_up.get_by_role('button', name='Close word lookup').click()
+            expect(looked_up).to_have_count(0)
+    page.set_viewport_size(dict(width=990, height=750))
     page.keyboard.press('Escape')
     expect(dialog).to_have_count(0)
 
@@ -412,8 +453,8 @@ if __name__ == '__main__':
         patch('app.articles.fetch_public', side_effect=fixture_article),
         patch('app.subscriptions.download', side_effect=fixture_feed),
         patch('app.other_apps.fetch_public', side_effect=fixture_site),
-        patch('app.routes.words.complete', side_effect=fixture_model),
-        patch('app.routes.llm_settings.complete', side_effect=fixture_model),
+        patch('app.explanations.complete', side_effect=fixture_model),
+        patch('app.llm_settings.complete', side_effect=fixture_model),
         sync_playwright() as playwright,
     ):
         subscribe()

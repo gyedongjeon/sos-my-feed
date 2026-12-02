@@ -104,7 +104,7 @@ export default {
   'words.count': '{count} words',
   'words.explain': 'Explain',
 
-  'ai.body': 'Words you look up are explained by an AI model you bring your own API key for: what they mean in their sentence, and the sentence translated. The key is stored only on this computer and is sent only to the provider you choose, with the word and its sentence. Without a model, words are looked up in Wiktionary or on Google.',
+  'ai.body': 'Words you look up are explained by an AI model you bring your own API key for: what they mean in their sentence, and the sentence translated. The key is stored only on this device and is sent only to the provider you choose, with the word and its sentence. Without a model, words are looked up in Wiktionary or on Google.',
   'ai.other': 'Other (LiteLLM)',
   'ai.title': 'AI model',
   'ai.current': 'Current:',
