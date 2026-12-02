@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from app.routes import words
+from app import explanations
 
 REPLY = {
     "headword": "harbour",
@@ -25,7 +25,7 @@ def model(monkeypatch):
         asked.append({"system": system, "user": user})
         return json.dumps(REPLY)
 
-    monkeypatch.setattr(words, "complete", complete)
+    monkeypatch.setattr(explanations, "complete", complete)
     return asked
 
 
@@ -81,7 +81,7 @@ def test_without_a_model_a_word_is_not_explained(client):
 
 
 def test_a_reply_that_is_not_an_explanation_is_reported(client, monkeypatch):
-    monkeypatch.setattr(words, "complete", lambda *args, **params: "Harbour means a port.")
+    monkeypatch.setattr(explanations, "complete", lambda *args, **params: "Harbour means a port.")
     response = explain(client)
     assert response.status_code == 502
     assert "unexpected format" in response.json()["detail"]

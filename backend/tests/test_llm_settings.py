@@ -66,10 +66,8 @@ def test_a_rejected_key_is_reported(client, monkeypatch):
     assert "API key" in response.json()["detail"]
 
 
-def test_a_reply_in_a_code_fence_is_read(monkeypatch):
-    class Shape(llm.BaseModel):
-        ok: bool
-
-    assert llm.parse_json_reply('```json\n{"ok": true}\n```', Shape).ok
-    with pytest.raises(llm.LLMError):
-        llm.parse_json_reply("not json", Shape)
+def test_a_reply_in_a_code_fence_is_read():
+    assert llm.parse_json_reply('```json\n{"ok": true}\n```') == {"ok": True}
+    for reply in ("not json", "[]"):
+        with pytest.raises(llm.LLMError):
+            llm.parse_json_reply(reply)

@@ -49,7 +49,7 @@ android {
 val backend by tasks.registering(Sync::class) {
     from("../../backend") {
         include("app/*.py")
-        exclude("app/main.py", "app/llm.py")
+        exclude("app/main.py", "app/via_litellm.py")
     }
     into(layout.buildDirectory.dir("backend"))
 }

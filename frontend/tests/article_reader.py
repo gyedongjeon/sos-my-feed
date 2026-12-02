@@ -412,8 +412,8 @@ if __name__ == '__main__':
         patch('app.articles.fetch_public', side_effect=fixture_article),
         patch('app.subscriptions.download', side_effect=fixture_feed),
         patch('app.other_apps.fetch_public', side_effect=fixture_site),
-        patch('app.routes.words.complete', side_effect=fixture_model),
-        patch('app.routes.llm_settings.complete', side_effect=fixture_model),
+        patch('app.explanations.complete', side_effect=fixture_model),
+        patch('app.llm_settings.complete', side_effect=fixture_model),
         sync_playwright() as playwright,
     ):
         subscribe()
