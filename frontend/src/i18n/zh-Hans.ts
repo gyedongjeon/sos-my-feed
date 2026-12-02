@@ -106,7 +106,7 @@ const zhHans: Record<MessageKey, string> = {
   'words.count': "{count} 个词",
   'words.explain': "解释",
 
-  'ai.body': "你查的词由你自备 API 密钥的 AI 模型解释：给出它在句中的意思和整句的翻译。密钥只保存在这台电脑上，并只会连同这个词和句子一起发送给你选择的服务商。没有模型时，可以在维基词典或 Google 上查找。",
+  'ai.body': "你查的词由你自备 API 密钥的 AI 模型解释：给出它在句中的意思和整句的翻译。密钥只保存在这台设备上，并只会连同这个词和句子一起发送给你选择的服务商。没有模型时，可以在维基词典或 Google 上查找。",
   'ai.other': "其他 (LiteLLM)",
   'ai.title': "AI 模型",
   'ai.current': "当前：",

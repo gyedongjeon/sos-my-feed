@@ -106,7 +106,7 @@ const tr: Record<MessageKey, string> = {
   'words.count': "{count} kelime",
   'words.explain': "Açıkla",
 
-  'ai.body': "Aradığın kelimeleri, kendi API anahtarınla kullandığın bir yapay zekâ modeli açıklar: cümledeki anlamını ve cümlenin çevirisini. Anahtar yalnızca bu bilgisayarda saklanır ve kelime ile cümlesiyle birlikte yalnızca seçtiğin sağlayıcıya gönderilir. Model yoksa kelimeler Vikisözlük’te veya Google’da aranır.",
+  'ai.body': "Aradığın kelimeleri, kendi API anahtarınla kullandığın bir yapay zekâ modeli açıklar: cümledeki anlamını ve cümlenin çevirisini. Anahtar yalnızca bu cihazda saklanır ve kelime ile cümlesiyle birlikte yalnızca seçtiğin sağlayıcıya gönderilir. Model yoksa kelimeler Vikisözlük’te veya Google’da aranır.",
   'ai.other': "Diğer (LiteLLM)",
   'ai.title': "Yapay zekâ modeli",
   'ai.current': "Şu anki:",

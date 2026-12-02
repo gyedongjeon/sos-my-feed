@@ -106,7 +106,7 @@ const zhHant: Record<MessageKey, string> = {
   'words.count': "{count} 個字詞",
   'words.explain': "解釋",
 
-  'ai.body': "你查詢的字詞由你自備 API 金鑰的 AI 模型解釋：提供它在句中的意思和整句的翻譯。金鑰只儲存在這台電腦上，並只會連同字詞和句子一起傳送給你選擇的服務商。沒有模型時，可以在維基詞典或 Google 上查詢。",
+  'ai.body': "你查詢的字詞由你自備 API 金鑰的 AI 模型解釋：提供它在句中的意思和整句的翻譯。金鑰只儲存在這台裝置上，並只會連同字詞和句子一起傳送給你選擇的服務商。沒有模型時，可以在維基詞典或 Google 上查詢。",
   'ai.other': "其他 (LiteLLM)",
   'ai.title': "AI 模型",
   'ai.current': "目前:",

@@ -106,7 +106,7 @@ const it: Record<MessageKey, string> = {
   'words.count': "{count} parole",
   'words.explain': "Spiega",
 
-  'ai.body': "Le parole che cerchi sono spiegate da un modello di IA con la tua chiave API: il significato nella frase e la frase tradotta. La chiave è salvata solo su questo computer e inviata solo al fornitore scelto, insieme alla parola e alla sua frase. Senza modello, le parole si cercano nel Wikizionario o su Google.",
+  'ai.body': "Le parole che cerchi sono spiegate da un modello di IA con la tua chiave API: il significato nella frase e la frase tradotta. La chiave è salvata solo su questo dispositivo e inviata solo al fornitore scelto, insieme alla parola e alla sua frase. Senza modello, le parole si cercano nel Wikizionario o su Google.",
   'ai.other': "Altro (LiteLLM)",
   'ai.title': "Modello di IA",
   'ai.current': "Attuale:",

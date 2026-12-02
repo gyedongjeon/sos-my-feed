@@ -106,7 +106,7 @@ const pl: Record<MessageKey, string> = {
   'words.count': "Słowa: {count}",
   'words.explain': "Objaśnij",
 
-  'ai.body': "Sprawdzane słowa objaśnia model AI z Twoim własnym kluczem API: ich znaczenie w zdaniu i przetłumaczone zdanie. Klucz jest zapisany tylko na tym komputerze i wysyłany tylko do wybranego dostawcy, razem ze słowem i jego zdaniem. Bez modelu słowa sprawdza się w Wikisłowniku lub w Google.",
+  'ai.body': "Sprawdzane słowa objaśnia model AI z Twoim własnym kluczem API: ich znaczenie w zdaniu i przetłumaczone zdanie. Klucz jest zapisany tylko na tym urządzeniu i wysyłany tylko do wybranego dostawcy, razem ze słowem i jego zdaniem. Bez modelu słowa sprawdza się w Wikisłowniku lub w Google.",
   'ai.other': "Inny (LiteLLM)",
   'ai.title': "Model AI",
   'ai.current': "Obecnie:",

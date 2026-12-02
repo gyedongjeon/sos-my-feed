@@ -106,7 +106,7 @@ const de: Record<MessageKey, string> = {
   'words.count': "{count} Wörter",
   'words.explain': "Erklären",
 
-  'ai.body': "Nachgeschlagene Wörter erklärt ein KI-Modell mit deinem eigenen API-Schlüssel: ihre Bedeutung im Satz und den übersetzten Satz. Der Schlüssel wird nur auf diesem Computer gespeichert und nur an den gewählten Anbieter gesendet, zusammen mit dem Wort und seinem Satz. Ohne Modell werden Wörter im Wiktionary oder bei Google nachgeschlagen.",
+  'ai.body': "Nachgeschlagene Wörter erklärt ein KI-Modell mit deinem eigenen API-Schlüssel: ihre Bedeutung im Satz und den übersetzten Satz. Der Schlüssel wird nur auf diesem Gerät gespeichert und nur an den gewählten Anbieter gesendet, zusammen mit dem Wort und seinem Satz. Ohne Modell werden Wörter im Wiktionary oder bei Google nachgeschlagen.",
   'ai.other': "Andere (LiteLLM)",
   'ai.title': "KI-Modell",
   'ai.current': "Aktuell:",
