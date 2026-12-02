@@ -1,48 +1,11 @@
 """Extract the text, pictures, and videos of a public article without running its scripts."""
 import re
 from html.parser import HTMLParser
-from typing import Annotated, Literal, NamedTuple, Union
+from typing import NamedTuple
 from urllib.parse import urljoin, urlsplit
 
-from fastapi import APIRouter, HTTPException, Query, Response
-from pydantic import BaseModel, Field
-
 from .feeds import UNREADABLE, fetch_public
-
-router = APIRouter(prefix="/api")
-
-
-class ArticleRequest(BaseModel):
-    url: str = Field(min_length=1, max_length=2000)
-
-
-class TextBlock(BaseModel):
-    kind: Literal["paragraph", "heading", "quote"]
-    text: str
-
-
-class ImageBlock(BaseModel):
-    kind: Literal["image"]
-    src: str
-    alt: str
-    # The caption; empty when the picture has none.
-    text: str
-
-
-class VideoBlock(BaseModel):
-    kind: Literal["video"]
-    # A player that can be shown in the reader; empty when the video plays only on the page itself.
-    src: str
-    # The caption; empty when the video has none.
-    text: str
-
-
-Block = Annotated[Union[TextBlock, ImageBlock, VideoBlock], Field(discriminator="kind")]
-
-
-class ArticleText(BaseModel):
-    # The text of the article in reading order.
-    blocks: list[Block]
+from .problem import Problem
 
 
 class State(NamedTuple):
@@ -315,23 +278,21 @@ def read_article(url):
     return {'blocks': parser.blocks()}
 
 
-@router.post("/article", response_model=ArticleText)
-def article(body: ArticleRequest) -> ArticleText:
+def article(url):
     try:
-        return ArticleText(**read_article(body.url))
+        return read_article(url)
     except UNREADABLE as e:
         # The page is gone, is not HTML, or has no text to read; the reader shows the feed's summary.
-        raise HTTPException(status_code=502, detail="Could not read this article.") from e
+        raise Problem(502, "Could not read this article.") from e
 
 
-@router.get("/image")
-def image(url: str = Query(min_length=1, max_length=2000)) -> Response:
-    """A picture of an article, read by the backend like the article itself, so that the reader's
-    pages load nothing from the sites directly."""
+def image(url):
+    """The bytes and type of a picture of an article, read by the backend like the article itself,
+    so that the reader's pages load nothing from the sites directly."""
     try:
         data, _, headers = fetch_public(url)
     except UNREADABLE as e:
-        raise HTTPException(status_code=502, detail="Could not read this image.") from e
+        raise Problem(502, "Could not read this image.") from e
     if headers.get_content_type() not in IMAGE_TYPES:
-        raise HTTPException(status_code=502, detail="Not an image.")
-    return Response(content=data, media_type=headers.get_content_type(), headers={"Cache-Control": "max-age=86400"})
+        raise Problem(502, "Not an image.")
+    return data, headers.get_content_type()
