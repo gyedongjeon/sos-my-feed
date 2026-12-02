@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import AiSettings from '../components/AiSettings.vue'
 import { CREDITS } from '../credits'
 import { t } from '../i18n'
 import { LANGUAGES } from '../languages'
+import { shareAddress, shareLink } from '../share'
 import { useFeedsStore } from '../stores/feeds'
 import { useSettingsStore } from '../stores/settings'
 import { type PageLanguage, REFRESH_MINUTES, type RefreshMinutes, type Theme } from '../types'
@@ -33,6 +34,23 @@ async function importOpml(event: Event) {
 async function remove(id: number) {
   await feeds.remove(id)
   removing.value = null
+}
+
+// The link to recommend the app with; it leads to the site in the reader's language.
+const copied = ref<'' | 'done' | 'failed'>('')
+watch(
+  () => settings.language,
+  () => (copied.value = ''),
+)
+
+async function copyLink() {
+  copied.value = ''
+  try {
+    await navigator.clipboard.writeText(shareLink(settings.language))
+    copied.value = 'done'
+  } catch {
+    copied.value = 'failed'
+  }
 }
 </script>
 
@@ -103,6 +121,21 @@ async function remove(id: number) {
     </section>
 
     <AiSettings />
+
+    <section class="card card-border mb-4 bg-base-100" aria-labelledby="share">
+      <div class="card-body gap-4">
+        <div>
+          <h2 id="share" class="card-title">{{ t('settings.share') }}</h2>
+          <p class="text-sm text-base-content/70">{{ t('settings.shareBody') }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="min-w-64 flex-1 font-mono text-sm break-all select-all">{{ shareAddress(settings.language) }}</span>
+          <button type="button" class="btn" @click="copyLink">{{ t('settings.shareCopy') }}</button>
+        </div>
+        <div v-if="copied === 'done'" role="status" class="alert alert-success alert-soft">{{ t('settings.shareCopied') }}</div>
+        <div v-if="copied === 'failed'" role="alert" class="alert alert-error alert-soft">{{ t('settings.shareFailed') }}</div>
+      </div>
+    </section>
 
     <section class="card card-border bg-base-100">
       <div class="card-body gap-4">

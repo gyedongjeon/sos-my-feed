@@ -160,6 +160,10 @@ Wiktionary or on Google instead, and can still be saved to **My words**.
     - **Close**, as does the Escape key.
 - The first article opens with a short guide to these, until it is finished or "Don't show
   again" is ticked.
+- **Recommending the app**: **Recommend this app** under Settings copies a link to the app's page on
+  [sosmy.app](https://sosmy.app/feed/) in your language. The link carries `utm_` parameters that
+  tell the site's analytics the visit came from the app; nothing in it says who shared it, and the
+  app itself sends nothing.
 - **Settings** lists the subscriptions, with **Unsubscribe** for each, and credits the open-source work the app is built with.
 - The backend reads only public `http` and `https` addresses: an address on your own network or
   machine is refused, so a feed cannot be used to reach what is not on the internet.

@@ -177,6 +177,24 @@ def check_reader(page, url):
     expect(yours.get_by_role('combobox', name='Language')).to_have_value('en')
     expect(yours).to_contain_text('translated by AI')
 
+    # The app can be recommended: the link is copied, or, when it cannot be, selected by hand.
+    share = page.get_by_role('region', name='Recommend this app')
+    expect(share.get_by_text('https://sosmy.app/feed/', exact=True)).to_be_visible()
+    # Stubbed, so that the test leaves the clipboard of the machine alone.
+    page.evaluate('''() => {
+        navigator.clipboard.writeText = async text => { window.copied = text }
+    }''')
+    share.get_by_role('button', name='Copy link').click()
+    expect(share.get_by_role('status')).to_have_text('Link copied')
+    assert page.evaluate('window.copied') == (
+        'https://sosmy.app/feed/?utm_source=sos-my-feed&utm_medium=referral&utm_campaign=app_share')
+    page.evaluate('''() => {
+        navigator.clipboard.writeText = async () => { throw new Error('denied') }
+    }''')
+    share.get_by_role('button', name='Copy link').click()
+    expect(share.get_by_role('alert')).to_contain_text('Could not copy the link.')
+    expect(share.get_by_text('Link copied')).to_have_count(0)
+
     # The settings page credits the work the app is built with, and links the licenses it ships.
     expect(page.get_by_role('heading', name='Open source')).to_be_visible()
     expect(page.get_by_text('© 2025 Astral Software Inc.')).to_be_visible()
