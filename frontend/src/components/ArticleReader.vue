@@ -205,6 +205,12 @@ function pointerup(event: PointerEvent) {
   else turn(page.value + (zone === 'next' ? 1 : -1))
 }
 
+// A word held on a touch screen is selected by the browser, which then takes the touch over.
+function pointercancel() {
+  pressed = undefined
+  pickWord()
+}
+
 const sliderValue = (event: Event) => Number((event.target as HTMLInputElement).value)
 // While a slider is dragged the page follows; the choice is saved when it is let go.
 const preview = (changed: Partial<ReaderSettings>) => settings.previewReader(changed)
@@ -283,7 +289,7 @@ onUnmounted(() => {
     @close="emit('close')"
     @pointerdown="pointerdown"
     @pointerup="pointerup"
-    @pointercancel="pressed = undefined"
+    @pointercancel="pointercancel"
   >
     <div ref="view" class="view">
       <!-- Focused when the reader opens, so that the keys turn pages and the menu can hide. -->

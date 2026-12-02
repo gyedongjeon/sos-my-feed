@@ -324,6 +324,18 @@ def check_words(page, url):
     expect(looked_up).to_have_count(0)
     expect(dialog).to_be_visible()
 
+    # A word held on a touch screen is selected by the browser, which then cancels the touch.
+    dialog.locator('article').evaluate('''el => {
+      const at = (type) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerType: 'touch' }))
+      at('pointerdown')
+      const text = el.querySelector('p:not(.source)').firstChild
+      getSelection().setBaseAndExtent(text, 0, text, 'Paragraph'.length)
+      return new Promise((done) => setTimeout(() => done(at('pointercancel')), 100))
+    }''')
+    expect(looked_up.get_by_text('Paragraph', exact=True)).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(looked_up).to_have_count(0)
+
     # A word dragged over near the right edge is looked up too, and the page is not turned.
     word = word_on_page(page, 'words', 0.8, 1)
     page.mouse.move(word['left'] + 1, word['y'])
