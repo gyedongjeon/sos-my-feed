@@ -11,6 +11,7 @@ import { useSettingsStore } from '../stores/settings'
 import type { Block, Explanation, ReaderSettings, ReaderTheme } from '../types'
 import { useLLMStore } from '../stores/llm'
 import { useWordsStore } from '../stores/words'
+import { wordPlace } from '../wordPlace'
 import { chosenWord, dictionaryLinks, sentenceAround } from '../words'
 import MorseSignal from './MorseSignal.vue'
 import ReaderIcon from './ReaderIcon.vue'
@@ -46,7 +47,7 @@ let hideMenu: ReturnType<typeof setTimeout> | undefined
 let pressed: Press | undefined
 
 // The word selected on the page, offered to be looked up next to where it stands.
-const chosen = ref<{ word: string; sentence: string; left: number; top: number; bottom: number } | null>(null)
+const chosen = ref<{ word: string; sentence: string; left: number; right: number; top: number; bottom: number } | null>(null)
 const savingWord = ref(false)
 // What the AI model says the chosen word means, when a model is set up.
 const explained = ref<Explanation | null>(null)
@@ -54,8 +55,6 @@ const explaining = ref(false)
 const explainError = ref('')
 // Bumped for every word chosen, so that an answer for an earlier one is not shown.
 let explainRequest = 0
-const WORD_WIDTH = 288
-const WORD_GUTTER = 16
 
 const THEMES = Object.keys(READER_THEMES) as ReaderTheme[]
 // The menu is in sight for this long when an article opens, so that it is known to be there.
@@ -69,15 +68,9 @@ const links = computed(() =>
 )
 // The chosen word as it is in the list of words, if it is there.
 const savedWord = computed(() => chosen.value && words.find(chosen.value.word, chosen.value.sentence, props.article.url))
-// Below the word, or above it when there is no room below; never off the side of the window.
-const wordPlace = computed(() => {
-  const at = chosen.value
-  if (!at) return {}
-  const left = Math.max(WORD_GUTTER, Math.min(at.left, window.innerWidth - WORD_WIDTH - WORD_GUTTER))
-  return window.innerHeight - at.bottom > 180
-    ? { left: `${left}px`, top: `${at.bottom + 6}px` }
-    : { left: `${left}px`, bottom: `${window.innerHeight - at.top + 6}px` }
-})
+const place = computed(() =>
+  chosen.value ? wordPlace(chosen.value, { width: window.innerWidth, height: window.innerHeight }) : null,
+)
 
 function turn(to: number) {
   page.value = Math.min(total.value, Math.max(1, to))
@@ -85,6 +78,8 @@ function turn(to: number) {
 
 function paginate() {
   if (!view.value?.clientWidth || !sheet.value) return
+  // The word is elsewhere once the text is laid out anew.
+  if (width.value && width.value !== view.value.clientWidth) chosen.value = null
   width.value = view.value.clientWidth
   total.value = pageCount(sheet.value.scrollWidth, width.value)
   turn(page.value)
@@ -99,7 +94,7 @@ function pickWord(): boolean {
   const word = chosenWord(selection.toString())
   if (!word) return false
   const box = range.getBoundingClientRect()
-  chosen.value = { word, sentence: sentenceOf(range, word), left: box.left, top: box.top, bottom: box.bottom }
+  chosen.value = { word, sentence: sentenceOf(range, word), left: box.left, right: box.right, top: box.top, bottom: box.bottom }
   return true
 }
 
@@ -204,8 +199,9 @@ function pointerup(event: PointerEvent) {
 
 // A word held on a touch screen is selected by the browser, which then takes the touch over.
 function pointercancel() {
+  const held = pressed
   pressed = undefined
-  pickWord()
+  if (held) pickWord()
 }
 
 const sliderValue = (event: Event) => Number((event.target as HTMLInputElement).value)
@@ -346,10 +342,11 @@ onUnmounted(() => {
       v-if="chosen && links"
       data-reader-ui
       class="word card card-border bg-base-100 text-base-content shadow-lg"
+      :class="place?.kind"
       :aria-label="t('word.title')"
-      :style="{ ...wordPlace, width: `min(${WORD_WIDTH}px, calc(100vw - ${2 * WORD_GUTTER}px))` }"
+      :style="place?.style"
     >
-      <div class="card-body gap-3 p-4">
+      <div class="card-body min-h-0 gap-3 overflow-y-auto p-4">
         <div class="flex items-start justify-between gap-2">
           <p class="text-lg font-semibold leading-snug">{{ explained?.headword || chosen.word }}</p>
           <button class="btn btn-ghost btn-circle btn-xs" :aria-label="t('word.close')" @click="closeWord">
@@ -359,11 +356,11 @@ onUnmounted(() => {
         <p v-if="explaining" class="flex items-center gap-2 text-base-content/60">
           <MorseSignal animated /> {{ t('word.explaining') }}
         </p>
-        <div v-else-if="explainError" role="alert" class="alert alert-error alert-soft p-2 text-xs">
+        <div v-else-if="explainError" role="alert" class="explained alert alert-error alert-soft p-2 text-xs">
           {{ explainError }}
           <button class="btn btn-xs" @click="explain">{{ t('word.tryAgain') }}</button>
         </div>
-        <div v-else-if="explained" class="grid gap-1">
+        <div v-else-if="explained" class="explained grid gap-1">
           <p v-if="explained.pronunciation || explained.part_of_speech" class="text-base-content/60">
             <span v-if="explained.pronunciation">/{{ explained.pronunciation }}/</span>
             <span v-if="explained.pronunciation && explained.part_of_speech"> · </span>
@@ -668,6 +665,42 @@ blockquote {
   z-index: 30;
   font-family: var(--font-sans, system-ui, sans-serif);
   font-size: 0.875rem;
+}
+/* On a phone a sheet along an edge, or held sideways a panel along a side (see wordPlace.ts). */
+.word.bottom,
+.word.top {
+  left: 0;
+  right: 0;
+}
+.word.bottom {
+  bottom: 0;
+  border-radius: 1rem 1rem 0 0;
+}
+.word.top {
+  top: 0;
+  border-radius: 0 0 1rem 1rem;
+}
+.word.left,
+.word.right {
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  border-radius: 0;
+}
+.word.left {
+  left: 0;
+}
+.word.right {
+  right: 0;
+}
+/* The explanation gives way, so that the buttons under it stay in reach. */
+.word .card-body > * {
+  flex-shrink: 0;
+}
+.word .card-body > .explained {
+  flex-shrink: 1;
+  min-height: 3.5rem;
+  overflow-y: auto;
 }
 .word svg {
   width: 1rem;
