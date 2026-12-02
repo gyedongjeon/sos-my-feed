@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LANGUAGES } from './languages'
-import { shareAddress, shareLink } from './share'
+import { shareAddress, shareLink, tagged } from './share'
 
 describe('the link to share the app', () => {
   it('leads to the English page without a language in its path', () => {
@@ -28,5 +28,13 @@ describe('the link to share the app', () => {
       utm_medium: 'referral',
       utm_campaign: 'app_share',
     })
+  })
+})
+
+describe('a link to another app', () => {
+  it('keeps the address and says only that the visit came from the app', () => {
+    expect(tagged('https://sosmy.app/ko/language/', 'app_list')).toBe(
+      'https://sosmy.app/ko/language/?utm_source=sos-my-feed&utm_medium=referral&utm_campaign=app_list',
+    )
   })
 })

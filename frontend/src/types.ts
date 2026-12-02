@@ -118,3 +118,15 @@ export interface Explanation {
   /** The whole sentence in the language of the pages; empty when it is already in it. */
   translation: string
 }
+
+/** Another app of the SOS series, as the site describes it. */
+export interface OtherApp {
+  slug: string
+  name: string
+  tagline: string
+  summary: string
+  url: string
+  /** The image itself (a data address); null when it could not be loaded. */
+  icon: string | null
+  platforms: string[]
+}
