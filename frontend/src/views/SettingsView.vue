@@ -4,8 +4,9 @@ import AiSettings from '../components/AiSettings.vue'
 import { CREDITS } from '../credits'
 import { t } from '../i18n'
 import { LANGUAGES } from '../languages'
-import { shareAddress, shareLink } from '../share'
+import { shareAddress, shareLink, tagged } from '../share'
 import { useFeedsStore } from '../stores/feeds'
+import { useOtherAppsStore } from '../stores/otherApps'
 import { useSettingsStore } from '../stores/settings'
 import { type PageLanguage, REFRESH_MINUTES, type RefreshMinutes, type Theme } from '../types'
 
@@ -52,6 +53,14 @@ async function copyLink() {
     copied.value = 'failed'
   }
 }
+
+// The other apps of the series, asked for only while this page is open.
+const others = useOtherAppsStore()
+watch(
+  () => settings.language,
+  (language) => void others.load(language),
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -134,6 +143,35 @@ async function copyLink() {
         </div>
         <div v-if="copied === 'done'" role="status" class="alert alert-success alert-soft">{{ t('settings.shareCopied') }}</div>
         <div v-if="copied === 'failed'" role="alert" class="alert alert-error alert-soft">{{ t('settings.shareFailed') }}</div>
+      </div>
+    </section>
+
+    <section v-if="others.apps.length" class="card card-border mb-4 bg-base-100" aria-labelledby="other-apps">
+      <div class="card-body gap-4">
+        <div>
+          <h2 id="other-apps" class="card-title">{{ t('settings.otherApps') }}</h2>
+          <p class="text-sm text-base-content/70">{{ t('settings.otherAppsBody') }}</p>
+        </div>
+        <ul class="list">
+          <li v-for="app in others.apps" :key="app.slug" class="list-row px-0">
+            <img v-if="app.icon" class="size-12" :src="app.icon" alt="" />
+            <div class="list-col-grow">
+              <p class="font-medium">{{ app.name }}</p>
+              <p class="text-sm">{{ app.tagline }}</p>
+              <p class="mt-1 text-sm text-base-content/70">{{ app.summary }}</p>
+              <p v-if="app.platforms.length" class="mt-1 text-xs text-base-content/60">{{ app.platforms.join(' · ') }}</p>
+            </div>
+            <a
+              class="btn btn-sm self-center"
+              :href="tagged(app.url, 'app_list')"
+              target="_blank"
+              rel="noreferrer"
+              :aria-label="`${t('settings.otherAppsOpen')}: ${app.name}`"
+            >
+              {{ t('settings.otherAppsOpen') }}
+            </a>
+          </li>
+        </ul>
       </div>
     </section>
 

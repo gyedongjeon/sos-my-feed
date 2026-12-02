@@ -63,6 +63,16 @@ def fixture_model(system, user, **params):
                            meaning='the act of looking at written words', translation=''))
 
 
+def fixture_site(url):
+    """The site of the series, which lists its apps and serves their icons."""
+    if url.endswith('.svg'):
+        return b'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"/>', url, Message()
+    apps = [dict(slug=slug, name='SOS My ' + slug.title(), tagline='A tagline', summary='A summary.',
+                 url=f'https://sosmy.app/{slug}/', icon=f'https://sosmy.app/icons/{slug}.svg', platforms=['macOS'])
+            for slug in ('language', 'feed')]
+    return json.dumps(dict(apps=apps)).encode(), url, Message()
+
+
 def fixture_feed(url):
     entries = [
         dict(title=title, url='https://example.org/' + path, date='', summary='Saved excerpt.')
@@ -194,6 +204,14 @@ def check_reader(page, url):
     share.get_by_role('button', name='Copy link').click()
     expect(share.get_by_role('alert')).to_contain_text('Could not copy the link.')
     expect(share.get_by_text('Link copied')).to_have_count(0)
+
+    # The other apps of the series are listed, each with a link to its page on the site.
+    others = page.get_by_role('region', name='More SOS apps')
+    expect(others.get_by_role('listitem')).to_have_count(1)
+    expect(others).to_contain_text('SOS My Language')
+    expect(others.get_by_role('link', name='Learn more: SOS My Language')).to_have_attribute(
+        'href', 'https://sosmy.app/language/?utm_source=sos-my-feed&utm_medium=referral&utm_campaign=app_list')
+    page.wait_for_function('() => document.querySelector("[aria-labelledby=other-apps] img").naturalWidth > 0', timeout=5000)
 
     # The settings page credits the work the app is built with, and links the licenses it ships.
     expect(page.get_by_role('heading', name='Open source')).to_be_visible()
@@ -364,6 +382,7 @@ if __name__ == '__main__':
     with (
         patch('app.articles.fetch_public', side_effect=fixture_article),
         patch('app.subscriptions.download', side_effect=fixture_feed),
+        patch('app.other_apps.fetch_public', side_effect=fixture_site),
         patch('app.words.complete', side_effect=fixture_model),
         patch('app.settings.complete', side_effect=fixture_model),
         sync_playwright() as playwright,
