@@ -45,6 +45,9 @@ def fixture_article(url):
         headers['Content-Type'] = 'image/png'
         return fixture_picture(), url, headers
     headers['Content-Type'] = 'text/html'
+    if url.endswith('/illustrated'):
+        return (b'<article><figure><img src="/harbour.png" alt="A harbour"><figcaption>Boats at dawn, '
+                b'seen from the old wall of the harbour</figcaption></figure><p>Opening.</p></article>'), url, headers
     if url.endswith('/pictures'):
         return (b'<article><p>Opening.</p><figure><img src="/harbour.png" alt="A harbour">'
                 b'<figcaption>Boats at dawn</figcaption></figure><p>Middle.</p>'
@@ -76,7 +79,8 @@ def fixture_site(url):
 def fixture_feed(url):
     entries = [
         dict(title=title, url='https://example.org/' + path, date='', summary='Saved excerpt.')
-        for title, path in [('Long article', 'long'), ('Offline article', 'offline'), ('Pictures article', 'pictures')]
+        for title, path in [('Long article', 'long'), ('Offline article', 'offline'), ('Pictures article', 'pictures'),
+                            ('A long headline about the boats that left the old harbour at dawn today', 'illustrated')]
     ]
     return dict(title='Source', articles=entries)
 
@@ -270,6 +274,19 @@ def word_on_page(page, word, left, right):
     }''', [word, left, right])
 
 
+def check_headline_on_a_phone(page, url):
+    """A headline stays on the first page although the picture after it has no room there."""
+    page.set_viewport_size(dict(width=412, height=820))
+    page.goto(url)
+    page.get_by_role('button', name='Source A long headline').click()
+    dialog = page.get_by_role('dialog')
+    expect(dialog.get_by_role('img', name='A harbour')).to_be_attached()
+    assert dialog.locator('h1').bounding_box()['x'] < 412
+    # A picture as wide as a phone leaves room for text.
+    assert dialog.get_by_role('img', name='A harbour').bounding_box()['height'] <= 412 * 0.75
+    page.set_viewport_size(dict(width=990, height=750))
+
+
 def check_words(page, url):
     """A word selected in an article is looked up in Wiktionary or on Google, without turning the page."""
     page.goto(url)
@@ -401,6 +418,7 @@ if __name__ == '__main__':
             page = browser.new_page(viewport=dict(width=990, height=750))
             check_reader(page, address)
             check_media(page, address)
+            check_headline_on_a_phone(page, address)
             check_words(page, address)
             check_explained(page, address)
             browser.close()

@@ -539,6 +539,8 @@ h1,
   break-after: avoid;
 }
 h1 {
+  /* Alone on the first page rather than taken to the next by a picture that has no room. */
+  break-after: auto;
   margin: 0.3em 0 1em;
   font-size: 1.65em;
 }
@@ -572,7 +574,8 @@ h1 {
 .media .frame {
   display: block;
   width: 100%;
-  height: calc(var(--page-height) * 0.55);
+  /* On a phone no higher than a picture as wide as it. */
+  height: min(calc(var(--page-height) * 0.55), 75vw);
   border-radius: 0.25rem;
 }
 .media img {
