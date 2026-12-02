@@ -1,0 +1,181 @@
+"""Answers the pages' requests without a web server, for the Android app.
+
+The Android app opens no port, which any other app of the phone could reach: its pages hand their
+requests to the app, which calls `handle`. FastAPI and Pydantic cannot run there, so what a
+request may hold is checked here as the models in `routes` check it for HTTP; the tests of the
+requests run over both.
+"""
+
+import json
+import logging
+import re
+from typing import NamedTuple
+from urllib.parse import parse_qs, urlsplit
+
+from . import articles, opml, other_apps, settings, subscriptions, words
+from .problem import Problem
+
+JSON = {"Content-Type": "application/json"}
+
+
+class Answer(NamedTuple):
+    status: int
+    body: bytes
+    headers: dict[str, str]
+
+
+def _refuse():
+    raise Problem(422, "Invalid request.")
+
+
+def _text(values: dict, key: str, longest: int, shortest: int = 1, default: str | None = None) -> str:
+    value = values.get(key, default)
+    if not isinstance(value, str) or not shortest <= len(value) <= longest:
+        _refuse()
+    return value
+
+
+def _object(body: str) -> dict:
+    try:
+        values = json.loads(body)
+    except ValueError:
+        _refuse()
+    return values if isinstance(values, dict) else _refuse()
+
+
+def _subscribe(body, query):
+    return 201, subscriptions.subscribe(_text(_object(body), "url", 2000))
+
+
+def _mark(feed_id, body, query):
+    values = _object(body)
+    urls, read = values.get("urls"), values.get("read")
+    if not isinstance(urls, list) or len(urls) > 1000 or not all(isinstance(url, str) for url in urls):
+        _refuse()
+    if not isinstance(read, bool):
+        _refuse()
+    return 204, subscriptions.mark(feed_id, urls, read)
+
+
+def _article(body, query):
+    return 200, articles.article(_text(_object(body), "url", 2000))
+
+
+def _image(body, query):
+    data, media_type = articles.image(_text(query, "url", 2000))
+    return Answer(200, data, {"Content-Type": media_type, "Cache-Control": "max-age=86400"})
+
+
+def _export(body, query):
+    return Answer(
+        200,
+        opml.export(),
+        {"Content-Type": "text/x-opml", "Content-Disposition": 'attachment; filename="sos-my-feed.opml"'},
+    )
+
+
+def _other_apps(body, query):
+    locale = _text(query, "locale", 11)
+    if not re.fullmatch(r"[a-z]{2}(-[a-z]{2,8})?", locale):
+        _refuse()
+    return 200, other_apps.other_apps(locale)
+
+
+# The values a setting can be given, as the model in `routes/settings.py` gives them.
+CHOICES = {
+    "language": {None, *settings.LANGUAGE_NAMES},
+    "theme": {"", "sos", "sos-night"},
+    "reader_theme": {"light", "sepia", "mint", "forest", "gray", "dark"},
+    "refresh_minutes": set(settings.REFRESH_MINUTES),
+    "reader_tutorial_seen": {True, False},
+}
+RANGES = {
+    "reader_size": (14, 32),
+    "reader_line_height": (1.2, 2.4),
+    "reader_margin_v": (40, 120),
+    "reader_margin_h": (20, 80),
+    "reader_pages": (1, 2),
+}
+
+
+def _setting(key: str, value):
+    default = settings.DEFAULTS[key]
+    if key == "reader_line_height" and type(value) is int:
+        value = float(value)
+    # By the exact type: to Python, True is the number 1.
+    if type(value) is not (str if default is None else type(default)) and not (default is None and value is None):
+        _refuse()
+    if key in CHOICES:
+        return value if value in CHOICES[key] else _refuse()
+    lowest, highest = RANGES[key]
+    return value if lowest <= value <= highest else _refuse()
+
+
+def _save_settings(body, query):
+    chosen = {**settings.DEFAULTS, **_object(body)}
+    return 200, settings.save_settings({key: _setting(key, chosen[key]) for key in settings.DEFAULTS})
+
+
+def _save_word(body, query):
+    values = _object(body)
+    # The lengths are checked before trimming, as for HTTP.
+    word, sentence = _text(values, "word", 100).strip(), _text(values, "sentence", 2000).strip()
+    if not word or word.lower() not in sentence.lower():
+        _refuse()
+    return 201, words.save_word(
+        word,
+        sentence,
+        _text(values, "article_url", 2000),
+        _text(values, "article_title", 500, shortest=0, default=""),
+        _text(values, "source", 500, shortest=0, default=""),
+    )
+
+
+ROUTES = [
+    (method, re.compile(path), answer)
+    for method, path, answer in (
+        ("GET", r"/api/health", lambda body, query: (200, {"status": "ok"})),
+        ("GET", r"/api/feeds", lambda body, query: (200, subscriptions.list_feeds())),
+        ("POST", r"/api/feeds", _subscribe),
+        ("POST", r"/api/feeds/refresh", lambda body, query: (200, subscriptions.refresh())),
+        ("PUT", r"/api/feeds/([0-9]{1,18})/read", _mark),
+        ("DELETE", r"/api/feeds/([0-9]{1,18})", lambda feed, body, query: (204, subscriptions.unsubscribe(feed))),
+        ("POST", r"/api/article", _article),
+        ("GET", r"/api/image", _image),
+        ("GET", r"/api/opml", _export),
+        ("POST", r"/api/opml", lambda body, query: (200, opml.read(body.encode()))),
+        ("GET", r"/api/other-apps", _other_apps),
+        ("GET", r"/api/settings", lambda body, query: (200, settings.get_settings())),
+        ("PUT", r"/api/settings", _save_settings),
+        ("GET", r"/api/words", lambda body, query: (200, words.list_words())),
+        ("POST", r"/api/words", _save_word),
+        ("DELETE", r"/api/words/([0-9]{1,18})", lambda word, body, query: (204, words.remove_word(word))),
+    )
+]
+
+
+def _answer(method: str, address: str, body: str) -> Answer:
+    parts = urlsplit(address)
+    query = {key: values[-1] for key, values in parse_qs(parts.query).items()}
+    for of, path, answer in ROUTES:
+        found = path.fullmatch(parts.path)
+        if of != method or not found:
+            continue
+        answered = answer(*map(int, found.groups()), body, query)
+        if isinstance(answered, Answer):
+            return answered
+        status, value = answered
+        return Answer(status, b"" if status == 204 else json.dumps(value).encode(), JSON)
+    raise Problem(404, "Not found")
+
+
+def handle(method: str, address: str, body: str | None = None) -> Answer:
+    """Answers a request to an address such as `/api/feeds`; a failure is an answer too."""
+    try:
+        return _answer(method, address, body or "")
+    except Problem as problem:
+        return Answer(problem.status, json.dumps({"detail": problem.detail}).encode(), JSON)
+    except Exception:
+        # The boundary with the app, as the web server is on the desktop.
+        logging.getLogger(__name__).exception("The request failed")
+        return Answer(500, b'{"detail": "Internal Server Error"}', JSON)

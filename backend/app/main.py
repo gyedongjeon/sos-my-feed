@@ -7,13 +7,13 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
 from . import llm
-from .routes.articles import router as articles_router
 from .db import init_db
+from .paths import FRONTEND_DIST
+from .problem import Problem
+from .routes.articles import router as articles_router
 from .routes.llm_settings import router as llm_settings_router
 from .routes.opml import router as opml_router
 from .routes.other_apps import router as other_apps_router
-from .paths import FRONTEND_DIST
-from .problem import Problem
 from .routes.settings import router as settings_router
 from .routes.subscriptions import router as subscriptions_router
 from .routes.words import router as words_router
