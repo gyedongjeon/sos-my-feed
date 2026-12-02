@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The life ring and feed signal of desktop/assets/icon.svg; its dashes are drawn as arcs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="1236" android:viewportHeight="1236">
+    <group android:translateX="106" android:translateY="106">
+        <path android:strokeColor="#F45A1F" android:strokeWidth="106" android:pathData="M744.0,512.0A232,232 0 1 1 280.0,512.0A232,232 0 1 1 744.0,512.0" />
+        <path android:strokeColor="#FBF8F3" android:strokeWidth="106" android:pathData="M726.3,423.2A232,232 0 0 1 726.3,600.8M600.8,726.3A232,232 0 0 1 423.2,726.3M297.7,600.8A232,232 0 0 1 297.7,423.2M423.2,297.7A232,232 0 0 1 600.8,297.7" />
+        <path android:strokeColor="#FBF8F3" android:strokeWidth="34" android:strokeLineCap="round" android:pathData="M440,414a170,170 0 0 1 170,170M440,485a99,99 0 0 1 99,99" />
+        <path android:fillColor="#FF6A2B" android:pathData="M422,579a23,23 0 1 1 46,0a23,23 0 1 1 -46,0" />
+    </group>
+</vector>

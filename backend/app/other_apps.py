@@ -3,30 +3,15 @@
 import base64
 import json
 
-from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, ValidationError
-
 from .feeds import UNREADABLE, fetch_public
-
-router = APIRouter(prefix="/api")
+from .problem import Problem
 
 SITE = "https://sosmy.app/"
 # What the site calls this app.
 THIS_APP = "feed"
 
 # The lists loaded since the app was started, by language.
-_loaded: dict[str, list["OtherApp"]] = {}
-
-
-class OtherApp(BaseModel):
-    slug: str
-    name: str
-    tagline: str
-    summary: str
-    url: str
-    # In the list its address; for the page the image itself, so that only the backend asks the site.
-    icon: str | None = None
-    platforms: list[str] = []
+_loaded: dict[str, list[dict]] = {}
 
 
 def _get(address: str) -> bytes:
@@ -45,19 +30,23 @@ def _icon(address: str | None) -> str | None:
         return None
 
 
-def _read(entry: object) -> OtherApp | None:
+def _read(entry: object) -> dict | None:
     """An app of the list; None for this one, and for one that cannot be shown or leads away from the site."""
-    try:
-        app = OtherApp.model_validate(entry)
-    except ValidationError:
+    if not isinstance(entry, dict):
         return None
-    if app.slug == THIS_APP or not app.url.startswith(SITE):
+    app = {key: entry.get(key) for key in ("slug", "name", "tagline", "summary", "url")}
+    icon, platforms = entry.get("icon"), entry.get("platforms", [])
+    if not all(isinstance(value, str) for value in app.values()) or not isinstance(icon, str | None):
         return None
-    return app.model_copy(update={"icon": _icon(app.icon)})
+    if not isinstance(platforms, list) or not all(isinstance(name, str) for name in platforms):
+        return None
+    if app["slug"] == THIS_APP or not app["url"].startswith(SITE):
+        return None
+    # In the list the icon's address; for the page the image itself, so that only the backend asks the site.
+    return {**app, "icon": _icon(icon), "platforms": platforms}
 
 
-@router.get("/other-apps", response_model=list[OtherApp])
-def other_apps(locale: str = Query(pattern=r"^[a-z]{2}(-[a-z]{2,8})?$")) -> list[OtherApp]:
+def other_apps(locale: str) -> list[dict]:
     if locale not in _loaded:
         try:
             entries = json.loads(_get(f"{SITE}api/v1/apps/{locale}.json"))["apps"]
@@ -65,6 +54,6 @@ def other_apps(locale: str = Query(pattern=r"^[a-z]{2}(-[a-z]{2,8})?$")) -> list
                 raise ValueError("not a list")
         # UNREADABLE also covers, as a ValueError, text that is not JSON or not UTF-8.
         except (*UNREADABLE, KeyError, TypeError) as e:
-            raise HTTPException(status_code=502, detail="The list of apps could not be loaded.") from e
+            raise Problem(502, "The list of apps could not be loaded.") from e
         _loaded[locale] = [app for app in map(_read, entries) if app]
     return _loaded[locale]

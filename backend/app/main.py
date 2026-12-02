@@ -3,18 +3,20 @@
 import threading
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 
 from . import llm
-from .articles import router as articles_router
 from .db import init_db
-from .opml import router as opml_router
-from .other_apps import router as other_apps_router
 from .paths import FRONTEND_DIST
-from .settings import router as settings_router
-from .subscriptions import router as subscriptions_router
-from .words import router as words_router
+from .problem import Problem
+from .routes.articles import router as articles_router
+from .routes.llm_settings import router as llm_settings_router
+from .routes.opml import router as opml_router
+from .routes.other_apps import router as other_apps_router
+from .routes.settings import router as settings_router
+from .routes.subscriptions import router as subscriptions_router
+from .routes.words import router as words_router
 
 
 @asynccontextmanager
@@ -27,11 +29,17 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="sos-my-feed", lifespan=lifespan)
 app.include_router(articles_router)
+app.include_router(llm_settings_router)
 app.include_router(opml_router)
 app.include_router(other_apps_router)
 app.include_router(settings_router)
 app.include_router(subscriptions_router)
 app.include_router(words_router)
+
+
+@app.exception_handler(Problem)
+def report(_: Request, problem: Problem) -> JSONResponse:
+    return JSONResponse({"detail": problem.detail}, status_code=problem.status)
 
 
 @app.get("/api/health")

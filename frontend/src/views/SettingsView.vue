@@ -4,6 +4,7 @@ import AiSettings from '../components/AiSettings.vue'
 import { CREDITS } from '../credits'
 import { t } from '../i18n'
 import { LANGUAGES } from '../languages'
+import { isNative, saveFile } from '../native'
 import { shareAddress, shareLink, tagged } from '../share'
 import { useFeedsStore } from '../stores/feeds'
 import { useOtherAppsStore } from '../stores/otherApps'
@@ -30,6 +31,14 @@ async function importOpml(event: Event) {
   // Cleared, so that choosing the same file again imports it again.
   input.value = ''
   if (file) await feeds.importOpml(await file.text())
+}
+
+// The Android app has no AI model to set up, and does not follow a link to a download.
+const native = isNative()
+
+async function exportOpml() {
+  const answer = await fetch('/api/opml')
+  if (answer.ok) saveFile('sos-my-feed.opml', await answer.text(), 'text/x-opml')
 }
 
 async function remove(id: number) {
@@ -110,7 +119,8 @@ watch(
             {{ t('opml.import') }}
             <input type="file" accept=".opml,.xml,text/x-opml,text/xml,application/xml" class="hidden" :disabled="feeds.busy" @change="importOpml" />
           </label>
-          <a v-if="feeds.feeds.length" class="btn btn-sm" href="/api/opml" download="sos-my-feed.opml">{{ t('opml.export') }}</a>
+          <button v-if="feeds.feeds.length && native" class="btn btn-sm" @click="exportOpml">{{ t('opml.export') }}</button>
+          <a v-else-if="feeds.feeds.length" class="btn btn-sm" href="/api/opml" download="sos-my-feed.opml">{{ t('opml.export') }}</a>
         </div>
         <p role="status" aria-live="polite" class="text-sm">
           {{ feeds.busy ? t('feed.busy') : feeds.message ? t(feeds.message) : '' }} {{ feeds.failures.join(', ') }}
@@ -129,7 +139,7 @@ watch(
       </div>
     </section>
 
-    <AiSettings />
+    <AiSettings v-if="!native" />
 
     <section class="card card-border mb-4 bg-base-100" aria-labelledby="share">
       <div class="card-body gap-4">

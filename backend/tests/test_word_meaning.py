@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from app import words
+from app.routes import words
 
 REPLY = {
     "headword": "harbour",

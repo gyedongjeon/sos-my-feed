@@ -1,0 +1,64 @@
+// The Android app that shows the pages. There is no server there: the pages hand their requests
+// to the app over a port it gives only to them (`SosNative` in android/), and the app answers.
+
+interface Port {
+  postMessage(message: string): void
+  onmessage: ((event: { data: string }) => void) | null
+}
+
+interface Answer {
+  status: number
+  body: string
+}
+
+declare global {
+  interface Window {
+    sosNative?: Port
+    sosBack?: () => boolean
+  }
+}
+
+/** Whether the pages are shown by the Android app. */
+export const isNative = (): boolean => typeof window !== 'undefined' && !!window.sosNative
+
+const waiting = new Map<number, (answer: Answer) => void>()
+let lastId = 0
+
+function send(message: object): Promise<Answer> {
+  const port = window.sosNative!
+  port.onmessage = ({ data }) => {
+    const { id, ...answer } = JSON.parse(data) as Answer & { id: number }
+    waiting.get(id)?.(answer)
+    waiting.delete(id)
+  }
+  const id = ++lastId
+  return new Promise((resolve) => {
+    waiting.set(id, resolve)
+    port.postMessage(JSON.stringify({ id, ...message }))
+  })
+}
+
+/** Makes a request of the pages to the app, as `fetch` makes one to the server. */
+export async function nativeFetch(path: string, init: RequestInit): Promise<Response> {
+  const { status, body } = await send({ method: init.method ?? 'GET', path, body: init.body ?? null })
+  return new Response(status === 204 ? null : body, { status })
+}
+
+/** Saves a text as a file: where the reader says in the Android app, as a download elsewhere. */
+export function saveFile(name: string, text: string, type: string): void {
+  if (isNative()) return void send({ save: { name, text, type } })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([text], { type }))
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(link.href)
+}
+
+/** Does what the phone's back button does in an open article: as Escape does, it closes what is
+ * open over the article, or else the article. Returns whether there was one. */
+export function goBack(): boolean {
+  const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')
+  if (!dialog) return false
+  if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close()
+  return true
+}

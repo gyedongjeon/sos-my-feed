@@ -3,6 +3,7 @@
 // by a tap on either side or the arrow keys, on paper of a chosen colour, one or two at a time.
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from '../api'
+import { isNative, saveFile } from '../native'
 import { t } from '../i18n'
 import { articleMarkdown, markdownFileName } from '../markdown'
 import { imageAddress, isTap, PAGE_GAP, pageCount, type Press, READER_THEMES, SPREAD_MIN_WIDTH, tapZone } from '../reader'
@@ -180,6 +181,9 @@ function cancel(event: Event) {
   else settingsShown.value = false
 }
 
+// The Android app has no AI model to set up.
+const native = isNative()
+
 const onControls = (event: Event) => !!(event.target as HTMLElement).closest('[data-reader-ui]')
 
 function pointerdown(event: PointerEvent) {
@@ -201,6 +205,12 @@ function pointerup(event: PointerEvent) {
   else turn(page.value + (zone === 'next' ? 1 : -1))
 }
 
+// A word held on a touch screen is selected by the browser, which then takes the touch over.
+function pointercancel() {
+  pressed = undefined
+  pickWord()
+}
+
 const sliderValue = (event: Event) => Number((event.target as HTMLInputElement).value)
 // While a slider is dragged the page follows; the choice is saved when it is let go.
 const preview = (changed: Partial<ReaderSettings>) => settings.previewReader(changed)
@@ -208,12 +218,7 @@ const choose = (changed: Partial<ReaderSettings>) => settings.setReader(changed)
 
 function download() {
   const date = new Date().toISOString().split('T')[0]
-  const file = new Blob([articleMarkdown(props.article, blocks.value, date, t('reader.video'))], { type: 'text/markdown' })
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(file)
-  link.download = markdownFileName(props.article.title, date)
-  link.click()
-  URL.revokeObjectURL(link.href)
+  saveFile(markdownFileName(props.article.title, date), articleMarkdown(props.article, blocks.value, date, t('reader.video')), 'text/markdown')
 }
 
 function tutorialDone(seen: boolean) {
@@ -284,7 +289,7 @@ onUnmounted(() => {
     @close="emit('close')"
     @pointerdown="pointerdown"
     @pointerup="pointerup"
-    @pointercancel="pressed = undefined"
+    @pointercancel="pointercancel"
   >
     <div ref="view" class="view">
       <!-- Focused when the reader opens, so that the keys turn pages and the menu can hide. -->
@@ -370,7 +375,7 @@ onUnmounted(() => {
           <p class="font-medium">{{ explained.meaning }}</p>
           <p v-if="explained.translation" class="text-base-content/70">{{ explained.translation }}</p>
         </div>
-        <p v-else-if="!llm.ready" class="text-xs text-base-content/60">{{ t('word.setUp') }}</p>
+        <p v-else-if="!llm.ready && !native" class="text-xs text-base-content/60">{{ t('word.setUp') }}</p>
         <div class="flex flex-wrap gap-2">
           <a class="btn btn-sm btn-soft btn-primary" :href="links.wiktionary" target="_blank" rel="noreferrer">
             <ReaderIcon name="external" /> {{ t('word.wiktionary') }}
@@ -540,6 +545,8 @@ h1,
   break-after: avoid;
 }
 h1 {
+  /* Alone on the first page rather than taken to the next by a picture that has no room. */
+  break-after: auto;
   margin: 0.3em 0 1em;
   font-size: 1.65em;
 }
@@ -573,7 +580,8 @@ h1 {
 .media .frame {
   display: block;
   width: 100%;
-  height: calc(var(--page-height) * 0.55);
+  /* On a phone no higher than a picture as wide as it. */
+  height: min(calc(var(--page-height) * 0.55), 75vw);
   border-radius: 0.25rem;
 }
 .media img {

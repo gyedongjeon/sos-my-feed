@@ -32,6 +32,7 @@ Follow Kent Beck's Test-Driven Development and Tidy First.
     - Backend: `cd backend && uv run pytest`. Tests use a temporary data folder and block network access; read feeds and articles from fixtures instead of fetching them.
     - Frontend: `cd frontend && npm test` (Vitest), and `npm run build` for the type check.
     - Desktop: `cd desktop && npm test` (Vitest), and `npx tsc --noEmit` for the type check.
+    - Android: `cd android && ./gradlew testDebugUnitTest lintDebug`, after building the frontend.
     - Reading in the browser: `uv run --project backend --with playwright==1.58.0 python frontend/tests/article_reader.py`, after building the frontend. It needs Chrome and covers what depends on the browser's layout (turning pages).
     - `.github/workflows/ci.yml` runs all of these when a pull request into `main` is opened and on every later push to it (it can also be started by hand from the Actions tab). Still run the tests locally before pushing.
 
@@ -49,9 +50,10 @@ Follow Kent Beck's Test-Driven Development and Tidy First.
 - **AI model**: optional. Words are explained by a model the reader sets up in Settings with their own API key, called only through `complete` in `backend/app/llm.py` (LiteLLM). The key stays in the database and is never sent back to the page. Every feature must keep working without a model. Tests mock the model; tests that call a real one are marked `live`.
 - **Texts of the pages**: the pages are shown in the 19 languages of `LANGUAGES` in `frontend/src/languages.ts` (those of the SOS series). No page or store may contain a fixed text for the reader: add a key to `frontend/src/i18n/en.ts` and to every other language file, and use `t('key')`. Messages of the backend's errors are in English for now.
 - **Architecture**: Separate frontend and backend.
-    - **Backend**: FastAPI (Python) with SQLite as the database. Subscriptions, their articles, and the settings are stored there, not in the browser.
+    - **Backend**: FastAPI (Python) with SQLite as the database. Subscriptions, their articles, and the settings are stored there, not in the browser. The modules of `backend/app/` do the work with Python's own library only; FastAPI, Pydantic, and LiteLLM stay in `routes/`, `main.py`, and `llm.py`, since they cannot run on Android. A new request is added to `routes/` and, unless it needs the model, to `bridge.py`; tests of requests run over both.
     - **Frontend**: Vue 3 + TypeScript + Vite, with Vue Router and Pinia. Styling uses Tailwind CSS with daisyUI as the design system; prefer daisyUI component classes and theme colors over custom CSS. Keep the shared SOS light and dark themes and the life ring and Morse motif.
     - **Desktop**: Electron shell (`desktop/`, TypeScript) that runs the backend, which serves the built frontend.
+    - **Android**: Kotlin app (`android/`) that shows the built frontend in a WebView and runs the backend's modules through `backend/app/bridge.py` (Chaquopy). It opens no port and has no AI model.
 - **Scope**: Runs locally for a single user. Do not add deployment, authentication, or multi-user features unless explicitly requested.
 
 ## Operational Preferences

@@ -21,7 +21,7 @@
 - **19개 언어 화면**: 한국어, 영어, 일본어, 중국어(간체·번체), 스페인어, 프랑스어, 독일어, 이탈리아어, 포르투갈어, 폴란드어, 러시아어, 우크라이나어, 터키어, 베트남어, 태국어, 인도네시아어, 힌디어, 벵골어. 라이트·다크 테마.
 
 ## 설치
-**Apple Silicon Mac**과 **64비트 Windows**용 설치 파일을 [최신 릴리스](https://github.com/gyedongjeon/sos-my-feed/releases/latest)에서 받을 수 있습니다.
+**Apple Silicon Mac**, **64비트 Windows**, **Android**용 설치 파일을 [최신 릴리스](https://github.com/gyedongjeon/sos-my-feed/releases/latest)에서 받을 수 있습니다.
 
 ### macOS
 
@@ -41,6 +41,15 @@
 
 Windows 앱은 직접 써 보지 못했고 자동화된 검사로만 확인했습니다. 문제가 있으면 이슈로 알려 주세요.
 
+### Android
+Android 8.0 이상, 64비트 ARM 휴대폰에서 쓸 수 있습니다. `.apk` 파일이 올라온 첫 릴리스부터 제공됩니다.
+
+1. 휴대폰에서 `.apk` 파일을 내려받아 엽니다.
+2. 브라우저나 파일 앱에서의 설치를 허용할지 물으면 허용한 뒤 설치합니다.
+
+컴퓨터 없이 휴대폰에서만 동작합니다. AI 단어 설명은 없고, Wiktionary·Google 찾기와 단어장은 그대로 쓸 수 있습니다. 새 버전을 스스로 확인하지 않으므로 새 `.apk`를 덮어 설치하세요. 데이터는 유지됩니다. 앱을 지우면 데이터도 지워지고 Android 백업에도 포함되지 않으니, 지우기 전에 OPML로 내보내세요.
+
+### 그 밖의 시스템
 Intel Mac, Linux용 설치 파일은 아직 없습니다. [소스에서 실행](README.md#run-from-source)할 수 있습니다.
 
 ## 업데이트

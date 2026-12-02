@@ -23,7 +23,7 @@ Part of the SOS series, next to [SOS My Language](https://github.com/gyedongjeon
 - **Pages in 19 languages**: English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Polish, Russian, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Hindi, and Bengali, with a light and a dark theme.
 
 ## Install
-Installers for **Apple Silicon Macs** and **64-bit Windows** are attached to each
+Installers for **Apple Silicon Macs**, **64-bit Windows**, and **Android** are attached to each
 [release](https://github.com/gyedongjeon/sos-my-feed/releases/latest).
 
 ### macOS
@@ -50,6 +50,18 @@ The Windows app has not been tried by hand, only by the automated checks (the ba
 the server started on the shipped Python, and the installer built). Please open an issue if
 something does not work.
 
+### Android
+For Android 8.0 or later on a 64-bit ARM phone, from the first release that lists an `.apk` file.
+
+1. Download the `.apk` file on the phone and open it.
+2. Android asks whether to allow installing from your browser or file manager: allow it, then install.
+
+The Android app runs on the phone alone, without a computer. It has no AI model: words are looked
+up in Wiktionary or on Google and kept in **My words** as without one. It does not look for new
+versions; install a newer `.apk` over it, and your data is kept. Its data is removed with the app
+(export your subscriptions as OPML first) and is not part of Android's backups.
+
+### Other systems
 On Intel Macs and Linux there is no installer yet; [run it from source](#run-from-source).
 
 ### Where files are kept, and uninstalling
@@ -208,6 +220,19 @@ pushed; see [docs/git-workflow/versioning.md](docs/git-workflow/versioning.md).
 The packaged app keeps its files in `~/Library/Application Support/SOS My Feed/`; see
 [Where files are kept, and uninstalling](#where-files-are-kept-and-uninstalling).
 
+### Android app
+The Android app needs the Android SDK (platform 36), Java 17 or later, and Python of the version in
+`backend/.python-version`. Build the frontend first.
+
+```bash
+npm --prefix frontend run build
+cd android
+./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest   # unit tests
+```
+
+It is built for 64-bit ARM; add `-Pabi=x86_64` for an emulator on an Intel computer.
+
 ## Tests
 ```bash
 cd backend && uv run pytest     # API and logic, against a temporary data folder
@@ -244,7 +269,8 @@ for each other language (`ko.ts`, `ja.ts`, `zh-Hans.ts`, ...) the same keys in t
    filled in and must be kept.
 2. Add the language to `LANGUAGES` in `frontend/src/languages.ts` (its code, its own name, and
    the browser language tags it stands for), list the file in `frontend/src/i18n/index.ts`, and
-   allow its code in `Settings` of `backend/app/settings.py`.
+   allow its code in `Settings` of `backend/app/routes/settings.py` and `LANGUAGE_NAMES` of
+   `backend/app/settings.py`.
 3. Run the tests. TypeScript refuses a file that lacks a key, and
    `frontend/src/i18n/files.test.ts` checks that every language has its file, with every text
    and the names to fill in.
@@ -255,9 +281,10 @@ A page must not contain a fixed text: use `t('key')`.
 - `backend/` — FastAPI app. Everything it stores lives in `backend/data/` (git-ignored): the SQLite file `app.db` (subscriptions, their articles, settings, the AI model and its key, and the saved words with their explanations).
 - `frontend/` — Vue 3 app; `src/catalog.ts` lists the popular feeds (each read and found current on 2026-11-26; a feed that stops working is taken out); `src/i18n/` holds the texts of the pages in each language they are written in; `/api` requests are proxied to the backend by Vite. Once built (`npm run build`), the backend serves it too, so http://127.0.0.1:8000 alone runs the whole app.
 - `desktop/` — Electron shell that starts the backend and shows the app in a window.
+- `android/` — Android app (Kotlin): a WebView shows the built frontend, and Python in the app (Chaquopy) runs the backend's modules through `backend/app/bridge.py`, without FastAPI and without a port.
 
 Built with FastAPI and SQLite (backend), Vue 3, TypeScript, Vite, Pinia, and Tailwind CSS + daisyUI
-(frontend), and Electron (desktop). See [AGENTS.md](AGENTS.md) for the working agreement and Git workflow.
+(frontend), Electron (desktop), and Kotlin with Chaquopy (Android). See [AGENTS.md](AGENTS.md) for the working agreement and Git workflow.
 
 ## License
 [MIT](LICENSE). Third-party work shipped in the built app — the libraries and the heading font,

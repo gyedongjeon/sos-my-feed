@@ -8,4 +8,9 @@ export const CREDITS = [
   { name: 'daisyUI', copyright: '© 2020 Pouya Saadeghi', license: 'MIT' },
   { name: 'Tailwind CSS', copyright: '© Tailwind Labs, Inc.', license: 'MIT' },
   { name: 'uv (desktop app)', copyright: '© 2025 Astral Software Inc.', license: 'MIT' },
+  { name: 'Chaquopy (Android app)', copyright: '© Chaquo Ltd and contributors', license: 'MIT' },
+  { name: 'Python (Android app)', copyright: '© 2001 Python Software Foundation', license: 'PSF-2.0' },
+  { name: 'OpenSSL (Android app)', copyright: '© The OpenSSL Project Authors', license: 'Apache-2.0' },
+  { name: 'AndroidX (Android app)', copyright: '© The Android Open Source Project', license: 'Apache-2.0' },
+  { name: 'Kotlin (Android app)', copyright: '© JetBrains s.r.o.', license: 'Apache-2.0' },
 ]

@@ -45,6 +45,9 @@ def fixture_article(url):
         headers['Content-Type'] = 'image/png'
         return fixture_picture(), url, headers
     headers['Content-Type'] = 'text/html'
+    if url.endswith('/illustrated'):
+        return (b'<article><figure><img src="/harbour.png" alt="A harbour"><figcaption>Boats at dawn, '
+                b'seen from the old wall of the harbour</figcaption></figure><p>Opening.</p></article>'), url, headers
     if url.endswith('/pictures'):
         return (b'<article><p>Opening.</p><figure><img src="/harbour.png" alt="A harbour">'
                 b'<figcaption>Boats at dawn</figcaption></figure><p>Middle.</p>'
@@ -76,7 +79,8 @@ def fixture_site(url):
 def fixture_feed(url):
     entries = [
         dict(title=title, url='https://example.org/' + path, date='', summary='Saved excerpt.')
-        for title, path in [('Long article', 'long'), ('Offline article', 'offline'), ('Pictures article', 'pictures')]
+        for title, path in [('Long article', 'long'), ('Offline article', 'offline'), ('Pictures article', 'pictures'),
+                            ('A long headline about the boats that left the old harbour at dawn today', 'illustrated')]
     ]
     return dict(title='Source', articles=entries)
 
@@ -270,6 +274,19 @@ def word_on_page(page, word, left, right):
     }''', [word, left, right])
 
 
+def check_headline_on_a_phone(page, url):
+    """A headline stays on the first page although the picture after it has no room there."""
+    page.set_viewport_size(dict(width=412, height=820))
+    page.goto(url)
+    page.get_by_role('button', name='Source A long headline').click()
+    dialog = page.get_by_role('dialog')
+    expect(dialog.get_by_role('img', name='A harbour')).to_be_attached()
+    assert dialog.locator('h1').bounding_box()['x'] < 412
+    # A picture as wide as a phone leaves room for text.
+    assert dialog.get_by_role('img', name='A harbour').bounding_box()['height'] <= 412 * 0.75
+    page.set_viewport_size(dict(width=990, height=750))
+
+
 def check_words(page, url):
     """A word selected in an article is looked up in Wiktionary or on Google, without turning the page."""
     page.goto(url)
@@ -306,6 +323,18 @@ def check_words(page, url):
     page.keyboard.press('Escape')
     expect(looked_up).to_have_count(0)
     expect(dialog).to_be_visible()
+
+    # A word held on a touch screen is selected by the browser, which then cancels the touch.
+    dialog.locator('article').evaluate('''el => {
+      const at = (type) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerType: 'touch' }))
+      at('pointerdown')
+      const text = el.querySelector('p:not(.source)').firstChild
+      getSelection().setBaseAndExtent(text, 0, text, 'Paragraph'.length)
+      return new Promise((done) => setTimeout(() => done(at('pointercancel')), 100))
+    }''')
+    expect(looked_up.get_by_text('Paragraph', exact=True)).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(looked_up).to_have_count(0)
 
     # A word dragged over near the right edge is looked up too, and the page is not turned.
     word = word_on_page(page, 'words', 0.8, 1)
@@ -383,8 +412,8 @@ if __name__ == '__main__':
         patch('app.articles.fetch_public', side_effect=fixture_article),
         patch('app.subscriptions.download', side_effect=fixture_feed),
         patch('app.other_apps.fetch_public', side_effect=fixture_site),
-        patch('app.words.complete', side_effect=fixture_model),
-        patch('app.settings.complete', side_effect=fixture_model),
+        patch('app.routes.words.complete', side_effect=fixture_model),
+        patch('app.routes.llm_settings.complete', side_effect=fixture_model),
         sync_playwright() as playwright,
     ):
         subscribe()
@@ -401,6 +430,7 @@ if __name__ == '__main__':
             page = browser.new_page(viewport=dict(width=990, height=750))
             check_reader(page, address)
             check_media(page, address)
+            check_headline_on_a_phone(page, address)
             check_words(page, address)
             check_explained(page, address)
             browser.close()

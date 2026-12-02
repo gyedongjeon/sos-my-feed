@@ -3,7 +3,9 @@
 import os
 import shutil
 import tempfile
+from json import dumps
 from pathlib import Path
+from urllib.parse import urlencode
 
 # The app reads these when it is imported, so they are set before any `app` import.
 _ROOT = Path(tempfile.mkdtemp(prefix="sos-my-feed-tests-"))
@@ -16,11 +18,12 @@ os.environ["LITELLM_MODE"] = "PRODUCTION"
 LIVE_MODEL = os.environ.get("LLM_MODEL", "").strip() or "gemini/gemini-3.1-flash-lite"
 os.environ.pop("LLM_MODEL", None)
 
+import httpx  # noqa: E402
 import litellm  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import articles, other_apps, subscriptions  # noqa: E402
+from app import articles, bridge, other_apps, subscriptions  # noqa: E402
 from app.db import init_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.paths import DATA_DIR, FRONTEND_DIST  # noqa: E402
@@ -62,7 +65,44 @@ def isolated(monkeypatch, request):
         monkeypatch.setattr(litellm, "completion", _no_network)
 
 
+class BridgeClient:
+    """Makes the requests of the tests over the bridge, as the Android app does."""
+
+    def request(self, method, path, json=None, content=None, params=None, headers=None):
+        if params:
+            path += "?" + urlencode(params)
+        body = dumps(json) if json is not None else content.decode() if isinstance(content, bytes) else content
+        answer = bridge.handle(method, path, body)
+        return httpx.Response(answer.status, content=answer.body, headers=answer.headers)
+
+    def get(self, path, **kwargs):
+        return self.request("GET", path, **kwargs)
+
+    def post(self, path, **kwargs):
+        return self.request("POST", path, **kwargs)
+
+    def put(self, path, **kwargs):
+        return self.request("PUT", path, **kwargs)
+
+    def delete(self, path, **kwargs):
+        return self.request("DELETE", path, **kwargs)
+
+
+# What only the desktop has: the pages served over HTTP and the AI model.
+HTTP_ONLY = {"test_app", "test_llm_settings", "test_live_llm", "test_word_meaning"}
+
+
+def pytest_generate_tests(metafunc):
+    """Every test of a request runs over HTTP and over the bridge, which must answer alike."""
+    if "client" in metafunc.fixturenames:
+        http_only = metafunc.module.__name__.split(".")[-1] in HTTP_ONLY
+        metafunc.parametrize("client", ["http"] if http_only else ["http", "bridge"], indirect=True)
+
+
 @pytest.fixture
-def client():
+def client(request):
+    if request.param == "bridge":
+        yield BridgeClient()
+        return
     with TestClient(app) as test_client:
         yield test_client

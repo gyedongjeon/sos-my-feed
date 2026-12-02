@@ -12,6 +12,11 @@ describe('the work the app is built with', () => {
       'daisyUI',
       'Tailwind CSS',
       'uv (desktop app)',
+      'Chaquopy (Android app)',
+      'Python (Android app)',
+      'OpenSSL (Android app)',
+      'AndroidX (Android app)',
+      'Kotlin (Android app)',
     ])
   })
 

@@ -1,0 +1,210 @@
+package app.sosmy.feed
+
+import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.util.Log
+import android.view.ViewGroup.LayoutParams
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.util.concurrent.Executors
+
+/** Shows the pages, answers their requests, and does for them what a browser would. */
+class MainActivity : ComponentActivity() {
+    private lateinit var web: WebView
+    private val requests = Executors.newFixedThreadPool(8)
+    // The text being saved, kept in a file: the phone may end the app while the reader chooses where.
+    private val toSave by lazy { cacheDir.resolve("to-save") }
+    private var choosing: ValueCallback<Array<Uri>>? = null
+
+    private val save = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val file = result.data?.data
+        if (result.resultCode == RESULT_OK && file != null && toSave.exists()) {
+            requests.execute {
+                try {
+                    contentResolver.openOutputStream(file, "wt")?.use { out -> toSave.inputStream().use { it.copyTo(out) } }
+                } catch (e: Exception) {
+                    // The folder's own app can fail in any way; the reader finds no file.
+                    Log.w(TAG, "The file could not be saved", e)
+                }
+                toSave.delete()
+            }
+        } else {
+            toSave.delete()
+        }
+    }
+
+    private val choose = registerForActivityResult(ActivityResultContracts.GetContent()) { file ->
+        choosing?.onReceiveValue(if (file == null) null else arrayOf(file))
+        choosing = null
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+        web = WebView(this)
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.settings.allowFileAccess = false
+        web.settings.allowContentAccess = false
+        web.webViewClient = Client()
+        web.webChromeClient = Chrome()
+
+        val frame = FrameLayout(this)
+        frame.addView(web, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        // The pages stay clear of the phone's bars, its camera, and the keyboard.
+        ViewCompat.setOnApplyWindowInsetsListener(frame) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime(),
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        setContentView(frame)
+
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            web.loadData("Update Android System WebView to use SOS My Feed.", "text/plain", "utf-8")
+            return
+        }
+        // Given to the pages only, never to a video embedded in an article.
+        WebViewCompat.addWebMessageListener(web, "sosNative", setOf(Pages.ORIGIN)) { _, message, origin, isMainFrame, reply ->
+            val text = message.data
+            if (isMainFrame && Pages.isOwn(origin.scheme, origin.host) && text != null) receive(text, reply)
+        }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = goBack()
+        })
+        web.loadUrl("${Pages.ORIGIN}/")
+    }
+
+    override fun onDestroy() {
+        requests.shutdown()
+        web.destroy()
+        super.onDestroy()
+    }
+
+    private fun receive(text: String, reply: JavaScriptReplyProxy) {
+        val message = JSONObject(text)
+        val id = message.getInt("id")
+        val file = message.optJSONObject("save")
+        if (file != null) {
+            saveFile(file)
+            reply.postMessage(JSONObject().put("id", id).put("status", 204).put("body", "").toString())
+            return
+        }
+        val body = if (message.isNull("body")) null else message.getString("body")
+        requests.execute {
+            val answer = Backend.handle(message.getString("method"), message.getString("path"), body)
+            val sent = JSONObject().put("id", id).put("status", answer.status).put("body", String(answer.body))
+            runOnUiThread { if (!isDestroyed) reply.postMessage(sent.toString()) }
+        }
+    }
+
+    private fun saveFile(file: JSONObject) {
+        toSave.writeText(file.getString("text"))
+        val ask = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(file.getString("type"))
+            .putExtra(Intent.EXTRA_TITLE, file.getString("name"))
+        try {
+            save.launch(ask)
+        } catch (e: ActivityNotFoundException) {
+            toSave.delete()
+            Log.w(TAG, "No app to save files with", e)
+        }
+    }
+
+    private fun goBack() {
+        web.evaluateJavascript("!!(window.sosBack && window.sosBack())") { handled ->
+            if (handled == "true") return@evaluateJavascript
+            if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
+        }
+    }
+
+    private inner class Client : WebViewClient() {
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+            val url = request.url
+            if (!Pages.isOwn(url.scheme, url.host)) return null
+            val path = url.path ?: "/"
+            if (path.startsWith("/api/")) {
+                if (request.method != "GET") return response(405, "text/plain", emptyMap(), ByteArray(0))
+                val address = if (url.encodedQuery == null) path else "$path?${url.encodedQuery}"
+                val answer = Backend.handle("GET", address)
+                return response(answer.status, answer.headers["Content-Type"] ?: "application/json", answer.headers, answer.body)
+            }
+            val file = Pages.file(path) { exists(it) }
+            return response(200, Pages.type(file), emptyMap(), assets.open("pages/$file").use { it.readBytes() })
+        }
+
+        private fun exists(file: String): Boolean = try {
+            assets.open("pages/$file").close()
+            true
+        } catch (_: java.io.IOException) {
+            false
+        }
+
+        private fun response(status: Int, type: String, headers: Map<String, String>, body: ByteArray) =
+            WebResourceResponse(type, "utf-8", status, if (status < 400) "OK" else "Failed", headers, ByteArrayInputStream(body))
+
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            val url = request.url
+            if (!request.isForMainFrame || Pages.isOwn(url.scheme, url.host)) return false
+            if (Pages.opensOutside(url.scheme)) {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, url))
+                } catch (e: ActivityNotFoundException) {
+                    Log.w(TAG, "No browser to open a link with", e)
+                }
+            }
+            return true
+        }
+    }
+
+    private inner class Chrome : WebChromeClient() {
+        override fun onShowFileChooser(
+            view: WebView,
+            callback: ValueCallback<Array<Uri>>,
+            params: FileChooserParams,
+        ): Boolean {
+            choosing?.onReceiveValue(null)
+            choosing = callback
+            return try {
+                // Any file: phones do not know the type of an OPML file.
+                choose.launch("*/*")
+                true
+            } catch (_: ActivityNotFoundException) {
+                choosing = null
+                false
+            }
+        }
+    }
+
+    private companion object {
+        const val TAG = "SosMyFeed"
+    }
+}
