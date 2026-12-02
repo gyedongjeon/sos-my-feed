@@ -19,7 +19,7 @@ Part of the SOS series, next to [SOS My Language](https://github.com/gyedongjeon
 - **One list for everything you follow**: the articles of every feed, newest first, or those of one feed, with how many of them you have not read yet. Show only the unread ones, or mark them all as read at once. New articles come in on their own while the app is open.
 - **Reading in the app, like a book**: an article opens as its text and pictures, without the page's scripts, ads, or menus, in the manner of the [Re:Leaf](https://github.com/gyedongjeon/releaf) reader: pages instead of scrolling, one or two at a time, turned with a tap on either side. Select a word to look it up in Wiktionary or on Google, or, with an AI model of your choice, have it explained in its sentence; keep it in **My words** with its sentence. YouTube and Vimeo videos play in the reader; any article, and any other video, opens on the site's own page with one click.
 - **Paper to your taste**: six background colors, and the text size, line spacing, and margins you choose.
-- **Yours to keep**: the subscriptions, their articles, and your settings are stored in a file on your computer. There is no account and no server besides the one the app runs for itself.
+- **Yours to keep**: the subscriptions, their articles, and your settings are stored in a file on your computer. There is no account and no server besides the one the app runs for itself. Opening Settings loads the list of the other SOS apps from sosmy.app, which says nothing about you but, like any request, shows it your IP address.
 - **Pages in 19 languages**: English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Polish, Russian, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Hindi, and Bengali, with a light and a dark theme.
 
 ## Install
@@ -162,8 +162,13 @@ Wiktionary or on Google instead, and can still be saved to **My words**.
   again" is ticked.
 - **Recommending the app**: **Recommend this app** under Settings copies a link to the app's page on
   [sosmy.app](https://sosmy.app/feed/) in your language. The link carries `utm_` parameters that
-  tell the site's analytics the visit came from the app; nothing in it says who shared it, and the
-  app itself sends nothing.
+  tell the site's analytics the visit came from the app; nothing in it says who shared it, and
+  copying it sends nothing.
+- **Other SOS apps**: Settings also shows the other apps of the series, in your language. The
+  backend reads the list and the icons from `https://sosmy.app/api/v1/apps/<locale>.json`, once per
+  language until the app is closed, so a new app appears without an update of this one. The request
+  carries no cookies and no identifier, only the app's name. Without a connection the section is
+  left out. The links carry the same kind of `utm_` parameters, with `utm_campaign=app_list`.
 - **Settings** lists the subscriptions, with **Unsubscribe** for each, and credits the open-source work the app is built with.
 - The backend reads only public `http` and `https` addresses: an address on your own network or
   machine is refused, so a feed cannot be used to reach what is not on the internet.
