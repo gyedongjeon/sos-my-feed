@@ -56,9 +56,9 @@ For Android 8.0 or later on a 64-bit ARM phone, from the first release that list
 1. Download the `.apk` file on the phone and open it.
 2. Android asks whether to allow installing from your browser or file manager: allow it, then install.
 
-The Android app runs on the phone alone, without a computer. It has no AI model: words are looked
-up in Wiktionary or on Google and kept in **My words** as without one. It does not look for new
-versions; install a newer `.apk` over it, and your data is kept. Its data is removed with the app
+The Android app runs on the phone alone, without a computer. Its AI model is one
+of Google Gemini, Anthropic Claude, OpenAI, or OpenRouter: LiteLLM, and with it any other provider,
+does not run on Android. The app does not look for new versions; install a newer `.apk` over it, and your data is kept. Its data is removed with the app
 (export your subscriptions as OPML first) and is not part of Android's backups.
 
 ### Other systems
@@ -116,7 +116,7 @@ Messages of the backend's errors and the dialogs of the desktop app are in Engli
 Optionally, an AI model can explain the words you look up. Under Settings → **AI model**, choose
 a provider (Google Gemini, Anthropic Claude, OpenAI, OpenRouter, or another that
 [LiteLLM](https://docs.litellm.ai/docs/providers) supports), a model, and paste your API key, then
-**Save and test**. The key is stored only in the app's database on your computer and is sent only
+**Save and test**. The key is stored only in the app's database on your device and is sent only
 to that provider, with the word and its sentence. Without a model, a word is looked up in
 Wiktionary or on Google instead, and can still be saved to **My words**.
 
