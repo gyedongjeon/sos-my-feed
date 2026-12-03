@@ -18,7 +18,7 @@ cat <<NOTES
    \`\`\`
 3. The first launch after installing or updating downloads Python and the Python packages, so it needs an internet connection and can take a few minutes. Nothing else has to be installed.
 
-Already have the app? It offers new versions by itself at startup (or choose **SOS My Feed → Check for Updates…**), so there is no need to download anything here. The \`.zip\` file is what the app uses for that.
+Already have version 0.8.1 or later? It offers new versions by itself at startup (or choose **SOS My Feed → Check for Updates…**), so there is no need to download anything here. An earlier version cannot install this one: download it here once. The \`.zip\` file is what the app uses for that.
 
 ## Install (Windows, 64-bit)
 1. Download \`SOS-My-Feed-Setup-${tag#v}.exe\` below and run it. It is added to this page a few minutes after the macOS files.
@@ -27,7 +27,9 @@ Already have the app? It offers new versions by itself at startup (or choose **S
 
 ## Install (Android 8.0 or later, 64-bit ARM)
 1. Download \`SOS-My-Feed-${tag#v}.apk\` below on the phone and open it. It is added to this page a few minutes after the macOS files.
-2. Android asks whether to allow installing from your browser or file manager; allow it, then install. A newer version is installed the same way; your data is kept.
+2. Android asks whether to allow installing from your browser or file manager; allow it, then install. Your data is kept.
+
+Already have the app? From 0.9.0 on it offers new versions by itself when it opens, or under **Settings → Check for updates**. Install this version over 0.8.1 or earlier once by hand.
 
 Intel Macs and Linux have no installer yet; the app can be run from source there (see the README).
 
