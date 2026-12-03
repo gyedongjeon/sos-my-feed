@@ -9,6 +9,13 @@ const browserLanguage = (): PageLanguage => pageLanguageOf(navigator.language)
 
 const DEFAULT_READER: ReaderSettings = { theme: 'light', size: 20, lineHeight: 1.8, marginV: 80, marginH: 40, pages: 1, tutorialSeen: false }
 
+interface Choices {
+  language: PageLanguage
+  theme: Theme
+  reader: Partial<ReaderSettings>
+  refreshMinutes: RefreshMinutes
+}
+
 const readerOf = (saved: Settings): ReaderSettings => ({
   theme: saved.reader_theme,
   size: saved.reader_size,
@@ -18,6 +25,10 @@ const readerOf = (saved: Settings): ReaderSettings => ({
   pages: saved.reader_pages,
   tutorialSeen: saved.reader_tutorial_seen,
 })
+
+// The last save asked for. A save sends every choice, so each one waits for the one before it;
+// otherwise it would put back what that one changed.
+let lastSave: Promise<void> = Promise.resolve()
 
 /** How the pages look and read. The backend keeps the choices. */
 export const useSettingsStore = defineStore('settings', {
@@ -52,7 +63,12 @@ export const useSettingsStore = defineStore('settings', {
       }
     },
     /** Saves the choices with some of them changed; a choice that cannot be saved is not made. */
-    async save(changed: { language?: PageLanguage; theme?: Theme; reader?: Partial<ReaderSettings>; refreshMinutes?: RefreshMinutes }) {
+    save(changed: Partial<Choices>): Promise<void> {
+      lastSave = lastSave.then(() => this.send(changed))
+      return lastSave
+    },
+    /** Sends the choices to the backend; only `save` calls this, one at a time. It never rejects. */
+    async send(changed: Partial<Choices>) {
       this.error = null
       const reader = { ...this.savedReader, ...changed.reader }
       const next: Settings = {
