@@ -6,6 +6,7 @@ const zhHant: Record<MessageKey, string> = {
   'nav.feed': "我的訂閱",
   'nav.words': "單字本",
   'nav.settings': "設定",
+  'nav.menu': "選單",
 
   'feed.titleFirst': "你訂閱的內容，",
   'feed.titleSecond': "盡在一處。",
@@ -79,7 +80,6 @@ const zhHant: Record<MessageKey, string> = {
   'reader.tutorial.custom': "在選單的顯示設定中可變更背景色、字級、間距和頁面檢視。",
   'reader.tutorial.doneTitle': "讀完了？",
   'reader.tutorial.done': "點按關閉按鈕或按 Esc 鍵回到訂閱列表。",
-  'reader.tutorial.menu': "選單",
   'reader.tutorial.continue': "下一步",
   'reader.tutorial.finish': "開始閱讀",
   'reader.tutorial.skip': "不再顯示",

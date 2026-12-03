@@ -6,6 +6,7 @@ const pt: Record<MessageKey, string> = {
   'nav.feed': "Meu feed",
   'nav.words': "Minhas palavras",
   'nav.settings': "Configurações",
+  'nav.menu': "Menu",
 
   'feed.titleFirst': "Suas assinaturas,",
   'feed.titleSecond': "em um só lugar.",
@@ -79,7 +80,6 @@ const pt: Record<MessageKey, string> = {
   'reader.tutorial.custom': "Abra as configurações de leitura no menu para mudar a cor de fundo, o tamanho do texto, o espaçamento e a visualização.",
   'reader.tutorial.doneTitle': "Terminou de ler?",
   'reader.tutorial.done': "Use o botão de fechar ou pressione Esc para voltar ao seu feed.",
-  'reader.tutorial.menu': "Menu",
   'reader.tutorial.continue': "Próximo",
   'reader.tutorial.finish': "Começar",
   'reader.tutorial.skip': "Não mostrar de novo",

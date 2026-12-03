@@ -6,6 +6,7 @@ const th: Record<MessageKey, string> = {
   'nav.feed': "ฟีดของฉัน",
   'nav.words': "คำศัพท์ของฉัน",
   'nav.settings': "การตั้งค่า",
+  'nav.menu': "เมนู",
 
   'feed.titleFirst': "สิ่งที่คุณติดตาม",
   'feed.titleSecond': "รวมไว้ในที่เดียว",
@@ -79,7 +80,6 @@ const th: Record<MessageKey, string> = {
   'reader.tutorial.custom': "เปิดการตั้งค่าการแสดงผลในเมนูเพื่อเปลี่ยนสีพื้นหลัง ขนาดตัวอักษร ระยะห่าง และมุมมองหน้า",
   'reader.tutorial.doneTitle': "อ่านจบแล้ว?",
   'reader.tutorial.done': "ใช้ปุ่มปิดหรือกด Esc เพื่อกลับไปที่ฟีด",
-  'reader.tutorial.menu': "เมนู",
   'reader.tutorial.continue': "ถัดไป",
   'reader.tutorial.finish': "เริ่มเลย",
   'reader.tutorial.skip': "ไม่ต้องแสดงอีก",

@@ -6,6 +6,7 @@ const bn: Record<MessageKey, string> = {
   'nav.feed': "আমার ফিড",
   'nav.words': "আমার শব্দ",
   'nav.settings': "সেটিংস",
+  'nav.menu': "মেনু",
 
   'feed.titleFirst': "আপনার সাবস্ক্রিপশন,",
   'feed.titleSecond': "এক জায়গায়।",
@@ -79,7 +80,6 @@ const bn: Record<MessageKey, string> = {
   'reader.tutorial.custom': "পটভূমির রং, লেখার আকার, ব্যবধান ও পাতার ধরন বদলাতে মেনুতে দেখার সেটিংস খুলুন।",
   'reader.tutorial.doneTitle': "পড়া শেষ?",
   'reader.tutorial.done': "ফিডে ফিরতে বন্ধ করার বোতাম ব্যবহার করুন বা Esc চাপুন।",
-  'reader.tutorial.menu': "মেনু",
   'reader.tutorial.continue': "পরের ধাপ",
   'reader.tutorial.finish': "শুরু করুন",
   'reader.tutorial.skip': "আর দেখাবেন না",

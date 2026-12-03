@@ -6,6 +6,7 @@ const ru: Record<MessageKey, string> = {
   'nav.feed': "Моя лента",
   'nav.words': "Мои слова",
   'nav.settings': "Настройки",
+  'nav.menu': "Меню",
 
   'feed.titleFirst': "Ваши подписки —",
   'feed.titleSecond': "в одном месте.",
@@ -79,7 +80,6 @@ const ru: Record<MessageKey, string> = {
   'reader.tutorial.custom': "В настройках чтения в меню можно изменить цвет фона, размер текста, интервалы и вид страниц.",
   'reader.tutorial.doneTitle': "Дочитали?",
   'reader.tutorial.done': "Нажмите кнопку закрытия или Esc, чтобы вернуться к ленте.",
-  'reader.tutorial.menu': "Меню",
   'reader.tutorial.continue': "Далее",
   'reader.tutorial.finish': "Начать",
   'reader.tutorial.skip': "Больше не показывать",

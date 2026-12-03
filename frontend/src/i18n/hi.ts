@@ -6,6 +6,7 @@ const hi: Record<MessageKey, string> = {
   'nav.feed': "मेरी फ़ीड",
   'nav.words': "मेरे शब्द",
   'nav.settings': "सेटिंग्स",
+  'nav.menu': "मेन्यू",
 
   'feed.titleFirst': "आपकी सदस्यताएँ,",
   'feed.titleSecond': "एक ही जगह।",
@@ -79,7 +80,6 @@ const hi: Record<MessageKey, string> = {
   'reader.tutorial.custom': "पृष्ठभूमि का रंग, अक्षरों का आकार, दूरी और पेज व्यू बदलने के लिए मेन्यू में पढ़ने की सेटिंग्स खोलें।",
   'reader.tutorial.doneTitle': "पढ़ लिया?",
   'reader.tutorial.done': "अपनी फ़ीड पर लौटने के लिए बंद करने का बटन दबाएँ या Esc दबाएँ।",
-  'reader.tutorial.menu': "मेन्यू",
   'reader.tutorial.continue': "आगे",
   'reader.tutorial.finish': "शुरू करें",
   'reader.tutorial.skip': "फिर न दिखाएँ",

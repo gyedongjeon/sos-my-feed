@@ -4,6 +4,7 @@ export default {
   'nav.feed': 'My feed',
   'nav.words': 'My words',
   'nav.settings': 'Settings',
+  'nav.menu': 'Menu',
 
   'feed.titleFirst': 'Your subscriptions,',
   'feed.titleSecond': 'in one place.',
@@ -77,7 +78,6 @@ export default {
   'reader.tutorial.custom': 'Open the view settings in the menu to change the background color, text size, spacing, and page view.',
   'reader.tutorial.doneTitle': 'Finished reading?',
   'reader.tutorial.done': 'Use the close button or press Escape to go back to your feed.',
-  'reader.tutorial.menu': 'Menu',
   'reader.tutorial.continue': 'Next',
   'reader.tutorial.finish': 'All done',
   'reader.tutorial.skip': "Don't show again",

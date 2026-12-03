@@ -6,6 +6,7 @@ const ja: Record<MessageKey, string> = {
   'nav.feed': "マイフィード",
   'nav.words': "単語帳",
   'nav.settings': "設定",
+  'nav.menu': "メニュー",
 
   'feed.titleFirst': "購読した記事を、",
   'feed.titleSecond': "ひとつの場所で。",
@@ -79,7 +80,6 @@ const ja: Record<MessageKey, string> = {
   'reader.tutorial.custom': "メニューの表示設定で、背景色、文字サイズ、間隔、ページ表示を変えられます。",
   'reader.tutorial.doneTitle': "読み終わったら",
   'reader.tutorial.done': "閉じるボタンか Esc キーでフィードに戻ります。",
-  'reader.tutorial.menu': "メニュー",
   'reader.tutorial.continue': "次へ",
   'reader.tutorial.finish': "はじめる",
   'reader.tutorial.skip': "今後表示しない",

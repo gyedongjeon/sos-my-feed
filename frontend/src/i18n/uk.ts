@@ -6,6 +6,7 @@ const uk: Record<MessageKey, string> = {
   'nav.feed': "Моя стрічка",
   'nav.words': "Мої слова",
   'nav.settings': "Налаштування",
+  'nav.menu': "Меню",
 
   'feed.titleFirst': "Ваші підписки —",
   'feed.titleSecond': "в одному місці.",
@@ -79,7 +80,6 @@ const uk: Record<MessageKey, string> = {
   'reader.tutorial.custom': "У налаштуваннях читання в меню можна змінити колір тла, розмір тексту, інтервали та вигляд сторінок.",
   'reader.tutorial.doneTitle': "Дочитали?",
   'reader.tutorial.done': "Натисніть кнопку закриття або Esc, щоб повернутися до стрічки.",
-  'reader.tutorial.menu': "Меню",
   'reader.tutorial.continue': "Далі",
   'reader.tutorial.finish': "Почати",
   'reader.tutorial.skip': "Більше не показувати",

@@ -6,6 +6,7 @@ const id: Record<MessageKey, string> = {
   'nav.feed': "Feed saya",
   'nav.words': "Kata saya",
   'nav.settings': "Pengaturan",
+  'nav.menu': "Menu",
 
   'feed.titleFirst': "Langganan Anda,",
   'feed.titleSecond': "dalam satu tempat.",
@@ -79,7 +80,6 @@ const id: Record<MessageKey, string> = {
   'reader.tutorial.custom': "Buka pengaturan tampilan di menu untuk mengubah warna latar, ukuran teks, spasi, dan tampilan halaman.",
   'reader.tutorial.doneTitle': "Selesai membaca?",
   'reader.tutorial.done': "Gunakan tombol tutup atau tekan Esc untuk kembali ke feed Anda.",
-  'reader.tutorial.menu': "Menu",
   'reader.tutorial.continue': "Berikutnya",
   'reader.tutorial.finish': "Mulai",
   'reader.tutorial.skip': "Jangan tampilkan lagi",

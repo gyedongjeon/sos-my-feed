@@ -6,6 +6,7 @@ const pl: Record<MessageKey, string> = {
   'nav.feed': "Mój kanał",
   'nav.words': "Moje słowa",
   'nav.settings': "Ustawienia",
+  'nav.menu': "Menu",
 
   'feed.titleFirst': "Twoje subskrypcje",
   'feed.titleSecond': "w jednym miejscu.",
@@ -79,7 +80,6 @@ const pl: Record<MessageKey, string> = {
   'reader.tutorial.custom': "W ustawieniach widoku w menu zmienisz kolor tła, rozmiar tekstu, odstępy i widok stron.",
   'reader.tutorial.doneTitle': "Koniec czytania?",
   'reader.tutorial.done': "Użyj przycisku zamykania lub naciśnij Esc, aby wrócić do kanału.",
-  'reader.tutorial.menu': "Menu",
   'reader.tutorial.continue': "Dalej",
   'reader.tutorial.finish': "Zaczynamy",
   'reader.tutorial.skip': "Nie pokazuj ponownie",

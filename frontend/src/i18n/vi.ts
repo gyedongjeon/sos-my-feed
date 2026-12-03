@@ -6,6 +6,7 @@ const vi: Record<MessageKey, string> = {
   'nav.feed': "Bảng tin của tôi",
   'nav.words': "Sổ từ",
   'nav.settings': "Cài đặt",
+  'nav.menu': "Menu",
 
   'feed.titleFirst': "Những gì bạn theo dõi,",
   'feed.titleSecond': "gom về một nơi.",
@@ -79,7 +80,6 @@ const vi: Record<MessageKey, string> = {
   'reader.tutorial.custom': "Mở cài đặt hiển thị trong menu để đổi màu nền, cỡ chữ, khoảng cách và kiểu trang.",
   'reader.tutorial.doneTitle': "Đọc xong rồi?",
   'reader.tutorial.done': "Dùng nút đóng hoặc nhấn Esc để quay lại bảng tin.",
-  'reader.tutorial.menu': "Menu",
   'reader.tutorial.continue': "Tiếp",
   'reader.tutorial.finish': "Bắt đầu",
   'reader.tutorial.skip': "Không hiện lại",

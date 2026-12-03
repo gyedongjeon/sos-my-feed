@@ -6,6 +6,7 @@ const tr: Record<MessageKey, string> = {
   'nav.feed': "Akışım",
   'nav.words': "Kelimelerim",
   'nav.settings': "Ayarlar",
+  'nav.menu': "Menü",
 
   'feed.titleFirst': "Abonelikleriniz",
   'feed.titleSecond': "tek bir yerde.",
@@ -79,7 +80,6 @@ const tr: Record<MessageKey, string> = {
   'reader.tutorial.custom': "Arka plan rengini, yazı boyutunu, aralıkları ve sayfa görünümünü menüdeki görünüm ayarlarından değiştirin.",
   'reader.tutorial.doneTitle': "Okumayı bitirdiniz mi?",
   'reader.tutorial.done': "Akışınıza dönmek için kapat düğmesini kullanın veya Esc tuşuna basın.",
-  'reader.tutorial.menu': "Menü",
   'reader.tutorial.continue': "İleri",
   'reader.tutorial.finish': "Başla",
   'reader.tutorial.skip': "Bir daha gösterme",
