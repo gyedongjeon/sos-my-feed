@@ -168,6 +168,19 @@ const pt: Record<MessageKey, string> = {
   'opml.added': "Você assinou os feeds do arquivo.",
   'opml.nothing': "O arquivo não tem nenhum feed que você ainda não assine.",
   'opml.invalid': "Não foi possível ler este arquivo como OPML.",
+
+  'update.title': "A versão {version} está disponível",
+  'update.body': "Baixe-a e instale-a sobre esta versão. Suas assinaturas e configurações são mantidas.",
+  'update.install': "Baixar e instalar",
+  'update.later': "Mais tarde",
+  'update.notes': "Novidades",
+  'update.downloading': "Baixando…",
+  'update.installing': "Confirme a instalação na tela exibida pelo Android. Se for solicitado, permita que o SOS My Feed instale apps.",
+  'update.failed': "Não foi possível atualizar. Verifique a conexão e tente de novo.",
+  'update.current': "Versão {version}",
+  'update.check': "Procurar atualizações",
+  'update.latest': "Esta é a versão mais recente.",
+  'update.uncheckable': "Não foi possível procurar atualizações.",
 }
 
 export default pt

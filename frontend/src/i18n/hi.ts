@@ -168,6 +168,19 @@ const hi: Record<MessageKey, string> = {
   'opml.added': "फ़ाइल की फ़ीड की सदस्यता ले ली गई।",
   'opml.nothing': "फ़ाइल में ऐसी कोई फ़ीड नहीं है जिसकी सदस्यता आपने पहले से न ली हो।",
   'opml.invalid': "यह फ़ाइल OPML के रूप में पढ़ी नहीं जा सकी।",
+
+  'update.title': "संस्करण {version} उपलब्ध है",
+  'update.body': "इसे डाउनलोड करके इस संस्करण के ऊपर इंस्टॉल करें। आपकी सदस्यताएँ और सेटिंग बनी रहेंगी।",
+  'update.install': "डाउनलोड और इंस्टॉल करें",
+  'update.later': "बाद में",
+  'update.notes': "नया क्या है",
+  'update.downloading': "डाउनलोड हो रहा है…",
+  'update.installing': "Android की स्क्रीन पर इंस्टॉल की पुष्टि करें। पूछे जाने पर SOS My Feed को ऐप इंस्टॉल करने की अनुमति दें।",
+  'update.failed': "अपडेट नहीं हो सका। कनेक्शन जाँचकर फिर कोशिश करें।",
+  'update.current': "संस्करण {version}",
+  'update.check': "अपडेट जाँचें",
+  'update.latest': "यह नवीनतम संस्करण है।",
+  'update.uncheckable': "अपडेट की जाँच नहीं हो सकी।",
 }
 
 export default hi

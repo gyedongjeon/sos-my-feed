@@ -58,7 +58,7 @@ For Android 8.0 or later on a 64-bit ARM phone, from the first release that list
 
 The Android app runs on the phone alone, without a computer. Its AI model is one
 of Google Gemini, Anthropic Claude, OpenAI, or OpenRouter: LiteLLM, and with it any other provider,
-does not run on Android. The app does not look for new versions; install a newer `.apk` over it, and your data is kept. Its data is removed with the app
+does not run on Android. It offers new versions itself (see [Updates](#updates)). Its data is removed with the app
 (export your subscriptions as OPML first) and is not part of Android's backups.
 
 ### Other systems
@@ -87,6 +87,10 @@ subscriptions and settings kept. You can also choose **SOS My Feed → Check for
   download page instead.
 - On Windows the app tells you about a new version and opens the download page; run the new
   installer over the old version. Your data is kept.
+- On Android, **Download and install** downloads the new version, checks it in the same way, and
+  opens Android's own screen to install it, which also refuses a file signed with another key. The
+  first time, Android asks you to allow SOS My Feed to install apps. **Check for updates** is under
+  Settings. Versions up to 0.8.1 do not do this: install a newer `.apk` over them once.
 
 Versions up to 0.2.0 were a different app (a small window around a local server, with the
 subscriptions kept by the browser). They do not update themselves and their subscriptions are

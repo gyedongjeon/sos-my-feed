@@ -168,6 +168,19 @@ const zhHant: Record<MessageKey, string> = {
   'opml.added': "已訂閱檔案中的訂閱源。",
   'opml.nothing': "檔案中沒有尚未訂閱的訂閱源。",
   'opml.invalid': "無法將此檔案讀取為 OPML。",
+
+  'update.title': "新版本 {version} 已推出",
+  'update.body': "下載並覆蓋安裝目前的版本，訂閱和設定會保留。",
+  'update.install': "下載並安裝",
+  'update.later': "稍後",
+  'update.notes': "更新內容",
+  'update.downloading': "正在下載…",
+  'update.installing': "請在 Android 顯示的畫面上確認安裝。如有詢問，請允許 SOS My Feed 安裝應用程式。",
+  'update.failed': "更新失敗。請檢查網路連線後再試一次。",
+  'update.current': "版本 {version}",
+  'update.check': "檢查更新",
+  'update.latest': "已是最新版本。",
+  'update.uncheckable': "無法檢查更新。",
 }
 
 export default zhHant

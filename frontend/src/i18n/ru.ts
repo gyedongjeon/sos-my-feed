@@ -168,6 +168,19 @@ const ru: Record<MessageKey, string> = {
   'opml.added': "Вы подписались на ленты из файла.",
   'opml.nothing': "В файле нет лент, на которые вы ещё не подписаны.",
   'opml.invalid': "Не удалось прочитать этот файл как OPML.",
+
+  'update.title': "Доступна версия {version}",
+  'update.body': "Скачайте и установите её поверх текущей. Подписки и настройки сохранятся.",
+  'update.install': "Скачать и установить",
+  'update.later': "Позже",
+  'update.notes': "Что нового",
+  'update.downloading': "Загрузка…",
+  'update.installing': "Подтвердите установку на экране Android. Если появится запрос, разрешите SOS My Feed устанавливать приложения.",
+  'update.failed': "Не удалось обновить. Проверьте подключение и попробуйте снова.",
+  'update.current': "Версия {version}",
+  'update.check': "Проверить обновления",
+  'update.latest': "Это последняя версия.",
+  'update.uncheckable': "Не удалось проверить обновления.",
 }
 
 export default ru

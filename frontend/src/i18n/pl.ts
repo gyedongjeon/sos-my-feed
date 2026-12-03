@@ -168,6 +168,19 @@ const pl: Record<MessageKey, string> = {
   'opml.added': "Zasubskrybowano kanały z pliku.",
   'opml.nothing': "Plik nie zawiera kanałów, których jeszcze nie subskrybujesz.",
   'opml.invalid': "Nie udało się odczytać tego pliku jako OPML.",
+
+  'update.title': "Dostępna jest wersja {version}",
+  'update.body': "Pobierz ją i zainstaluj na obecnej wersji. Subskrypcje i ustawienia zostaną zachowane.",
+  'update.install': "Pobierz i zainstaluj",
+  'update.later': "Później",
+  'update.notes': "Co nowego",
+  'update.downloading': "Pobieranie…",
+  'update.installing': "Potwierdź instalację na ekranie wyświetlonym przez Androida. Jeśli pojawi się pytanie, zezwól SOS My Feed na instalowanie aplikacji.",
+  'update.failed': "Nie udało się zaktualizować. Sprawdź połączenie i spróbuj ponownie.",
+  'update.current': "Wersja {version}",
+  'update.check': "Sprawdź aktualizacje",
+  'update.latest': "To najnowsza wersja.",
+  'update.uncheckable': "Nie udało się sprawdzić aktualizacji.",
 }
 
 export default pl

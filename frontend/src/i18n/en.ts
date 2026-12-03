@@ -166,4 +166,17 @@ export default {
   'opml.added': "Subscribed to the feeds in the file.",
   'opml.nothing': "The file lists no feed you are not already subscribed to.",
   'opml.invalid': "This file could not be read as OPML.",
+
+  'update.title': "Version {version} is available",
+  'update.body': "Download it and install it over this version. Your subscriptions and settings are kept.",
+  'update.install': "Download and install",
+  'update.later': "Later",
+  'update.notes': "What's new",
+  'update.downloading': "Downloading…",
+  'update.installing': "Confirm the installation on the screen Android shows. If asked, allow SOS My Feed to install apps.",
+  'update.failed': "Could not update. Check your connection and try again.",
+  'update.current': "Version {version}",
+  'update.check': "Check for updates",
+  'update.latest': "This is the latest version.",
+  'update.uncheckable': "Could not check for updates.",
 }

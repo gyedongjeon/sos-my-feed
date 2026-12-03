@@ -168,6 +168,19 @@ const uk: Record<MessageKey, string> = {
   'opml.added': "Ви підписалися на стрічки з файлу.",
   'opml.nothing': "У файлі немає стрічок, на які ви ще не підписані.",
   'opml.invalid': "Не вдалося прочитати цей файл як OPML.",
+
+  'update.title': "Доступна версія {version}",
+  'update.body': "Завантажте й установіть її поверх поточної. Підписки та налаштування збережуться.",
+  'update.install': "Завантажити й установити",
+  'update.later': "Пізніше",
+  'update.notes': "Що нового",
+  'update.downloading': "Завантаження…",
+  'update.installing': "Підтвердьте встановлення на екрані Android. Якщо з’явиться запит, дозвольте SOS My Feed установлювати програми.",
+  'update.failed': "Не вдалося оновити. Перевірте з’єднання та спробуйте ще раз.",
+  'update.current': "Версія {version}",
+  'update.check': "Перевірити оновлення",
+  'update.latest': "Це остання версія.",
+  'update.uncheckable': "Не вдалося перевірити оновлення.",
 }
 
 export default uk

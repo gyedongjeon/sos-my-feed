@@ -444,18 +444,35 @@ def check_explained(page, url):
     expect(ai.get_by_text('No model is set up yet.')).to_be_visible()
 
 
-def check_volume_keys(browser, url):
-    """In the Android app the volume keys turn pages while an article is open."""
+def android_page(browser, newer=False):
+    """A page as the Android app shows it, with a stand-in for the app."""
     page = browser.new_page(viewport=dict(width=412, height=820))
-    # Stands in for the app: notes when the keys are asked for, and passes requests on to the backend.
+    # Notes when the keys are asked for, offers an update if there is one, and passes requests on to the backend.
+    page.add_init_script(f'window.newer = {json.dumps(newer)}')
     page.add_init_script('''
         window.keysTaken = []
+        window.updateSteps = []
+        const offer = { version: '9.0.0', notes: 'https://github.com/sosmyapp/sos-my-feed/releases/tag/v9.0.0' }
         window.sosNative = { onmessage: null, async postMessage(text) {
-            const { id, method, path, body, volumeKeys } = JSON.parse(text)
+            const { id, method, path, body, volumeKeys, update } = JSON.parse(text)
+            if (update) {
+                window.updateSteps.push(update)
+                if (update === 'check') {
+                    const found = JSON.stringify({ current: '0.8.1', ...(window.newer ? offer : {}) })
+                    setTimeout(() => this.onmessage({ data: JSON.stringify({ id, status: 200, body: found }) }), window.checkTakes ?? 0)
+                } else if (update === 'install') window.finish = () => this.onmessage({ data: JSON.stringify({ id, status: 204, body: '' }) })
+                return
+            }
             if (volumeKeys !== undefined) return void window.keysTaken.push(volumeKeys)
             const answer = await fetch(path, { method, body, headers: { 'Content-Type': 'application/json' } })
             this.onmessage({ data: JSON.stringify({ id, status: answer.status, body: await answer.text() }) })
         } }''')
+    return page
+
+
+def check_volume_keys(browser, url):
+    """In the Android app the volume keys turn pages while an article is open."""
+    page = android_page(browser)
     page.goto(url)
     page.get_by_role('button', name='Source Long article').click()
     dialog = page.get_by_role('dialog')
@@ -492,6 +509,44 @@ def check_volume_keys(browser, url):
     page.close()
 
 
+def check_update(browser, url):
+    """The Android app offers a newer version when it opens, but not over an article."""
+    page = android_page(browser, newer=True)
+    page.goto(url)
+    offer = page.get_by_role('dialog', name='Version 9.0.0 is available')
+    expect(offer).to_be_visible()
+    offer.get_by_role('button', name='Download and install').click()
+    page.evaluate('sosProgress(42)')
+    expect(offer.get_by_role('progressbar')).to_have_attribute('value', '42')
+    page.evaluate('finish()')
+    expect(offer.get_by_role('status')).to_contain_text('Confirm the installation')
+    # Back, as Escape does, puts it off.
+    page.evaluate('sosBack()')
+    expect(offer).to_have_count(0)
+
+    # Put off, it is found again in Settings, and a download can be stopped.
+    page.get_by_role('link', name='Settings').click()
+    expect(page.get_by_role('heading', name='Version 0.8.1')).to_be_visible()
+    page.get_by_role('button', name='Check for updates').click()
+    offer.get_by_role('button', name='Download and install').click()
+    offer.get_by_role('button', name='Cancel').click()
+    expect(offer).to_have_count(0)
+    assert page.evaluate('updateSteps') == ['check', 'install', 'check', 'install', 'cancel']
+
+    # Found while an article is read, it waits until the article is closed.
+    page.add_init_script('window.checkTakes = 2500')
+    page.goto(url)
+    page.get_by_role('button', name='Source Long article').click()
+    reader = page.locator('dialog.reader')
+    expect(reader).to_be_visible()
+    page.wait_for_timeout(3000)
+    expect(offer).to_have_count(0)
+    page.evaluate('sosBack()')
+    expect(reader).to_have_count(0)
+    expect(offer).to_be_visible()
+    page.close()
+
+
 if __name__ == '__main__':
     with socket.socket() as probe:
         probe.bind(('127.0.0.1', 0))
@@ -523,6 +578,7 @@ if __name__ == '__main__':
             check_words(page, address)
             check_explained(page, address)
             check_volume_keys(browser, address)
+            check_update(browser, address)
             browser.close()
         finally:
             server.should_exit = True

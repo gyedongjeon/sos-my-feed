@@ -167,6 +167,19 @@ const ko: Record<MessageKey, string> = {
   'opml.added': "파일에 있는 피드를 구독했습니다.",
   'opml.nothing': "파일에 새로 구독할 피드가 없습니다.",
   'opml.invalid': "OPML 파일로 읽을 수 없습니다.",
+
+  'update.title': "새 버전이 있습니다: {version}",
+  'update.body': "내려받아 지금 버전 위에 설치합니다. 구독과 설정은 그대로 유지됩니다.",
+  'update.install': "다운로드하고 설치",
+  'update.later': "나중에",
+  'update.notes': "바뀐 점 보기",
+  'update.downloading': "내려받는 중…",
+  'update.installing': "Android가 보여 주는 화면에서 설치를 확인해 주세요. 묻는 창이 나오면 SOS My Feed의 앱 설치를 허용해 주세요.",
+  'update.failed': "업데이트하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.",
+  'update.current': "버전 {version}",
+  'update.check': "업데이트 확인",
+  'update.latest': "최신 버전입니다.",
+  'update.uncheckable': "업데이트를 확인하지 못했습니다.",
 }
 
 export default ko
