@@ -23,4 +23,5 @@ The Android app did not say when there is a new version. Show a notice as the Ma
 
 - Android `testDebugUnitTest lintDebug assembleDebug`, frontend `npm test` and `npm run build`, backend `pytest`, desktop tests, and `article_reader.py` pass.
 - On a phone with Android 13, with a temporary build that reads a release from a local server: the offer was shown, a file with a wrong checksum was refused and deleted, and the right one was downloaded and opened Android's installer, which asked to allow the app to install apps.
-- Not done: allowing that and completing the installation on the phone, and an update from a real release, which needs one that has this feature.
+- The requester then allowed it and installed the update on the phone: 0.8.0 became 0.8.1, the subscription was kept, and the downloaded file was deleted when the app opened again.
+- Not done: an update from a real release, which needs one that has this feature.
