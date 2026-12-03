@@ -122,15 +122,20 @@ class MainActivity : ComponentActivity() {
         val file = message.optJSONObject("save")
         if (file != null || message.has("volumeKeys")) {
             if (file != null) saveFile(file) else volumeKeys.taken = message.getBoolean("volumeKeys")
-            reply.postMessage(JSONObject().put("id", id).put("status", 204).put("body", "").toString())
+            answer(reply, id, 204)
             return
         }
         val body = if (message.isNull("body")) null else message.getString("body")
         requests.execute {
             val answer = Backend.handle(message.getString("method"), message.getString("path"), body)
-            val sent = JSONObject().put("id", id).put("status", answer.status).put("body", String(answer.body))
-            runOnUiThread { if (!isDestroyed) reply.postMessage(sent.toString()) }
+            answer(reply, id, answer.status, String(answer.body))
         }
+    }
+
+    /** Answers a message of the pages, from any thread. */
+    private fun answer(reply: JavaScriptReplyProxy, id: Int, status: Int, body: String = "") {
+        val sent = JSONObject().put("id", id).put("status", status).put("body", body)
+        runOnUiThread { if (!isDestroyed) reply.postMessage(sent.toString()) }
     }
 
     private fun saveFile(file: JSONObject) {
