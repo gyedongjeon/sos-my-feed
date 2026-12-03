@@ -88,6 +88,7 @@ CHOICES = {
     "reader_theme": {"light", "sepia", "mint", "forest", "gray", "dark"},
     "refresh_minutes": set(settings.REFRESH_MINUTES),
     "reader_tutorial_seen": {True, False},
+    "reader_volume_keys": {True, False},
 }
 RANGES = {
     "reader_size": (14, 32),

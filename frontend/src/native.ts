@@ -15,6 +15,7 @@ declare global {
   interface Window {
     sosNative?: Port
     sosBack?: () => boolean
+    sosTurn?: (forward: boolean) => void
   }
 }
 
@@ -61,4 +62,15 @@ export function goBack(): boolean {
   if (!dialog) return false
   if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close()
   return true
+}
+
+/** Tells the Android app whether the volume keys turn pages, or change the volume as elsewhere. */
+export function takeVolumeKeys(taken: boolean): void {
+  if (isNative()) void send({ volumeKeys: taken })
+}
+
+/** Does what a volume key does in an open article: turns its page, as Page Down and Page Up do. */
+export function turnPage(forward: boolean): void {
+  const key = forward ? 'PageDown' : 'PageUp'
+  document.querySelector('dialog[open]')?.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }))
 }

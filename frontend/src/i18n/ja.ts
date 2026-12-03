@@ -65,6 +65,7 @@ const ja: Record<MessageKey, string> = {
   'reader.marginV': "上下の余白",
   'reader.marginH': "左右の余白",
   'reader.pageView': "ページ表示",
+  'reader.volumeKeys': "音量キーでページをめくる",
   'reader.onePage': "1ページ",
   'reader.twoPages': "2ページ",
   'reader.download': "Markdown で保存",

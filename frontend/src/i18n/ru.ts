@@ -65,6 +65,7 @@ const ru: Record<MessageKey, string> = {
   'reader.marginV': "Поля сверху и снизу",
   'reader.marginH': "Поля слева и справа",
   'reader.pageView': "Вид страниц",
+  'reader.volumeKeys': "Листать кнопками громкости",
   'reader.onePage': "Одна страница",
   'reader.twoPages': "Две страницы",
   'reader.download': "Скачать в Markdown",

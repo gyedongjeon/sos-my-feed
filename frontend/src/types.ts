@@ -56,6 +56,8 @@ export interface ReaderSettings {
   pages: number
   /** Whether the reader has been shown how pages are turned. */
   tutorialSeen: boolean
+  /** Whether the volume keys turn pages, in the Android app. */
+  volumeKeys: boolean
 }
 
 /** The intervals the feeds can be refreshed at, in minutes; 0 only when asked. */
@@ -74,6 +76,7 @@ export interface Settings {
   reader_margin_h: number
   reader_pages: number
   reader_tutorial_seen: boolean
+  reader_volume_keys: boolean
   /** How often the feeds are read again while the app is open, in minutes; 0 never. */
   refresh_minutes: RefreshMinutes
 }

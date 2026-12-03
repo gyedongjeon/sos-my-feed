@@ -16,6 +16,7 @@ DEFAULTS = {
     "reader_margin_h": 40,
     "reader_pages": 1,
     "reader_tutorial_seen": False,
+    "reader_volume_keys": True,
     "refresh_minutes": 30,
 }
 

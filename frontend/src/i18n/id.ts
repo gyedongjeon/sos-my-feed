@@ -65,6 +65,7 @@ const id: Record<MessageKey, string> = {
   'reader.marginV': "Margin atas-bawah",
   'reader.marginH': "Margin kiri-kanan",
   'reader.pageView': "Tampilan halaman",
+  'reader.volumeKeys': "Balik halaman dengan tombol volume",
   'reader.onePage': "Satu halaman",
   'reader.twoPages': "Dua halaman",
   'reader.download': "Unduh sebagai Markdown",

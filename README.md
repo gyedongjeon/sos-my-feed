@@ -159,7 +159,9 @@ Wiktionary or on Google instead, and can still be saved to **My words**.
   ✕ removes one; **Explain** asks the model about a word saved before it was set up. The list is kept in the app's database, apart from the feeds, so a word stays
   after its article has left its feed.
 - **Turning pages**: tap or click the left or right fifth of the window, or use the arrow keys,
-  Page Up and Page Down, or the space bar. A tap in the middle shows or hides the menu at the
+  Page Up and Page Down, or the space bar. In the Android app the volume keys turn pages too
+  (down for the next, up for the previous); turn this off in **View settings** to change the
+  volume instead. A tap in the middle shows or hides the menu at the
   bottom, which has the page number, buttons for the previous and next page, and:
     - **View settings**: the background color (white, sepia, mint, forest, gray, dark), the text
       size, the line spacing, the vertical and horizontal margins, and whether one page or two

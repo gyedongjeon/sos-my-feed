@@ -65,6 +65,7 @@ const de: Record<MessageKey, string> = {
   'reader.marginV': "Rand oben und unten",
   'reader.marginH': "Rand links und rechts",
   'reader.pageView': "Seitenansicht",
+  'reader.volumeKeys': "Mit Lautstärketasten umblättern",
   'reader.onePage': "Eine Seite",
   'reader.twoPages': "Zwei Seiten",
   'reader.download': "Als Markdown herunterladen",

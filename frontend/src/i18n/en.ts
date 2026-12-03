@@ -63,6 +63,7 @@ export default {
   'reader.marginV': 'Vertical margin',
   'reader.marginH': 'Horizontal margin',
   'reader.pageView': 'Page view',
+  'reader.volumeKeys': 'Turn pages with volume keys',
   'reader.onePage': 'Single page',
   'reader.twoPages': 'Two pages',
   'reader.download': 'Download as Markdown',
