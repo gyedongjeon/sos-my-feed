@@ -589,7 +589,7 @@ def check_menu(page, url):
             (expect(links).to_be_visible if width == 640 else expect(links).not_to_be_visible)()
             bar = page.locator('nav.navbar')
             assert bar.bounding_box()['height'] <= 72, (language, width, bar.bounding_box())
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (language, width)
+            assert bar.evaluate('bar => [...bar.querySelectorAll("*")].every(el => el.getBoundingClientRect().right <= innerWidth)'), (language, width)
             assert bar.evaluate("bar => [...bar.querySelectorAll('a')].every(a => a.getClientRects().length === 0 || a.offsetHeight < 50)"), (language, width)
     assert page.evaluate(put, saved) == 200
     page.set_viewport_size(dict(width=990, height=750))

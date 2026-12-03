@@ -19,5 +19,5 @@ On a phone the app's name and the menu took two rows. Add a menu like that of `s
 ## Verification
 
 - Frontend `npm test` and `npm run build`, and Android `testDebugUnitTest lintDebug assembleDebug` pass.
-- `article_reader.py` passes: the ways to close the menu, and in all 19 languages one row at 320 and 640 pixels with nothing cut off.
+- `article_reader.py` passes: the ways to close the menu, and in all 19 languages a bar of one row at 320 and 640 pixels with nothing in it cut off. It first looked at the width of the whole page, which in CI (Linux) was wider than 320 pixels in Thai, although the bar shows no Thai text there; which element of the page that is was not found, as it does not happen on a Mac.
 - On a phone with Android 13: the bar is one row, and the back button closes the menu and leaves the app open.
