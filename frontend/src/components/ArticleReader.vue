@@ -3,7 +3,7 @@
 // by a tap on either side or the arrow keys, on paper of a chosen colour, one or two at a time.
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from '../api'
-import { saveFile } from '../native'
+import { isNative, saveFile, takeVolumeKeys } from '../native'
 import { t } from '../i18n'
 import { articleMarkdown, markdownFileName } from '../markdown'
 import { imageAddress, isTap, PAGE_GAP, pageCount, type Press, READER_THEMES, SPREAD_MIN_WIDTH, tapZone } from '../reader'
@@ -221,6 +221,10 @@ function tutorialDone(seen: boolean) {
 // Closed without "don't show again": gone for this article, back for the next.
 const tutorialDismissed = ref(false)
 
+// The volume keys turn pages while an article is open, except that the sound of a video needs them.
+const volumeKeysTurn = computed(() => settings.reader.volumeKeys && !playing.value.length)
+watch(volumeKeysTurn, takeVolumeKeys)
+
 // The word looked up stays with its page.
 watch(page, () => (chosen.value = null))
 // Another word chosen is explained in its turn.
@@ -234,6 +238,7 @@ watch(
 
 onMounted(async () => {
   dialog.value?.showModal()
+  takeVolumeKeys(volumeKeysTurn.value)
   observer = new ResizeObserver(paginate)
   if (view.value) observer.observe(view.value)
   hideMenu = setTimeout(() => (menuShown.value = false), MENU_GLIMPSE_MS)
@@ -256,6 +261,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  takeVolumeKeys(false)
   controller.abort()
   observer?.disconnect()
   clearTimeout(hideMenu)
@@ -459,6 +465,13 @@ onUnmounted(() => {
           </button>
         </div>
       </div>
+      <label v-if="isNative()" class="row">
+        <span class="label-text"><ReaderIcon name="volume" /> {{ t('reader.volumeKeys') }}</span>
+        <input
+          type="checkbox" class="toggle toggle-sm" :checked="settings.reader.volumeKeys"
+          @change="choose({ volumeKeys: ($event.target as HTMLInputElement).checked })"
+        />
+      </label>
     </section>
 
     <!-- The menu: out of sight while reading, back with a tap on the middle of the page. -->

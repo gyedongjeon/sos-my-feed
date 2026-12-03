@@ -3,9 +3,11 @@ package app.sosmy.feed
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.KeyEvent
 import android.view.ViewGroup.LayoutParams
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -33,6 +35,7 @@ class MainActivity : ComponentActivity() {
     private val requests = Executors.newFixedThreadPool(8)
     // The text being saved, kept in a file: the phone may end the app while the reader chooses where.
     private val toSave by lazy { cacheDir.resolve("to-save") }
+    private val volumeKeys = VolumeKeys { forward -> web.evaluateJavascript("window.sosTurn && window.sosTurn($forward)", null) }
     private var choosing: ValueCallback<Array<Uri>>? = null
 
     private val save = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -108,12 +111,17 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    // Before the WebView sees the key. The method is Android's own; only androidx marks its override as restricted.
+    @SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        volumeKeys.handle(event.action, event.keyCode, event.repeatCount) || super.dispatchKeyEvent(event)
+
     private fun receive(text: String, reply: JavaScriptReplyProxy) {
         val message = JSONObject(text)
         val id = message.getInt("id")
         val file = message.optJSONObject("save")
-        if (file != null) {
-            saveFile(file)
+        if (file != null || message.has("volumeKeys")) {
+            if (file != null) saveFile(file) else volumeKeys.taken = message.getBoolean("volumeKeys")
             reply.postMessage(JSONObject().put("id", id).put("status", 204).put("body", "").toString())
             return
         }
@@ -147,6 +155,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private inner class Client : WebViewClient() {
+        // Pages loaded anew have no article open.
+        override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            volumeKeys.taken = false
+        }
+
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             val url = request.url
             if (!Pages.isOwn(url.scheme, url.host)) return null

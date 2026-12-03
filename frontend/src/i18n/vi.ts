@@ -65,6 +65,7 @@ const vi: Record<MessageKey, string> = {
   'reader.marginV': "Lề trên dưới",
   'reader.marginH': "Lề trái phải",
   'reader.pageView': "Kiểu trang",
+  'reader.volumeKeys': "Lật trang bằng phím âm lượng",
   'reader.onePage': "Một trang",
   'reader.twoPages': "Hai trang",
   'reader.download': "Tải về dạng Markdown",

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-type Sent = { id: number; method?: string; path?: string; body?: string | null; save?: object }
+type Sent = { id: number; method?: string; path?: string; body?: string | null; save?: object; volumeKeys?: boolean }
 
 // The port the Android app gives its pages, answering as the test says.
 function androidApp(answer: (message: Sent) => object) {
@@ -91,5 +91,44 @@ describe('the back button of the phone', () => {
     vi.stubGlobal('document', { querySelector: () => null })
     const { goBack } = await import('./native')
     expect(goBack()).toBe(false)
+  })
+})
+
+describe('the volume keys of the phone', () => {
+  it('turn the pages of the open article as the page keys do', async () => {
+    class Key extends Event {
+      key: string
+      constructor(type: string, init: KeyboardEventInit) {
+        super(type, init)
+        this.key = init.key!
+      }
+    }
+    vi.stubGlobal('KeyboardEvent', Key)
+    const keys: string[] = []
+    vi.stubGlobal('document', { querySelector: () => ({ dispatchEvent: (event: Key) => keys.push(event.key) }) })
+    const { turnPage } = await import('./native')
+    turnPage(true)
+    turnPage(false)
+    expect(keys).toEqual(['PageDown', 'PageUp'])
+  })
+
+  it('do nothing when no article is open', async () => {
+    vi.stubGlobal('document', { querySelector: () => null })
+    const { turnPage } = await import('./native')
+    expect(() => turnPage(true)).not.toThrow()
+  })
+
+  it('are asked for from the Android app and given back', async () => {
+    const sent = androidApp(() => ({ status: 204, body: '' }))
+    const { takeVolumeKeys } = await import('./native')
+    takeVolumeKeys(true)
+    takeVolumeKeys(false)
+    expect(sent.map((message) => message.volumeKeys)).toEqual([true, false])
+  })
+
+  it('are left alone in a browser', async () => {
+    vi.stubGlobal('window', {})
+    const { takeVolumeKeys } = await import('./native')
+    expect(() => takeVolumeKeys(true)).not.toThrow()
   })
 })

@@ -65,6 +65,7 @@ const zhHans: Record<MessageKey, string> = {
   'reader.marginV': "上下边距",
   'reader.marginH': "左右边距",
   'reader.pageView': "页面视图",
+  'reader.volumeKeys': "使用音量键翻页",
   'reader.onePage': "单页",
   'reader.twoPages': "双页",
   'reader.download': "下载为 Markdown",

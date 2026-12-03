@@ -65,6 +65,7 @@ const uk: Record<MessageKey, string> = {
   'reader.marginV': "Поля згори й знизу",
   'reader.marginH': "Поля зліва й справа",
   'reader.pageView': "Вигляд сторінок",
+  'reader.volumeKeys': "Гортати кнопками гучності",
   'reader.onePage': "Одна сторінка",
   'reader.twoPages': "Дві сторінки",
   'reader.download': "Завантажити як Markdown",

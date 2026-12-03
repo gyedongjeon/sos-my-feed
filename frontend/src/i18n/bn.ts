@@ -65,6 +65,7 @@ const bn: Record<MessageKey, string> = {
   'reader.marginV': "ওপর-নিচের মার্জিন",
   'reader.marginH': "ডান-বাঁয়ের মার্জিন",
   'reader.pageView': "পাতার ধরন",
+  'reader.volumeKeys': "ভলিউম বোতাম দিয়ে পাতা ওল্টান",
   'reader.onePage': "এক পাতা",
   'reader.twoPages': "দুই পাতা",
   'reader.download': "Markdown হিসেবে ডাউনলোড করুন",

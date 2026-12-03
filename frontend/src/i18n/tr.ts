@@ -65,6 +65,7 @@ const tr: Record<MessageKey, string> = {
   'reader.marginV': "Dikey kenar boşluğu",
   'reader.marginH': "Yatay kenar boşluğu",
   'reader.pageView': "Sayfa görünümü",
+  'reader.volumeKeys': "Ses tuşlarıyla sayfa çevir",
   'reader.onePage': "Tek sayfa",
   'reader.twoPages': "İki sayfa",
   'reader.download': "Markdown olarak indir",

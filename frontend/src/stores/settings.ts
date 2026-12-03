@@ -7,7 +7,7 @@ import type { PageLanguage, ReaderSettings, RefreshMinutes, Settings, Theme } fr
 // The language of the pages matching the browser's language, e.g. "ko-KR" -> Korean.
 const browserLanguage = (): PageLanguage => pageLanguageOf(navigator.language)
 
-const DEFAULT_READER: ReaderSettings = { theme: 'light', size: 20, lineHeight: 1.8, marginV: 80, marginH: 40, pages: 1, tutorialSeen: false }
+const DEFAULT_READER: ReaderSettings = { theme: 'light', size: 20, lineHeight: 1.8, marginV: 80, marginH: 40, pages: 1, tutorialSeen: false, volumeKeys: true }
 
 interface Choices {
   language: PageLanguage
@@ -24,6 +24,7 @@ const readerOf = (saved: Settings): ReaderSettings => ({
   marginH: saved.reader_margin_h,
   pages: saved.reader_pages,
   tutorialSeen: saved.reader_tutorial_seen,
+  volumeKeys: saved.reader_volume_keys,
 })
 
 // The last save asked for. A save sends every choice, so each one waits for the one before it;
@@ -81,6 +82,7 @@ export const useSettingsStore = defineStore('settings', {
         reader_margin_h: reader.marginH,
         reader_pages: reader.pages,
         reader_tutorial_seen: reader.tutorialSeen,
+        reader_volume_keys: reader.volumeKeys,
         refresh_minutes: changed.refreshMinutes ?? this.refreshMinutes,
       }
       try {

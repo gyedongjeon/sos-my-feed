@@ -444,6 +444,54 @@ def check_explained(page, url):
     expect(ai.get_by_text('No model is set up yet.')).to_be_visible()
 
 
+def check_volume_keys(browser, url):
+    """In the Android app the volume keys turn pages while an article is open."""
+    page = browser.new_page(viewport=dict(width=412, height=820))
+    # Stands in for the app: notes when the keys are asked for, and passes requests on to the backend.
+    page.add_init_script('''
+        window.keysTaken = []
+        window.sosNative = { onmessage: null, async postMessage(text) {
+            const { id, method, path, body, volumeKeys } = JSON.parse(text)
+            if (volumeKeys !== undefined) return void window.keysTaken.push(volumeKeys)
+            const answer = await fetch(path, { method, body, headers: { 'Content-Type': 'application/json' } })
+            this.onmessage({ data: JSON.stringify({ id, status: answer.status, body: await answer.text() }) })
+        } }''')
+    page.goto(url)
+    page.get_by_role('button', name='Source Long article').click()
+    dialog = page.get_by_role('dialog')
+    counter = dialog.locator('.counter')
+    expect(dialog.get_by_text('Paragraph 30.', exact=False)).to_be_attached()
+    assert page.evaluate('keysTaken') == [True]
+    page.evaluate('sosTurn(true)')
+    expect(counter).to_have_text(re.compile(r'^2 / '))
+    page.evaluate('sosTurn(false)')
+    expect(counter).to_have_text(re.compile(r'^1 / '))
+    # A tap turns pages as before.
+    tap(page, 0.9)
+    expect(counter).to_have_text(re.compile(r'^2 / '))
+
+    # Turned off in the view settings, the keys are given back, and taken again when turned on.
+    if 'shown' not in dialog.locator('.menu-bar').get_attribute('class'):
+        tap(page, 0.5)
+    dialog.get_by_role('button', name='View settings', exact=True).click()
+    toggle = dialog.get_by_role('checkbox', name='Turn pages with volume keys')
+    toggle.uncheck()
+    page.wait_for_function('() => keysTaken.join() === "true,false"', timeout=5000)
+    toggle.check()
+    page.wait_for_function('() => keysTaken.join() === "true,false,true"', timeout=5000)
+    page.keyboard.press('Escape')
+    page.keyboard.press('Escape')
+    expect(dialog).to_have_count(0)
+    page.wait_for_function('() => keysTaken.join() === "true,false,true,false"', timeout=5000)
+
+    # The sound of a video needs the keys.
+    page.route('**://www.youtube*/**', lambda route: route.abort())
+    page.get_by_role('button', name='Source Pictures article').click()
+    dialog.get_by_role('button', name='Play video').dispatch_event('click')
+    page.wait_for_function('() => keysTaken.slice(-2).join() === "true,false"', timeout=5000)
+    page.close()
+
+
 if __name__ == '__main__':
     with socket.socket() as probe:
         probe.bind(('127.0.0.1', 0))
@@ -474,6 +522,7 @@ if __name__ == '__main__':
             check_headline_on_a_phone(page, address)
             check_words(page, address)
             check_explained(page, address)
+            check_volume_keys(browser, address)
             browser.close()
         finally:
             server.should_exit = True

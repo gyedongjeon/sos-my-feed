@@ -65,6 +65,7 @@ const hi: Record<MessageKey, string> = {
   'reader.marginV': "ऊपर-नीचे का हाशिया",
   'reader.marginH': "दाएँ-बाएँ का हाशिया",
   'reader.pageView': "पेज व्यू",
+  'reader.volumeKeys': "वॉल्यूम बटन से पेज पलटें",
   'reader.onePage': "एक पेज",
   'reader.twoPages': "दो पेज",
   'reader.download': "Markdown के रूप में डाउनलोड करें",

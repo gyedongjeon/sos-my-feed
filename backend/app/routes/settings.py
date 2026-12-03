@@ -30,6 +30,8 @@ class Settings(BaseModel):
     reader_pages: int = Field(default=1, ge=1, le=2)
     # Whether the reader has been shown how pages are turned.
     reader_tutorial_seen: bool = False
+    # Whether the volume keys turn pages, in the Android app.
+    reader_volume_keys: bool = True
     # How often the feeds are read again while the app is open, in minutes; 0 never.
     refresh_minutes: int = 30
 

@@ -10,6 +10,7 @@ DEFAULTS = {
     "reader_margin_h": 40,
     "reader_pages": 1,
     "reader_tutorial_seen": False,
+    "reader_volume_keys": True,
     "refresh_minutes": 30,
 }
 CHOSEN = {
@@ -22,6 +23,7 @@ CHOSEN = {
     "reader_margin_h": 30,
     "reader_pages": 2,
     "reader_tutorial_seen": True,
+    "reader_volume_keys": False,
     "refresh_minutes": 60,
 }
 

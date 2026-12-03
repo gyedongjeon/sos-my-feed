@@ -65,6 +65,7 @@ const th: Record<MessageKey, string> = {
   'reader.marginV': "ระยะขอบบนล่าง",
   'reader.marginH': "ระยะขอบซ้ายขวา",
   'reader.pageView': "มุมมองหน้า",
+  'reader.volumeKeys': "พลิกหน้าด้วยปุ่มปรับเสียง",
   'reader.onePage': "หน้าเดียว",
   'reader.twoPages': "สองหน้า",
   'reader.download': "ดาวน์โหลดเป็น Markdown",

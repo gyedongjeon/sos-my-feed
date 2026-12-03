@@ -64,6 +64,7 @@ const ko: Record<MessageKey, string> = {
   'reader.marginV': '위아래 여백',
   'reader.marginH': '좌우 여백',
   'reader.pageView': '페이지 보기',
+  'reader.volumeKeys': '볼륨 키로 페이지 넘기기',
   'reader.onePage': '한 페이지',
   'reader.twoPages': '두 페이지',
   'reader.download': 'Markdown으로 저장',

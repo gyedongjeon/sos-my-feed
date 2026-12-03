@@ -13,6 +13,7 @@ const NOTHING_CHOSEN: Settings = {
   reader_margin_h: 40,
   reader_pages: 1,
   reader_tutorial_seen: false,
+  reader_volume_keys: true,
   refresh_minutes: 30,
 }
 const CHOSEN: Settings = {
@@ -25,6 +26,7 @@ const CHOSEN: Settings = {
   reader_margin_h: 30,
   reader_pages: 2,
   reader_tutorial_seen: true,
+  reader_volume_keys: false,
   refresh_minutes: 60,
 }
 
@@ -53,7 +55,7 @@ describe('settings', () => {
     await store.load()
     expect(store.language).toBe('en')
     expect(store.theme).toBe('sos-night')
-    expect(store.reader).toEqual({ theme: 'sepia', size: 22, lineHeight: 1.5, marginV: 60, marginH: 30, pages: 2, tutorialSeen: true })
+    expect(store.reader).toEqual({ theme: 'sepia', size: 22, lineHeight: 1.5, marginV: 60, marginH: 30, pages: 2, tutorialSeen: true, volumeKeys: false })
     expect(backend.puts).toBe(0)
   })
 

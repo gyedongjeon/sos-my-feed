@@ -65,6 +65,7 @@ const pl: Record<MessageKey, string> = {
   'reader.marginV': "Margines pionowy",
   'reader.marginH': "Margines poziomy",
   'reader.pageView': "Widok stron",
+  'reader.volumeKeys': "Przewracanie stron klawiszami głośności",
   'reader.onePage': "Jedna strona",
   'reader.twoPages': "Dwie strony",
   'reader.download': "Pobierz jako Markdown",

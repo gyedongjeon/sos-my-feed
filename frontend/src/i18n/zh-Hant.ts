@@ -65,6 +65,7 @@ const zhHant: Record<MessageKey, string> = {
   'reader.marginV': "上下邊界",
   'reader.marginH': "左右邊界",
   'reader.pageView': "頁面檢視",
+  'reader.volumeKeys': "使用音量鍵翻頁",
   'reader.onePage': "單頁",
   'reader.twoPages': "雙頁",
   'reader.download': "下載為 Markdown",
