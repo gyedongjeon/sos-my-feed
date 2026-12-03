@@ -50,4 +50,4 @@ def test_requests_name_the_app_in_a_form_sites_accept(monkeypatch):
     monkeypatch.setattr(http.client.HTTPConnection, "request", request)
     with pytest.raises(OSError):
         feeds.fetch_public("https://example.org/feed")
-    assert sent["User-Agent"] == "Mozilla/5.0 (compatible; SOS-My-Feed/0.1; +https://github.com/gyedongjeon/sos-my-feed)"
+    assert sent["User-Agent"] == "Mozilla/5.0 (compatible; SOS-My-Feed/0.1; +https://github.com/sosmyapp/sos-my-feed)"
