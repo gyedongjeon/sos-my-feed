@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-[![Release](https://img.shields.io/github/v/release/gyedongjeon/sos-my-feed)](https://github.com/gyedongjeon/sos-my-feed/releases/latest)
+[![Release](https://img.shields.io/github/v/release/sosmyapp/sos-my-feed)](https://github.com/sosmyapp/sos-my-feed/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 열어 둔 탭이 너무 많나요? 즐겨 읽는 **뉴스 사이트와 블로그의 RSS·Atom 피드**를 내 컴퓨터에서 모아
@@ -10,7 +10,7 @@
 
 ![SOS My Feed의 내 피드: 피드 세 개의 글이 최신순으로 한 목록에](docs/images/feed.ko.png)
 
-[SOS My Language](https://github.com/gyedongjeon/sos-my-language)와 같은 SOS 시리즈입니다.
+[SOS My Language](https://github.com/sosmyapp/sos-my-language)와 같은 SOS 시리즈입니다.
 
 ## 주요 기능
 - **인기 피드로 바로 시작**: 19개 언어로 피드 803개를 담았습니다. 유명 언론사 피드는 주제별(주요 뉴스, 국제, 경제, 기술, 과학, 스포츠, 문화)로 나뉘어 있고, 유럽·한국·일본 등 다른 나라 언론의 영어판(DW, 르몽드, 연합뉴스, 코리아타임스, 닛케이 아시아 등)도 영어 피드로 들어 있습니다. Simon Willison, 폴 크루그먼, 향로(이동욱) 같은 유명인의 블로그도 있습니다. 언어와 관심사를 고르고 피드를 체크해 한 번에 구독하세요. 주소를 복사할 필요가 없습니다.
@@ -21,7 +21,7 @@
 - **19개 언어 화면**: 한국어, 영어, 일본어, 중국어(간체·번체), 스페인어, 프랑스어, 독일어, 이탈리아어, 포르투갈어, 폴란드어, 러시아어, 우크라이나어, 터키어, 베트남어, 태국어, 인도네시아어, 힌디어, 벵골어. 라이트·다크 테마.
 
 ## 설치
-**Apple Silicon Mac**, **64비트 Windows**, **Android**용 설치 파일을 [최신 릴리스](https://github.com/gyedongjeon/sos-my-feed/releases/latest)에서 받을 수 있습니다.
+**Apple Silicon Mac**, **64비트 Windows**, **Android**용 설치 파일을 [최신 릴리스](https://github.com/sosmyapp/sos-my-feed/releases/latest)에서 받을 수 있습니다.
 
 ### macOS
 

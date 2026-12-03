@@ -2,8 +2,8 @@
 
 **English** | [한국어](README.ko.md)
 
-[![Release](https://img.shields.io/github/v/release/gyedongjeon/sos-my-feed)](https://github.com/gyedongjeon/sos-my-feed/releases/latest)
-[![CI](https://github.com/gyedongjeon/sos-my-feed/actions/workflows/ci.yml/badge.svg)](https://github.com/gyedongjeon/sos-my-feed/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sosmyapp/sos-my-feed)](https://github.com/sosmyapp/sos-my-feed/releases/latest)
+[![CI](https://github.com/sosmyapp/sos-my-feed/actions/workflows/ci.yml/badge.svg)](https://github.com/sosmyapp/sos-my-feed/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Too many tabs? A reader for the **RSS and Atom feeds of the news sites and blogs you follow**,
@@ -12,7 +12,7 @@ an article inside the app, page by page.
 
 ![My feed in SOS My Feed: the articles of three feeds in one list, newest first](docs/images/feed.png)
 
-Part of the SOS series, next to [SOS My Language](https://github.com/gyedongjeon/sos-my-language).
+Part of the SOS series, next to [SOS My Language](https://github.com/sosmyapp/sos-my-language).
 
 ## Features
 - **Popular feeds to start from**: 803 feeds in all 19 languages of the pages: well-known news sites by topic (top stories, world, business, technology, science, sports, culture), among them the English editions of outlets from Europe, Korea, Japan, and elsewhere (DW, Le Monde, Yonhap, The Korea Times, Nikkei Asia, …), and the blogs of well-known people, such as Simon Willison, Paul Krugman, or Cory Doctorow. Pick a language and your interests, tick the feeds, and subscribe to them in one go, without copying an address.
@@ -24,7 +24,7 @@ Part of the SOS series, next to [SOS My Language](https://github.com/gyedongjeon
 
 ## Install
 Installers for **Apple Silicon Macs**, **64-bit Windows**, and **Android** are attached to each
-[release](https://github.com/gyedongjeon/sos-my-feed/releases/latest).
+[release](https://github.com/sosmyapp/sos-my-feed/releases/latest).
 
 ### macOS
 
