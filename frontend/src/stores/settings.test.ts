@@ -81,6 +81,15 @@ describe('settings', () => {
     expect(backend.saved).toEqual({ ...CHOSEN, reader_size: 26, reader_pages: 1, theme: '' })
   })
 
+  it('keep both of two choices made one right after the other', async () => {
+    const backend = fakeBackend(CHOSEN, 'ko-KR')
+    const store = useSettingsStore()
+    await store.load()
+    await Promise.all([store.setReader({ size: 26 }), store.setReader({ pages: 1 })])
+    expect(backend.saved).toEqual({ ...CHOSEN, reader_size: 26, reader_pages: 1 })
+    expect(store.reader).toMatchObject({ size: 26, pages: 1 })
+  })
+
   it('keep the previous choice and report an error when saving fails', async () => {
     fakeBackend({ ...CHOSEN, theme: '' }, 'ko-KR', true)
     const store = useSettingsStore()
