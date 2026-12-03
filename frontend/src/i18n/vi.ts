@@ -168,6 +168,19 @@ const vi: Record<MessageKey, string> = {
   'opml.added': "Đã đăng ký các nguồn tin trong tệp.",
   'opml.nothing': "Tệp không có nguồn tin nào bạn chưa đăng ký.",
   'opml.invalid': "Không đọc được tệp này dưới dạng OPML.",
+
+  'update.title': "Đã có phiên bản {version}",
+  'update.body': "Tải về và cài đè lên phiên bản này. Các đăng ký và cài đặt của bạn được giữ nguyên.",
+  'update.install': "Tải về và cài đặt",
+  'update.later': "Để sau",
+  'update.notes': "Có gì mới",
+  'update.downloading': "Đang tải về…",
+  'update.installing': "Hãy xác nhận cài đặt trên màn hình của Android. Nếu được hỏi, hãy cho phép SOS My Feed cài đặt ứng dụng.",
+  'update.failed': "Không thể cập nhật. Hãy kiểm tra kết nối rồi thử lại.",
+  'update.current': "Phiên bản {version}",
+  'update.check': "Kiểm tra bản cập nhật",
+  'update.latest': "Đây là phiên bản mới nhất.",
+  'update.uncheckable': "Không thể kiểm tra bản cập nhật.",
 }
 
 export default vi

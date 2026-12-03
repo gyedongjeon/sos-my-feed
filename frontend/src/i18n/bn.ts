@@ -168,6 +168,19 @@ const bn: Record<MessageKey, string> = {
   'opml.added': "ফাইলের ফিডগুলোতে সাবস্ক্রাইব করা হয়েছে।",
   'opml.nothing': "ফাইলে এমন কোনো ফিড নেই যাতে আপনি আগে সাবস্ক্রাইব করেননি।",
   'opml.invalid': "এই ফাইলটি OPML হিসেবে পড়া যায়নি।",
+
+  'update.title': "সংস্করণ {version} পাওয়া যাচ্ছে",
+  'update.body': "ডাউনলোড করে এই সংস্করণের ওপর ইনস্টল করুন। আপনার সাবস্ক্রিপশন ও সেটিংস থাকবে।",
+  'update.install': "ডাউনলোড ও ইনস্টল করুন",
+  'update.later': "পরে",
+  'update.notes': "নতুন কী আছে",
+  'update.downloading': "ডাউনলোড হচ্ছে…",
+  'update.installing': "Android-এর দেখানো পর্দায় ইনস্টল নিশ্চিত করুন। জিজ্ঞাসা করলে SOS My Feed-কে অ্যাপ ইনস্টলের অনুমতি দিন।",
+  'update.failed': "আপডেট করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+  'update.current': "সংস্করণ {version}",
+  'update.check': "আপডেট খুঁজুন",
+  'update.latest': "এটিই সর্বশেষ সংস্করণ।",
+  'update.uncheckable': "আপডেট খোঁজা যায়নি।",
 }
 
 export default bn

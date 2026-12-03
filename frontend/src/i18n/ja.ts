@@ -168,6 +168,19 @@ const ja: Record<MessageKey, string> = {
   'opml.added': "ファイルのフィードを購読しました。",
   'opml.nothing': "ファイルに新しく購読するフィードはありません。",
   'opml.invalid': "OPML ファイルとして読み込めませんでした。",
+
+  'update.title': "新しいバージョン {version} があります",
+  'update.body': "ダウンロードして今のバージョンに上書きインストールします。購読と設定はそのまま残ります。",
+  'update.install': "ダウンロードしてインストール",
+  'update.later': "あとで",
+  'update.notes': "変更点を見る",
+  'update.downloading': "ダウンロード中…",
+  'update.installing': "Android の画面でインストールを確認してください。求められたら、SOS My Feed によるアプリのインストールを許可してください。",
+  'update.failed': "更新できませんでした。接続を確認して、もう一度お試しください。",
+  'update.current': "バージョン {version}",
+  'update.check': "更新を確認",
+  'update.latest': "最新のバージョンです。",
+  'update.uncheckable': "更新を確認できませんでした。",
 }
 
 export default ja

@@ -168,6 +168,19 @@ const th: Record<MessageKey, string> = {
   'opml.added': "ติดตามฟีดในไฟล์แล้ว",
   'opml.nothing': "ไม่มีฟีดในไฟล์ที่คุณยังไม่ได้ติดตาม",
   'opml.invalid': "อ่านไฟล์นี้เป็น OPML ไม่ได้",
+
+  'update.title': "มีเวอร์ชัน {version} แล้ว",
+  'update.body': "ดาวน์โหลดและติดตั้งทับเวอร์ชันนี้ การติดตามและการตั้งค่าของคุณจะยังอยู่",
+  'update.install': "ดาวน์โหลดและติดตั้ง",
+  'update.later': "ภายหลัง",
+  'update.notes': "มีอะไรใหม่",
+  'update.downloading': "กำลังดาวน์โหลด…",
+  'update.installing': "ยืนยันการติดตั้งบนหน้าจอที่ Android แสดง หากมีการถาม ให้อนุญาตให้ SOS My Feed ติดตั้งแอป",
+  'update.failed': "อัปเดตไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  'update.current': "เวอร์ชัน {version}",
+  'update.check': "ตรวจหาการอัปเดต",
+  'update.latest': "นี่คือเวอร์ชันล่าสุด",
+  'update.uncheckable': "ตรวจหาการอัปเดตไม่ได้",
 }
 
 export default th

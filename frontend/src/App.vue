@@ -2,9 +2,11 @@
 import { onMounted, onUnmounted, watch, watchEffect } from 'vue'
 import { refreshEvery } from './autoRefresh'
 import BrandMark from './components/BrandMark.vue'
+import UpdateDialog from './components/UpdateDialog.vue'
 import { t } from './i18n'
 import { useFeedsStore } from './stores/feeds'
 import { useSettingsStore } from './stores/settings'
+import { useUpdateStore } from './stores/update'
 
 const settings = useSettingsStore()
 const feeds = useFeedsStore()
@@ -21,6 +23,7 @@ let stopRefreshing = () => {}
 const refreshQuietly = () => void feeds.refresh({ quiet: true })
 
 onMounted(async () => {
+  void useUpdateStore().check()
   await Promise.all([settings.load(), feeds.load()])
   // The feeds are read again once the app opens, then every interval chosen.
   stopRefreshing = refreshEvery(settings.refreshMinutes, refreshQuietly)
@@ -54,5 +57,6 @@ onUnmounted(() => stopRefreshing())
       {{ settings.error || feeds.error }}
     </div>
     <RouterView />
+    <UpdateDialog />
   </div>
 </template>

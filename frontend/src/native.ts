@@ -15,6 +15,7 @@ declare global {
   interface Window {
     sosNative?: Port
     sosBack?: () => boolean
+    sosProgress?: (percent: number) => void
     sosTurn?: (forward: boolean) => void
   }
 }
@@ -73,4 +74,10 @@ export function takeVolumeKeys(taken: boolean): void {
 export function turnPage(forward: boolean): void {
   const key = forward ? 'PageDown' : 'PageUp'
   document.querySelector('dialog[open]')?.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }))
+}
+
+/** Has the Android app do a step of an update of itself: look for one, install it, or stop doing so. */
+export async function updateStep(step: 'check' | 'install' | 'cancel'): Promise<Response> {
+  const { status, body } = await send({ update: step })
+  return new Response(status === 204 ? null : body, { status })
 }

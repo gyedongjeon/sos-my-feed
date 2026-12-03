@@ -27,6 +27,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.util.concurrent.Executors
 
 /** Shows the pages, answers their requests, and does for them what a browser would. */
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
     // The text being saved, kept in a file: the phone may end the app while the reader chooses where.
     private val toSave by lazy { cacheDir.resolve("to-save") }
     private val volumeKeys = VolumeKeys { forward -> web.evaluateJavascript("window.sosTurn && window.sosTurn($forward)", null) }
+    private val updater by lazy { Updater(applicationContext) }
     private var choosing: ValueCallback<Array<Uri>>? = null
 
     private val save = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -122,15 +124,58 @@ class MainActivity : ComponentActivity() {
         val file = message.optJSONObject("save")
         if (file != null || message.has("volumeKeys")) {
             if (file != null) saveFile(file) else volumeKeys.taken = message.getBoolean("volumeKeys")
-            reply.postMessage(JSONObject().put("id", id).put("status", 204).put("body", "").toString())
+            answer(reply, id, 204)
+            return
+        }
+        if (message.has("update")) {
+            update(message.getString("update")) { status, body -> answer(reply, id, status, body) }
             return
         }
         val body = if (message.isNull("body")) null else message.getString("body")
         requests.execute {
             val answer = Backend.handle(message.getString("method"), message.getString("path"), body)
-            val sent = JSONObject().put("id", id).put("status", answer.status).put("body", String(answer.body))
-            runOnUiThread { if (!isDestroyed) reply.postMessage(sent.toString()) }
+            answer(reply, id, answer.status, String(answer.body))
         }
+    }
+
+    /** Does a step of an update. Which file is downloaded is never the pages' to say. */
+    private fun update(step: String, answer: (Int, String) -> Unit) {
+        if (step == "cancel") {
+            updater.cancel()
+            return answer(204, "")
+        }
+        requests.execute {
+            try {
+                if (step == "check") {
+                    val found = updater.check()
+                    val body = JSONObject().put("current", updater.current)
+                    if (found != null) body.put("version", found.version).put("notes", found.notes)
+                    answer(200, body.toString())
+                } else {
+                    val file = updater.download { percent ->
+                        runOnUiThread { if (!isDestroyed) web.evaluateJavascript("window.sosProgress && window.sosProgress($percent)", null) }
+                    }
+                    runOnUiThread {
+                        try {
+                            if (!isDestroyed) startActivity(updater.installer(file))
+                            answer(204, "")
+                        } catch (e: ActivityNotFoundException) {
+                            Log.w(TAG, "No app to install with", e)
+                            answer(502, "")
+                        }
+                    }
+                }
+            } catch (e: IOException) {
+                Log.w(TAG, "The update failed", e)
+                answer(502, JSONObject().put("current", updater.current).toString())
+            }
+        }
+    }
+
+    /** Answers a message of the pages, from any thread. */
+    private fun answer(reply: JavaScriptReplyProxy, id: Int, status: Int, body: String = "") {
+        val sent = JSONObject().put("id", id).put("status", status).put("body", body)
+        runOnUiThread { if (!isDestroyed) reply.postMessage(sent.toString()) }
     }
 
     private fun saveFile(file: JSONObject) {
@@ -177,7 +222,7 @@ class MainActivity : ComponentActivity() {
         private fun exists(file: String): Boolean = try {
             assets.open("pages/$file").close()
             true
-        } catch (_: java.io.IOException) {
+        } catch (_: IOException) {
             false
         }
 

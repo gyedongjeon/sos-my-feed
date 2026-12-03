@@ -9,10 +9,12 @@ import { shareAddress, shareLink, tagged } from '../share'
 import { useFeedsStore } from '../stores/feeds'
 import { useOtherAppsStore } from '../stores/otherApps'
 import { useSettingsStore } from '../stores/settings'
+import { useUpdateStore } from '../stores/update'
 import { type PageLanguage, REFRESH_MINUTES, type RefreshMinutes, type Theme } from '../types'
 
 const feeds = useFeedsStore()
 const settings = useSettingsStore()
+const update = useUpdateStore()
 // The feed whose removal waits to be confirmed.
 const removing = ref<number | null>(null)
 const chosen = (event: Event) => (event.target as HTMLSelectElement).value
@@ -182,6 +184,19 @@ watch(
             </a>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <!-- Only the Android app updates itself from its pages. -->
+    <section v-if="native" class="card card-border mb-4 bg-base-100" aria-labelledby="update">
+      <div class="card-body gap-4">
+        <h2 id="update" class="card-title">{{ t('update.current', { version: update.current }) }}</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <button class="btn" :disabled="update.status === 'checking' || update.status === 'downloading'" @click="update.check()">{{ t('update.check') }}</button>
+          <p role="status" class="text-sm">
+            {{ update.status === 'latest' ? t('update.latest') : update.status === 'uncheckable' ? t('update.uncheckable') : '' }}
+          </p>
+        </div>
       </div>
     </section>
 

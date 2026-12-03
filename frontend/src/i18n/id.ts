@@ -168,6 +168,19 @@ const id: Record<MessageKey, string> = {
   'opml.added': "Berlangganan feed dari file.",
   'opml.nothing': "File tidak berisi feed yang belum Anda langgani.",
   'opml.invalid': "File ini tidak dapat dibaca sebagai OPML.",
+
+  'update.title': "Versi {version} tersedia",
+  'update.body': "Unduh dan pasang di atas versi ini. Langganan dan pengaturan Anda tetap tersimpan.",
+  'update.install': "Unduh dan pasang",
+  'update.later': "Nanti",
+  'update.notes': "Yang baru",
+  'update.downloading': "Mengunduh…",
+  'update.installing': "Konfirmasi pemasangan di layar yang ditampilkan Android. Jika diminta, izinkan SOS My Feed memasang aplikasi.",
+  'update.failed': "Gagal memperbarui. Periksa koneksi Anda lalu coba lagi.",
+  'update.current': "Versi {version}",
+  'update.check': "Periksa pembaruan",
+  'update.latest': "Ini versi terbaru.",
+  'update.uncheckable': "Gagal memeriksa pembaruan.",
 }
 
 export default id

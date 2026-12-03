@@ -168,6 +168,19 @@ const zhHans: Record<MessageKey, string> = {
   'opml.added': "已订阅文件中的订阅源。",
   'opml.nothing': "文件中没有尚未订阅的订阅源。",
   'opml.invalid': "无法将此文件读取为 OPML。",
+
+  'update.title': "新版本 {version} 已发布",
+  'update.body': "下载并覆盖安装当前版本，订阅和设置会保留。",
+  'update.install': "下载并安装",
+  'update.later': "稍后",
+  'update.notes': "更新内容",
+  'update.downloading': "正在下载…",
+  'update.installing': "请在 Android 显示的界面上确认安装。如有询问，请允许 SOS My Feed 安装应用。",
+  'update.failed': "更新失败。请检查网络连接后重试。",
+  'update.current': "版本 {version}",
+  'update.check': "检查更新",
+  'update.latest': "已是最新版本。",
+  'update.uncheckable': "无法检查更新。",
 }
 
 export default zhHans

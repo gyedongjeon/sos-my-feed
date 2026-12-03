@@ -168,6 +168,19 @@ const tr: Record<MessageKey, string> = {
   'opml.added': "Dosyadaki akışlara abone olundu.",
   'opml.nothing': "Dosyada henüz abone olmadığınız bir akış yok.",
   'opml.invalid': "Bu dosya OPML olarak okunamadı.",
+
+  'update.title': "{version} sürümü çıktı",
+  'update.body': "İndirip bu sürümün üzerine yükleyin. Abonelikleriniz ve ayarlarınız korunur.",
+  'update.install': "İndir ve yükle",
+  'update.later': "Daha sonra",
+  'update.notes': "Yenilikler",
+  'update.downloading': "İndiriliyor…",
+  'update.installing': "Android'in gösterdiği ekranda yüklemeyi onaylayın. Sorulursa SOS My Feed'in uygulama yüklemesine izin verin.",
+  'update.failed': "Güncellenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+  'update.current': "Sürüm {version}",
+  'update.check': "Güncellemeleri denetle",
+  'update.latest': "Bu en son sürüm.",
+  'update.uncheckable': "Güncellemeler denetlenemedi.",
 }
 
 export default tr
