@@ -525,6 +525,7 @@ def check_update(browser, url):
     expect(offer).to_have_count(0)
 
     # Put off, it is found again in Settings, and a download can be stopped.
+    page.get_by_role('button', name='Menu', exact=True).click()
     page.get_by_role('link', name='Settings').click()
     expect(page.get_by_role('heading', name='Version 0.8.1')).to_be_visible()
     page.get_by_role('button', name='Check for updates').click()
@@ -545,6 +546,53 @@ def check_update(browser, url):
     expect(reader).to_have_count(0)
     expect(offer).to_be_visible()
     page.close()
+
+
+def check_menu(page, url):
+    """The menu folds behind a button where there is no room, and the bar keeps to one row."""
+    page.set_viewport_size(dict(width=360, height=640))
+    page.goto(url)
+    links = page.locator('#nav-links')
+    button = page.get_by_role('button', name='Menu', exact=True)
+    expect(button).to_have_attribute('aria-expanded', 'false')
+    expect(links).not_to_be_visible()
+
+    # It is closed by choosing a page, by Escape, by a tap beside it, and by the phone's back button.
+    button.click()
+    links.get_by_role('link', name='My words').click()
+    assert page.url == url + 'words'
+    expect(links).not_to_be_visible()
+    button.click()
+    expect(links.get_by_role('link', name='My words')).to_have_attribute('aria-current', 'page')
+    page.keyboard.press('Escape')
+    expect(links).not_to_be_visible()
+    expect(button).to_be_focused()
+    button.click()
+    page.mouse.click(40, 600)
+    expect(links).not_to_be_visible()
+    button.click()
+    assert page.evaluate('sosBack()') is True
+    expect(links).not_to_be_visible()
+    assert page.evaluate('sosBack()') is False
+
+    # In every language the bar is one row, on a narrow phone and where the links are in a row.
+    saved = page.evaluate("fetch('/api/settings').then(answer => answer.json())")
+    put = """settings => fetch('/api/settings', { method: 'PUT', body: JSON.stringify(settings),
+        headers: { 'Content-Type': 'application/json' } }).then(answer => answer.status)"""
+    for language in ('en', 'ko', 'ja', 'zh-Hans', 'zh-Hant', 'es', 'fr', 'de', 'it', 'pt', 'pl', 'ru', 'uk', 'tr',
+                     'vi', 'th', 'id', 'hi', 'bn'):
+        assert page.evaluate(put, {**saved, 'language': language}) == 200
+        for width in (320, 640):
+            page.set_viewport_size(dict(width=width, height=640))
+            page.goto(url)
+            expect(page.locator('html')).to_have_attribute('lang', language)
+            (expect(links).to_be_visible if width == 640 else expect(links).not_to_be_visible)()
+            bar = page.locator('nav.navbar')
+            assert bar.bounding_box()['height'] <= 72, (language, width, bar.bounding_box())
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (language, width)
+            assert bar.evaluate("bar => [...bar.querySelectorAll('a')].every(a => a.getClientRects().length === 0 || a.offsetHeight < 50)"), (language, width)
+    assert page.evaluate(put, saved) == 200
+    page.set_viewport_size(dict(width=990, height=750))
 
 
 if __name__ == '__main__':
@@ -577,6 +625,7 @@ if __name__ == '__main__':
             check_headline_on_a_phone(page, address)
             check_words(page, address)
             check_explained(page, address)
+            check_menu(page, address)
             check_volume_keys(browser, address)
             check_update(browser, address)
             browser.close()

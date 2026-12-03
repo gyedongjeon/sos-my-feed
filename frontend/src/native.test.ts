@@ -87,6 +87,19 @@ describe('the back button of the phone', () => {
     expect(open.close).not.toHaveBeenCalled()
   })
 
+  it('closes an open menu where no article is open', async () => {
+    vi.stubGlobal('document', { querySelector: () => null })
+    const { goBack, onBack } = await import('./native')
+    let open = true
+    const remove = onBack(() => open && !(open = false))
+    expect(goBack()).toBe(true)
+    expect(open).toBe(false)
+    expect(goBack()).toBe(false)
+    open = true
+    remove()
+    expect(goBack()).toBe(false)
+  })
+
   it('is left to the app when no article is open', async () => {
     vi.stubGlobal('document', { querySelector: () => null })
     const { goBack } = await import('./native')
