@@ -5,6 +5,7 @@ const ko: Record<MessageKey, string> = {
   'nav.feed': '내 피드',
   'nav.words': '단어장',
   'nav.settings': '설정',
+  'nav.menu': '메뉴',
 
   'feed.titleFirst': '구독한 글을',
   'feed.titleSecond': '한곳에서.',
@@ -78,7 +79,6 @@ const ko: Record<MessageKey, string> = {
   'reader.tutorial.custom': '메뉴의 보기 설정에서 배경색, 글자 크기, 간격, 페이지 보기를 바꿀 수 있습니다.',
   'reader.tutorial.doneTitle': '다 읽었다면',
   'reader.tutorial.done': '닫기 버튼이나 Esc 키를 누르면 피드로 돌아갑니다.',
-  'reader.tutorial.menu': '메뉴',
   'reader.tutorial.continue': '다음',
   'reader.tutorial.finish': '시작하기',
   'reader.tutorial.skip': '다시 보지 않기',

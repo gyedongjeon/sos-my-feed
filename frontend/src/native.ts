@@ -56,11 +56,21 @@ export function saveFile(name: string, text: string, type: string): void {
   URL.revokeObjectURL(link.href)
 }
 
+// What closes something other than a dialog, such as the menu; each returns whether it was open.
+const closers = new Set<() => boolean>()
+
+/** Has the phone's back button close something; returns what takes that back. */
+export function onBack(close: () => boolean): () => void {
+  closers.add(close)
+  return () => void closers.delete(close)
+}
+
 /** Does what the phone's back button does in an open article: as Escape does, it closes what is
- * open over the article, or else the article. Returns whether there was one. */
+ * open over the article, or else the article; where there is none, it closes the menu. Returns
+ * whether something was open. */
 export function goBack(): boolean {
   const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')
-  if (!dialog) return false
+  if (!dialog) return [...closers].some((close) => close())
   if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close()
   return true
 }

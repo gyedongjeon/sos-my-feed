@@ -6,6 +6,7 @@ const zhHans: Record<MessageKey, string> = {
   'nav.feed': "我的订阅",
   'nav.words': "生词本",
   'nav.settings': "设置",
+  'nav.menu': "菜单",
 
   'feed.titleFirst': "你订阅的内容，",
   'feed.titleSecond': "尽在一处。",
@@ -79,7 +80,6 @@ const zhHans: Record<MessageKey, string> = {
   'reader.tutorial.custom': "在菜单的显示设置中可更改背景色、字号、间距和页面视图。",
   'reader.tutorial.doneTitle': "读完了？",
   'reader.tutorial.done': "点按关闭按钮或按 Esc 键返回订阅列表。",
-  'reader.tutorial.menu': "菜单",
   'reader.tutorial.continue': "下一步",
   'reader.tutorial.finish': "开始阅读",
   'reader.tutorial.skip': "不再显示",
