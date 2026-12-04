@@ -156,6 +156,9 @@ Wiktionary or on Google instead, and can still be saved to **My words**.
   read after it has changed or gone, or with no connection (its pictures are still loaded from
   the site). It counts as read once opened; the dot beside it marks it read or unread, and ✕
   removes it.
+    - **Sharing a page with the app**: on Android, **Share** a link from the browser or any other
+      app and choose SOS My Feed. On the desktop, drag a link onto the window. Either way, the page
+      is kept in **My library** and opens in the reader; if it is kept already, it just opens.
 - The icon beside each article in the list, and **Open the original page** in the reader's menu,
   open the article's page on the site in your browser.
 - **Looking up a word**: select a word or a short phrase in an article (drag over it, double-click
