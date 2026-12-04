@@ -410,9 +410,9 @@ def check_reading_place(page, url):
     page.goto(url + 'library?save=' + quote('https://example.org/long', safe=''))
     dialog = page.get_by_role('dialog')
     counter = dialog.locator('.counter')
-    expect(counter).to_have_text(re.compile(r'^1 / '))
+    # Read once the text is laid out: until then it counts as a single page.
+    expect(counter).to_have_text(re.compile(r'^1 / ([4-9]|\d{2,})$'))
     total = int(counter.inner_text().split('/')[1])
-    assert total >= 4, total
     tap(page, 0.9)
     tap(page, 0.9)
     expect(counter).to_have_text(f'3 / {total}')
