@@ -8,7 +8,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from html import unescape
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 
 LIMIT = 4 * 1024 * 1024
 
@@ -72,6 +72,16 @@ def tls_context():
     return context
 
 
+# What an address may hold as it is; anything else, such as letters of another language or a space,
+# is escaped as browsers do, and an escape already there (%) is kept.
+ADDRESS_CHARACTERS = "/?#[]@!$&'()*+,;=:%-._~"
+
+
+def escaped(part):
+    """A part of an address as HTTP takes it: in ASCII, with no spaces or control characters."""
+    return quote(part, safe=ADDRESS_CHARACTERS)
+
+
 def fetch_public(url):
     for _ in range(5):
         parts = urlsplit(url)
@@ -90,9 +100,9 @@ def fetch_public(url):
         # Connect to the checked address, preserving the hostname for TLS and Host.
         connection._create_connection = lambda _, timeout, source: socket.create_connection((address, port), timeout)
         try:
-            path = parts.path or '/'
+            path = escaped(parts.path) or '/'
             if parts.query:
-                path += '?' + parts.query
+                path += '?' + escaped(parts.query)
             connection.request('GET', path, headers={'User-Agent': USER_AGENT})
             response = connection.getresponse()
             if response.status in (301, 302, 303, 307, 308) and response.getheader('Location'):
