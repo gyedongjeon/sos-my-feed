@@ -601,11 +601,11 @@ def check_menu(page, url):
     for language in ('en', 'ko', 'ja', 'zh-Hans', 'zh-Hant', 'es', 'fr', 'de', 'it', 'pt', 'pl', 'ru', 'uk', 'tr',
                      'vi', 'th', 'id', 'hi', 'bn'):
         assert page.evaluate(put, {**saved, 'language': language}) == 200
-        for width in (320, 640):
+        for width in (320, 767, 768):
             page.set_viewport_size(dict(width=width, height=640))
             page.goto(url)
             expect(page.locator('html')).to_have_attribute('lang', language)
-            (expect(links).to_be_visible if width == 640 else expect(links).not_to_be_visible)()
+            (expect(links).to_be_visible if width >= 768 else expect(links).not_to_be_visible)()
             bar = page.locator('nav.navbar')
             assert bar.bounding_box()['height'] <= 72, (language, width, bar.bounding_box())
             assert bar.evaluate('bar => [...bar.querySelectorAll("*")].every(el => el.getBoundingClientRect().right <= innerWidth)'), (language, width)

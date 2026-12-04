@@ -50,7 +50,7 @@ watch(() => route.fullPath, close)
     <button
       ref="button"
       type="button"
-      class="btn btn-ghost btn-square text-neutral-content hover:bg-neutral-content/10 sm:hidden"
+      class="btn btn-ghost btn-square text-neutral-content hover:bg-neutral-content/10 md:hidden"
       :aria-label="t('nav.menu')"
       :aria-expanded="open"
       aria-controls="nav-links"
@@ -62,12 +62,12 @@ watch(() => route.fullPath, close)
     </button>
     <ul
       id="nav-links"
-      class="menu gap-1 max-sm:absolute max-sm:top-full max-sm:right-0 max-sm:z-40 max-sm:mt-2 max-sm:max-h-[calc(100dvh-5rem)] max-sm:w-56 max-sm:flex-nowrap max-sm:overflow-y-auto max-sm:rounded-box max-sm:border max-sm:border-neutral-content/30 max-sm:bg-neutral max-sm:text-base max-sm:shadow-lg sm:menu-horizontal sm:px-0"
-      :class="open ? '' : 'max-sm:hidden'"
+      class="menu gap-1 max-md:absolute max-md:top-full max-md:right-0 max-md:z-40 max-md:mt-2 max-md:max-h-[calc(100dvh-5rem)] max-md:w-56 max-md:flex-nowrap max-md:overflow-y-auto max-md:rounded-box max-md:border max-md:border-neutral-content/30 max-md:bg-neutral max-md:text-base max-md:shadow-lg md:menu-horizontal md:px-0"
+      :class="open ? '' : 'max-md:hidden'"
     >
       <li v-for="link in LINKS" :key="link.to">
         <RouterLink
-          class="hover:bg-neutral-content/10 max-sm:py-2.5"
+          class="hover:bg-neutral-content/10 max-md:py-2.5"
           :to="link.to"
           :active-class="link.to === '/' ? '' : ACTIVE"
           :exact-active-class="ACTIVE"
