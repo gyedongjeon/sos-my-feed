@@ -172,6 +172,8 @@ const id: Record<MessageKey, string> = {
   'settings.refreshMinutes': "Setiap {count} menit",
   'settings.refreshHour': "Setiap jam",
   'settings.refreshHours': "Setiap {count} jam",
+  'settings.linksInside': "Buka halaman asli di dalam aplikasi",
+  'settings.linksInsideHint': "Jika nonaktif, halaman terbuka di browser.",
   'settings.subscriptions': "Langganan",
   'settings.remove': "Berhenti berlangganan",
   'settings.cancel': "Batal",

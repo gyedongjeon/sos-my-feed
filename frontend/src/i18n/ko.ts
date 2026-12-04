@@ -171,6 +171,8 @@ const ko: Record<MessageKey, string> = {
   'settings.refreshMinutes': "{count}분마다",
   'settings.refreshHour': "1시간마다",
   'settings.refreshHours': "{count}시간마다",
+  'settings.linksInside': "원래 페이지를 앱 안에서 열기",
+  'settings.linksInsideHint': "끄면 브라우저에서 열립니다.",
   'settings.subscriptions': '구독 목록',
   'settings.remove': '구독 해제',
   'settings.cancel': '취소',

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import AiSettings from '../components/AiSettings.vue'
+import { inAppBrowser } from '../browser'
 import { CREDITS } from '../credits'
 import { t } from '../i18n'
 import { LANGUAGES } from '../languages'
@@ -34,6 +35,9 @@ async function importOpml(event: Event) {
   input.value = ''
   if (file) await feeds.importOpml(await file.text())
 }
+
+// Where the pages have a browser inside the app, the links to originals may open there.
+const browser = inAppBrowser()
 
 // The Android app does not follow a link to a download.
 const native = isNative()
@@ -108,6 +112,18 @@ watch(
           <select class="select" :value="settings.refreshMinutes" @change="settings.setRefreshMinutes(Number(chosen($event)) as RefreshMinutes)">
             <option v-for="minutes in REFRESH_MINUTES" :key="minutes" :value="minutes">{{ every(minutes) }}</option>
           </select>
+        </label>
+        <label v-if="browser" class="flex items-start justify-between gap-4">
+          <span class="grid gap-1">
+            <span class="font-semibold">{{ t('settings.linksInside') }}</span>
+            <span class="text-sm text-base-content/70">{{ t('settings.linksInsideHint') }}</span>
+          </span>
+          <input
+            type="checkbox"
+            class="toggle toggle-primary mt-1 shrink-0"
+            :checked="settings.linksInside"
+            @change="settings.setLinksInside(($event.target as HTMLInputElement).checked)"
+          />
         </label>
       </div>
     </section>

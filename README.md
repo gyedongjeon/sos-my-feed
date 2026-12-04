@@ -170,7 +170,9 @@ Wiktionary or on Google instead, and can still be saved to **My words**.
       apart from the app's, are given no permissions, and cannot reach the app. On Android, the back button goes
       back in the browser first.
 - The icon beside each article in the list, and **Open the original page** in the reader's menu,
-  open the article's page on the site in your browser.
+  open the article's page on the site: in the desktop and Android apps, in the browser inside the
+  app (the reader closes to show it), and elsewhere in your browser. To have them open in your
+  browser in the apps too, turn off **Open original pages inside the app** in **Settings**.
 - **Looking up a word**: select a word or a short phrase in an article (drag over it, double-click
   it in the middle of the page, or hold it on a touch screen) and a card next to it opens it in
   Wiktionary, in the language of the pages, or searches Google for its meaning, in your browser.

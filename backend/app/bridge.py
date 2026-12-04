@@ -109,6 +109,7 @@ CHOICES = {
     "refresh_minutes": set(settings.REFRESH_MINUTES),
     "reader_tutorial_seen": {True, False},
     "reader_volume_keys": {True, False},
+    "links_inside": {True, False},
 }
 RANGES = {
     "reader_size": (14, 32),

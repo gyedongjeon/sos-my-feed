@@ -172,6 +172,8 @@ const bn: Record<MessageKey, string> = {
   'settings.refreshMinutes': "প্রতি {count} মিনিটে",
   'settings.refreshHour': "প্রতি ঘণ্টায়",
   'settings.refreshHours': "প্রতি {count} ঘণ্টায়",
+  'settings.linksInside': "মূল পৃষ্ঠা অ্যাপের ভেতরে খুলুন",
+  'settings.linksInsideHint': "বন্ধ থাকলে সেগুলো আপনার ব্রাউজারে খোলে।",
   'settings.subscriptions': "সাবস্ক্রিপশন",
   'settings.remove': "সাবস্ক্রিপশন বাতিল করুন",
   'settings.cancel': "বাতিল",

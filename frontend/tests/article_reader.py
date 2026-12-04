@@ -511,6 +511,47 @@ def check_browser(browser, url):
     plain.close()
 
 
+def check_links_inside(browser, url):
+    """The links to an article's page open in the browser inside the app, unless chosen otherwise
+    in Settings; from the reader, which closes to show it."""
+    page = desktop_page(browser)
+    page.goto(url)
+    original = page.get_by_role('link', name='Open the original page: Long article')
+    original.click()
+    page.wait_for_url(re.compile(r'/browse\?url='))
+    assert page.evaluate('window.opened.at(-1)') == 'https://example.org/long'
+
+    page.goto(url)
+    page.get_by_role('button', name='Source Long article').click()
+    dialog = page.get_by_role('dialog')
+    show_menu(page, dialog)
+    dialog.get_by_role('link', name='Open the original page').click()
+    page.wait_for_url(re.compile(r'/browse\?url='))
+    expect(dialog).to_have_count(0)
+
+    choice = page.get_by_role('checkbox', name='Open original pages inside the app')
+    page.goto(url + 'settings')
+    expect(choice).to_be_checked()
+    choice.uncheck()
+    page.goto(url)
+    expect(original).to_have_attribute('target', '_blank')
+    page.goto(url + 'settings')
+    expect(choice).not_to_be_checked()
+    choice.check()
+    page.goto(url)
+    expect(original).not_to_have_attribute('target', '_blank')
+    page.close()
+
+    # In a browser there is nothing to choose: links open in a new tab.
+    plain = browser.new_page(viewport=dict(width=990, height=750))
+    plain.goto(url + 'settings')
+    expect(plain.get_by_text('Every 30 minutes')).to_be_attached()
+    expect(plain.get_by_role('checkbox', name='Open original pages inside the app')).to_have_count(0)
+    plain.goto(url)
+    expect(plain.get_by_role('link', name='Open the original page: Long article')).to_have_attribute('target', '_blank')
+    plain.close()
+
+
 def check_words(page, url):
     """A word selected in an article is looked up in Wiktionary or on Google, without turning the page."""
     page.goto(url)
@@ -857,6 +898,7 @@ if __name__ == '__main__':
             check_volume_keys(browser, address)
             check_update(browser, address)
             check_browser(browser, address)
+            check_links_inside(browser, address)
             browser.close()
         finally:
             server.should_exit = True

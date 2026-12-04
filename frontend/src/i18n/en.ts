@@ -170,6 +170,8 @@ export default {
   'settings.refreshMinutes': 'Every {count} minutes',
   'settings.refreshHour': 'Every hour',
   'settings.refreshHours': 'Every {count} hours',
+  'settings.linksInside': 'Open original pages inside the app',
+  'settings.linksInsideHint': 'Off: they open in your browser.',
   'settings.subscriptions': 'Subscriptions',
   'settings.remove': 'Unsubscribe',
   'settings.cancel': 'Cancel',

@@ -172,6 +172,8 @@ const vi: Record<MessageKey, string> = {
   'settings.refreshMinutes': "Mỗi {count} phút",
   'settings.refreshHour': "Mỗi giờ",
   'settings.refreshHours': "Mỗi {count} giờ",
+  'settings.linksInside': "Mở trang gốc ngay trong ứng dụng",
+  'settings.linksInsideHint': "Khi tắt, trang sẽ mở trong trình duyệt.",
   'settings.subscriptions': "Nguồn đã đăng ký",
   'settings.remove': "Hủy đăng ký",
   'settings.cancel': "Hủy",

@@ -172,6 +172,8 @@ const zhHans: Record<MessageKey, string> = {
   'settings.refreshMinutes': "每 {count} 分钟",
   'settings.refreshHour': "每小时",
   'settings.refreshHours': "每 {count} 小时",
+  'settings.linksInside': "在应用内打开原始网页",
+  'settings.linksInsideHint': "关闭后会在浏览器中打开。",
   'settings.subscriptions': "订阅列表",
   'settings.remove': "取消订阅",
   'settings.cancel': "取消",

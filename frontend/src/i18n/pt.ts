@@ -172,6 +172,8 @@ const pt: Record<MessageKey, string> = {
   'settings.refreshMinutes': "A cada {count} minutos",
   'settings.refreshHour': "A cada hora",
   'settings.refreshHours': "A cada {count} horas",
+  'settings.linksInside': "Abrir as páginas originais dentro do app",
+  'settings.linksInsideHint': "Desativado: elas abrem no seu navegador.",
   'settings.subscriptions': "Assinaturas",
   'settings.remove': "Cancelar assinatura",
   'settings.cancel': "Cancelar",

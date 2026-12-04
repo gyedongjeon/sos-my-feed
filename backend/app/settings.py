@@ -18,6 +18,7 @@ DEFAULTS = {
     "reader_tutorial_seen": False,
     "reader_volume_keys": True,
     "refresh_minutes": 30,
+    "links_inside": True,
 }
 
 # The languages of the pages by their English names, as a model is told them.

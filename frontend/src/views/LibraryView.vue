@@ -4,6 +4,7 @@ import { onMounted, ref, watch } from 'vue'
 import { inAppBrowser } from '../browser'
 import { useRoute, useRouter } from 'vue-router'
 import ArticleReader from '../components/ArticleReader.vue'
+import OriginalLink from '../components/OriginalLink.vue'
 import ReaderIcon from '../components/ReaderIcon.vue'
 import { t } from '../i18n'
 import { siteName } from '../reader'
@@ -99,16 +100,14 @@ onMounted(() => {
         >
           <span class="size-2.5 rounded-full border-2 border-primary" :class="{ 'bg-primary': !page.read }"></span>
         </button>
-        <a
+        <OriginalLink
           class="btn btn-ghost btn-circle btn-sm shrink-0 text-base-content/60"
           :href="page.url"
-          target="_blank"
-          rel="noreferrer"
           :aria-label="`${t('reader.original')}: ${page.title || siteName(page.url)}`"
           :title="t('reader.original')"
         >
           <ReaderIcon name="external" />
-        </a>
+        </OriginalLink>
         <button
           class="btn btn-ghost btn-circle btn-sm mr-3 shrink-0 hover:text-error"
           :aria-label="t('library.remove', { title: page.title || siteName(page.url) })"

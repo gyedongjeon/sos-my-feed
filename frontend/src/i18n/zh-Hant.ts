@@ -172,6 +172,8 @@ const zhHant: Record<MessageKey, string> = {
   'settings.refreshMinutes': "每 {count} 分鐘",
   'settings.refreshHour': "每小時",
   'settings.refreshHours': "每 {count} 小時",
+  'settings.linksInside': "在應用程式內開啟原始網頁",
+  'settings.linksInsideHint': "關閉後會在瀏覽器中開啟。",
   'settings.subscriptions': "訂閱列表",
   'settings.remove': "取消訂閱",
   'settings.cancel': "取消",

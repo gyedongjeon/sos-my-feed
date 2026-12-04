@@ -12,6 +12,7 @@ DEFAULTS = {
     "reader_tutorial_seen": False,
     "reader_volume_keys": True,
     "refresh_minutes": 30,
+    "links_inside": True,
 }
 CHOSEN = {
     "language": "ko",
@@ -25,6 +26,7 @@ CHOSEN = {
     "reader_tutorial_seen": True,
     "reader_volume_keys": False,
     "refresh_minutes": 60,
+    "links_inside": False,
 }
 
 
@@ -59,6 +61,7 @@ def test_settings_the_pages_do_not_have_are_refused(client):
         {"reader_pages": 3},
         {"refresh_minutes": 7},
         {"refresh_minutes": -15},
+        {"links_inside": "yes"},
     )
     for wrong in wrong_choices:
         assert client.put("/api/settings", json={**valid, **wrong}).status_code == 422, wrong
