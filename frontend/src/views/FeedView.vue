@@ -5,6 +5,7 @@ import FeedCatalog from '../components/FeedCatalog.vue'
 import MorseSignal from '../components/MorseSignal.vue'
 import ReaderIcon from '../components/ReaderIcon.vue'
 import { t } from '../i18n'
+import { siteName } from '../reader'
 import { type Post, useFeedsStore } from '../stores/feeds'
 import { useSettingsStore } from '../stores/settings'
 
@@ -13,11 +14,21 @@ const settings = useSettingsStore()
 const address = ref('')
 // The article open in the reader.
 const selected = ref<Post>()
+// The address of a page from no feed open in the reader.
+const page = ref<string>()
 // Whether the popular feeds are shown once there are subscriptions; before, they always are.
 const browsing = ref(false)
 
 async function subscribe() {
   if (await feeds.subscribe(address.value)) address.value = ''
+}
+
+/** Opens the page that was offered when its address was not a feed. */
+function readPage() {
+  page.value = feeds.page ?? undefined
+  feeds.page = null
+  feeds.message = null
+  address.value = ''
 }
 
 /** Opens an article in the reader; it counts as read from then on. */
@@ -49,6 +60,10 @@ function open(post: Post) {
     <p role="status" aria-live="polite" class="my-3 text-sm">
       {{ feeds.busy ? t('feed.busy') : feeds.message ? t(feeds.message) : '' }} {{ feeds.failures.join(', ') }}
     </p>
+    <div v-if="feeds.page" role="alert" class="alert alert-info alert-soft mb-4 flex flex-wrap">
+      <span class="grow basis-56">{{ t('feed.notFeed') }}</span>
+      <button class="btn btn-sm btn-primary" aria-haspopup="dialog" @click="readPage">{{ t('feed.readPage') }}</button>
+    </div>
 
     <FeedCatalog v-if="!feeds.feeds.length || browsing" class="mb-4" />
 
@@ -125,5 +140,6 @@ function open(post: Post) {
     </div>
 
     <ArticleReader v-if="selected" :article="selected.article" :source="selected.feed.title" @close="selected = undefined" />
+    <ArticleReader v-if="page" :article="{ title: '', url: page, summary: '' }" :source="siteName(page)" @close="page = undefined" />
   </main>
 </template>

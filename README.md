@@ -147,6 +147,9 @@ Wiktionary or on Google instead, and can still be saved to **My words**.
     - **Videos**: a YouTube or Vimeo video plays in the reader once its button is pressed
       (YouTube's privacy-enhanced player, which loads nothing until then). A video the site plays
       with its own player, as BBC's, has a button that opens it on the article's page.
+- **A page that has no feed**: when the address typed in **Feed URL** is not a feed the app can
+  read, it offers **Read the page**, which opens the page in the same reader, under the title the
+  page gives for sharing (or else its own `<title>`).
 - The icon beside each article in the list, and **Open the original page** in the reader's menu,
   open the article's page on the site in your browser.
 - **Looking up a word**: select a word or a short phrase in an article (drag over it, double-click

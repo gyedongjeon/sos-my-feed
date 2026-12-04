@@ -19,6 +19,8 @@ const ru: Record<MessageKey, string> = {
   'feed.noPosts': "Пока нет статей.",
   'feed.failed': "Не удалось загрузить ленту. Проверьте адрес и подключение.",
   'feed.duplicate': "Вы уже подписаны.",
+  'feed.notFeed': "По этому адресу лента не найдена. Но страницу можно прочитать как книгу.",
+  'feed.readPage': "Читать страницу",
   'feed.busy': "Загрузка…",
   'feed.loadFailed': "Не удалось загрузить ленты: {error}",
   'feed.updated': "Ленты обновлены.",

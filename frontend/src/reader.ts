@@ -52,3 +52,12 @@ export function pageCount(contentWidth: number, shownWidth: number): number {
 export function imageAddress(src: string): string {
   return `/api/image?url=${encodeURIComponent(src)}`
 }
+
+/** The site a page is on, by the name of its host, for a page that came from no feed. */
+export function siteName(address: string): string {
+  try {
+    return new URL(address).hostname.replace(/^www\./, '')
+  } catch {
+    return address
+  }
+}

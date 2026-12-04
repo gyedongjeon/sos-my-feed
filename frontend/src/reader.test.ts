@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { imageAddress, isTap, PAGE_GAP, pageCount, READER_THEMES, tapZone } from './reader'
+import { imageAddress, isTap, PAGE_GAP, pageCount, READER_THEMES, siteName, tapZone } from './reader'
 
 describe('a tap on the page', () => {
   it('turns back on the left fifth and forward on the right fifth', () => {
@@ -59,5 +59,16 @@ describe('the colours of the paper', () => {
 describe('a picture of an article', () => {
   it('is asked of the backend, which reads it like the article', () => {
     expect(imageAddress('https://ichef.bbci.co.uk/a.jpg?w=800&q=1')).toBe('/api/image?url=https%3A%2F%2Fichef.bbci.co.uk%2Fa.jpg%3Fw%3D800%26q%3D1')
+  })
+})
+
+describe('the site of a page', () => {
+  it('is the name of its host, without www', () => {
+    expect(siteName('https://www.example.org/a/page?x=1')).toBe('example.org')
+    expect(siteName('https://blog.example.org/')).toBe('blog.example.org')
+  })
+
+  it('is the address itself when it cannot be read', () => {
+    expect(siteName('not an address')).toBe('not an address')
   })
 })

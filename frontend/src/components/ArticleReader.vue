@@ -6,7 +6,7 @@ import { api } from '../api'
 import { isNative, saveFile, takeVolumeKeys } from '../native'
 import { t } from '../i18n'
 import { articleMarkdown, markdownFileName } from '../markdown'
-import { imageAddress, isTap, PAGE_GAP, pageCount, type Press, READER_THEMES, SPREAD_MIN_WIDTH, tapZone } from '../reader'
+import { imageAddress, isTap, PAGE_GAP, pageCount, type Press, READER_THEMES, siteName, SPREAD_MIN_WIDTH, tapZone } from '../reader'
 import { useSettingsStore } from '../stores/settings'
 import type { Block, Explanation, ReaderSettings, ReaderTheme } from '../types'
 import { useLLMStore } from '../stores/llm'
@@ -18,6 +18,7 @@ import ReaderIcon from './ReaderIcon.vue'
 import ReaderTutorial from './ReaderTutorial.vue'
 
 const props = defineProps<{
+  /** An article of a feed, or a page from no feed, whose title is empty until it is read. */
   article: { title: string; url: string; summary: string }
   source: string
 }>()
@@ -31,6 +32,9 @@ const dialog = ref<HTMLDialogElement>()
 const view = ref<HTMLElement>()
 const sheet = ref<HTMLElement>()
 const blocks = ref<Block[]>([])
+// The title the page gives itself, for a page whose title is not known beforehand.
+const pageTitle = ref('')
+const title = computed(() => props.article.title || pageTitle.value || siteName(props.article.url))
 const status = ref<'loading' | 'ready' | 'failed'>('loading')
 const page = ref(1)
 const total = ref(1)
@@ -134,7 +138,7 @@ async function toggleSaved() {
   if (!at || savingWord.value) return
   savingWord.value = true
   if (savedWord.value) await words.remove(savedWord.value.id)
-  else await words.save({ word: at.word, sentence: at.sentence, article_url: props.article.url, article_title: props.article.title, source: props.source })
+  else await words.save({ word: at.word, sentence: at.sentence, article_url: props.article.url, article_title: title.value, source: props.source })
   savingWord.value = false
 }
 
@@ -211,7 +215,7 @@ const choose = (changed: Partial<ReaderSettings>) => settings.setReader(changed)
 
 function download() {
   const date = new Date().toISOString().split('T')[0]
-  saveFile(markdownFileName(props.article.title, date), articleMarkdown(props.article, blocks.value, date, t('reader.video')), 'text/markdown')
+  saveFile(markdownFileName(title.value, date), articleMarkdown({ ...props.article, title: title.value }, blocks.value, date, t('reader.video')), 'text/markdown')
 }
 
 function tutorialDone(seen: boolean) {
@@ -246,11 +250,12 @@ onMounted(async () => {
   void words.load()
   void llm.load()
   try {
-    const text = await api<{ blocks: Block[] }>('/article', {
+    const text = await api<{ title: string; blocks: Block[] }>('/article', {
       method: 'POST',
       json: { url: props.article.url },
       signal: controller.signal,
     })
+    pageTitle.value = text.title
     blocks.value = text.blocks
     status.value = 'ready'
   } catch {
@@ -306,7 +311,7 @@ onUnmounted(() => {
         }"
       >
         <p class="source">{{ source }}</p>
-        <h1 id="reader-title">{{ article.title }}</h1>
+        <h1 id="reader-title">{{ title }}</h1>
         <p v-if="status !== 'ready'" role="status" class="note">
           {{ status === 'loading' ? t('feed.busy') : blocks.length ? t('reader.summaryOnly') : t('reader.noBody') }}
           <a v-if="status === 'failed'" data-reader-ui :href="article.url" target="_blank" rel="noreferrer">{{ t('reader.original') }}</a>

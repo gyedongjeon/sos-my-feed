@@ -19,6 +19,8 @@ const zhHant: Record<MessageKey, string> = {
   'feed.noPosts': "還沒有文章。",
   'feed.failed': "無法載入訂閱源。請檢查網址和網路連線。",
   'feed.duplicate': "已經訂閱過了。",
+  'feed.notFeed': "此網址沒有找到訂閱來源。仍可以像讀書一樣閱讀這個頁面。",
+  'feed.readPage': "閱讀頁面",
   'feed.busy': "載入中…",
   'feed.loadFailed': "無法載入你的訂閱源：{error}",
   'feed.updated': "訂閱源已更新。",

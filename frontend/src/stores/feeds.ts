@@ -25,6 +25,9 @@ export const useFeedsStore = defineStore('feeds', {
     failures: [] as string[],
     // Why the subscriptions could not be loaded or changed.
     error: '',
+    // The address last asked to be subscribed to when it was not a feed that could be read,
+    // offered to be read as a page instead; null when there is none.
+    page: null as string | null,
   }),
   getters: {
     /** The articles shown, newest first. */
@@ -59,10 +62,13 @@ export const useFeedsStore = defineStore('feeds', {
       if (this.busy) return false
       this.message = null
       this.failures = []
+      this.page = null
       this.busy = true
+      let asked: string | undefined
       try {
         const parsed = new URL(address.trim())
         parsed.hash = ''
+        asked = parsed.href
         if (this.feeds.some((feed) => feed.url === parsed.href)) {
           this.message = 'feed.duplicate'
           return false
@@ -73,6 +79,7 @@ export const useFeedsStore = defineStore('feeds', {
         return true
       } catch {
         this.message = 'feed.failed'
+        if (asked) this.page = asked
         return false
       } finally {
         this.busy = false

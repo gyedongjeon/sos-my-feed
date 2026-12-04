@@ -19,6 +19,8 @@ const bn: Record<MessageKey, string> = {
   'feed.noPosts': "এখনও কোনো লেখা নেই।",
   'feed.failed': "ফিড লোড করা যায়নি। ঠিকানা ও সংযোগ পরীক্ষা করুন।",
   'feed.duplicate': "আগেই সাবস্ক্রাইব করা আছে।",
+  'feed.notFeed': "এই ঠিকানায় কোনো ফিড পাওয়া যায়নি। তবুও পেজটি বইয়ের মতো পড়া যাবে।",
+  'feed.readPage': "পেজটি পড়ুন",
   'feed.busy': "লোড হচ্ছে…",
   'feed.loadFailed': "আপনার ফিড লোড করা যায়নি: {error}",
   'feed.updated': "ফিড আপডেট হয়েছে।",

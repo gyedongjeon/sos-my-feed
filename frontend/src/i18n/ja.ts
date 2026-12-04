@@ -19,6 +19,8 @@ const ja: Record<MessageKey, string> = {
   'feed.noPosts': "まだ記事がありません。",
   'feed.failed': "フィードを読み込めませんでした。URL と接続を確認してください。",
   'feed.duplicate': "すでに購読しています。",
+  'feed.notFeed': "このアドレスにフィードが見つかりませんでした。ページを本のように読むことはできます。",
+  'feed.readPage': "ページを読む",
   'feed.busy': "読み込み中…",
   'feed.loadFailed': "フィードを読み込めませんでした: {error}",
   'feed.updated': "フィードを更新しました。",
