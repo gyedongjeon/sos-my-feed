@@ -129,3 +129,29 @@ describe('the text of a page', () => {
     expect(await store.text(1)).toEqual(text)
   })
 })
+
+describe('keeping a shared page', () => {
+  it('saves a page that is not there yet', async () => {
+    const { store } = await loaded([ESSAY], { 'POST /api/pages': { status: 201, body: NOTES } })
+    expect(await store.keep('https://example.org/notes')).toEqual(NOTES)
+  })
+
+  it('takes the address out of the text shared with it', async () => {
+    const { store, fetchMock } = await loaded([], { 'POST /api/pages': { status: 201, body: NOTES } })
+    expect(await store.keep('Notes https://example.org/notes.')).toEqual(NOTES)
+    expect(fetchMock.mock.calls[0][1]!.body).toBe('{"url":"https://example.org/notes"}')
+  })
+
+  it('finds a page that is there already', async () => {
+    const { store, fetchMock } = await loaded([ESSAY])
+    expect(await store.keep(`${ESSAY.url}#part`)).toEqual(ESSAY)
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(store.message).toBeNull()
+  })
+
+  it('is nothing when the page cannot be read', async () => {
+    const { store } = await loaded([])
+    expect(await store.keep('https://example.org/gone')).toBeUndefined()
+    expect(store.message).toBe('library.failed')
+  })
+})

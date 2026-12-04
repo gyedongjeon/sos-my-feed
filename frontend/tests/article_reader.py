@@ -328,6 +328,26 @@ def check_library(page, url):
     expect(page.get_by_text('No pages yet.')).to_be_visible()
 
 
+def check_shared(page, url):
+    """A page shared with the app, or a link dropped on it, is kept in the library and opened;
+    shared again, it is found there rather than kept twice."""
+    page.goto(url + 'library?save=' + quote('Read this: https://www.example.org/essay.', safe=''))
+    dialog = page.get_by_role('dialog')
+    expect(dialog.locator('h1')).to_have_text('An essay')
+    assert page.url == url + 'library'
+    page.keyboard.press('Escape')
+    page.goto(url)
+    page.evaluate("""() => {
+        const data = new DataTransfer()
+        data.setData('text/uri-list', 'https://www.example.org/essay')
+        document.querySelector('main').dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }))
+    }""")
+    expect(dialog.locator('h1')).to_have_text('An essay')
+    page.keyboard.press('Escape')
+    expect(page.get_by_role('button', name='Remove An essay')).to_have_count(1)
+    page.get_by_role('button', name='Remove An essay').click()
+
+
 def check_words(page, url):
     """A word selected in an article is looked up in Wiktionary or on Google, without turning the page."""
     page.goto(url)
@@ -663,6 +683,7 @@ if __name__ == '__main__':
             check_headline_on_a_phone(page, address)
             check_page_from_no_feed(page, address)
             check_library(page, address)
+            check_shared(page, address)
             check_words(page, address)
             check_explained(page, address)
             check_menu(page, address)

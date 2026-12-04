@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The library: pages from no feed, saved to be read later like the articles of a feed.
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import ArticleReader from '../components/ArticleReader.vue'
 import ReaderIcon from '../components/ReaderIcon.vue'
 import { t } from '../i18n'
@@ -25,12 +26,29 @@ function open(page: SavedPage) {
   void pages.mark(page, true)
 }
 
+const route = useRoute()
+const router = useRouter()
+const loading = pages.load()
+
+// An address shared with the app (`?save=`), from another app or a link dropped on it: the page
+// is kept, or found if it is kept already, and opened.
+watch(
+  () => route.query.save,
+  async (shared) => {
+    if (typeof shared !== 'string') return
+    void router.replace({ query: {} })
+    await loading
+    const page = await pages.keep(shared)
+    if (page) open(page)
+  },
+  { immediate: true },
+)
+
 const savedOn = (at: string) => new Intl.DateTimeFormat(settings.language, { dateStyle: 'medium' }).format(new Date(at))
 
 onMounted(() => {
   // What was said of a page saved before is not said again.
   pages.message = null
-  return pages.load()
 })
 </script>
 
@@ -93,8 +111,10 @@ onMounted(() => {
       </div>
     </div>
 
+    <!-- Opened anew for another page, such as one shared while a page is open. -->
     <ArticleReader
       v-if="selected"
+      :key="selected.id"
       :article="{ title: selected.title, url: selected.url, summary: '' }"
       :source="siteName(selected.url)"
       :text="() => pages.text(selected!.id)"
