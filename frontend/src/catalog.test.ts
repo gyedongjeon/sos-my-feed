@@ -1,47 +1,53 @@
-import { describe, expect, it } from 'vitest'
-import { CATALOG, recommend, TOPICS } from './catalog'
-import { LANGUAGES } from './languages'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { type CatalogFeed, popularFeeds, recommend, TOPICS } from './catalog'
 
-describe('the catalog of feeds', () => {
-  it('has feeds in every language of the pages', () => {
-    for (const { code } of LANGUAGES) expect(CATALOG.some((feed) => feed.language === code), code).toBe(true)
-  })
-
-  it('lists each address once, as the subscribing writes it', () => {
-    const urls = CATALOG.map((feed) => feed.url)
-    expect(new Set(urls).size).toBe(urls.length)
-    for (const url of urls) expect(new URL(url).href, url).toBe(url)
-  })
-
-  it('gives every feed a name and at least one known topic', () => {
-    for (const feed of CATALOG) {
-      expect(feed.title.trim(), feed.url).not.toBe('')
-      expect(feed.topics.length, feed.url).toBeGreaterThan(0)
-      for (const topic of feed.topics) expect(TOPICS, feed.url).toContain(topic)
-    }
-  })
+const feed = (title: string, ...topics: CatalogFeed['topics']): CatalogFeed => ({
+  title,
+  url: `https://example.org/${title}`,
+  language: 'en',
+  kind: 'news',
+  topics,
+  about: '',
+  featured: true,
 })
 
 describe('recommending feeds', () => {
-  it('recommends the feeds in the language asked for', () => {
-    const korean = recommend('ko', [])
-    expect(korean.length).toBeGreaterThan(0)
-    expect(korean.every((feed) => feed.language === 'ko')).toBe(true)
+  const feeds = [feed('a', 'general'), feed('b', 'tech', 'science'), feed('c', 'sports')]
+
+  it('recommends every feed when no interest is chosen', () => {
+    expect(recommend(feeds, [])).toEqual(feeds)
   })
 
-  it('narrows them to the interests chosen', () => {
-    const chosen = recommend('en', ['tech', 'science'])
-    expect(chosen.length).toBeGreaterThan(0)
-    expect(chosen.every((feed) => feed.topics.some((topic) => topic === 'tech' || topic === 'science'))).toBe(true)
-    expect(chosen.length).toBeLessThan(recommend('en', []).length)
+  it('narrows them to the interests chosen, in their order', () => {
+    expect(recommend(feeds, ['science', 'sports']).map((f) => f.title)).toEqual(['b', 'c'])
   })
 
   it('offers sites, not the blogs of people, as interests', () => {
     expect(TOPICS).not.toContain('blogs')
   })
+})
 
-  it('keeps the order of the catalog', () => {
-    const english = CATALOG.filter((feed) => feed.language === 'en')
-    expect(recommend('en', [])).toEqual(english)
+describe('the popular feeds', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('are those of a language the app lists to start from', async () => {
+    const asked: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(url)
+      return new Response(JSON.stringify([feed('a', 'general')]), { status: 200 })
+    })
+    expect((await popularFeeds('ko')).map((f) => f.title)).toEqual(['a'])
+    expect(asked).toEqual(['/api/directory?language=ko&featured=true'])
+  })
+
+  it('are asked for once a language', async () => {
+    let asked = 0
+    vi.stubGlobal('fetch', async () => {
+      asked++
+      return new Response('[]', { status: 200 })
+    })
+    await popularFeeds('ja')
+    await popularFeeds('ja')
+    expect(asked).toBe(1)
   })
 })

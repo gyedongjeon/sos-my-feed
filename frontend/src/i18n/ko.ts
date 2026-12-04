@@ -48,6 +48,7 @@ const ko: Record<MessageKey, string> = {
   'catalog.title': '인기 피드',
   'catalog.intro': '언어와 관심사를 고르고, 여러 피드를 한 번에 구독하세요.',
   'catalog.language': '피드 언어',
+  'catalog.loadFailed': "인기 피드를 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
   'catalog.interests': '관심사',
   'catalog.topic.general': '주요 뉴스',
   'catalog.topic.world': '국제',

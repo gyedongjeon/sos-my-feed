@@ -1,0 +1,26 @@
+"""Feeds in Hindi: (title, address, kind, topics, what it is about, featured)."""
+
+FEEDS = [
+    ('अमर उजाला', 'https://www.amarujala.com/rss/breaking-news.xml', 'news', 'general', '', True),
+    ('आज तक', 'https://www.aajtak.in/rssfeeds/?id=home', 'news', 'general', '', True),
+    ('ABP न्यूज़', 'https://www.abplive.com/home/feed', 'news', 'general', '', True),
+    ('अमर उजाला · देश', 'https://www.amarujala.com/rss/india-news.xml', 'news', 'general', '', True),
+    ('दैनिक भास्कर', 'https://www.bhaskar.com/rss-v1--category-1061.xml', 'news', 'general', '', True),
+    ('इंडिया टीवी', 'https://www.indiatv.in/rssnews/topstory.xml', 'news', 'general', '', True),
+    ('प्रभात खबर', 'https://www.prabhatkhabar.com/feed', 'news', 'general', '', True),
+    ('द वायर हिंदी', 'https://thewirehindi.com/feed/', 'news', 'general', '', True),
+    ('न्यूज़18 हिंदी', 'https://hindi.news18.com/rss/khabar/nation/nation.xml', 'news', 'general', '', True),
+    ('BBC News हिंदी', 'https://feeds.bbci.co.uk/hindi/rss.xml', 'news', 'world', '', True),
+    ('अमर उजाला · दुनिया', 'https://www.amarujala.com/rss/world.xml', 'news', 'world', '', True),
+    ('ABP न्यूज़ · विश्व', 'https://www.abplive.com/news/world/feed', 'news', 'world', '', True),
+    ('न्यूज़18 हिंदी · दुनिया', 'https://hindi.news18.com/rss/khabar/world/world.xml', 'news', 'world', '', True),
+    ('अमर उजाला · कारोबार', 'https://www.amarujala.com/rss/business.xml', 'news', 'business', '', True),
+    ('ABP न्यूज़ · बिज़नेस', 'https://www.abplive.com/business/feed', 'news', 'business', '', True),
+    ('अमर उजाला · टेक्नोलॉजी', 'https://www.amarujala.com/rss/technology.xml', 'news', 'tech', '', True),
+    ('ABP न्यूज़ · टेक्नोलॉजी', 'https://www.abplive.com/technology/feed', 'news', 'tech', '', True),
+    ('अमर उजाला · खेल', 'https://www.amarujala.com/rss/sports.xml', 'news', 'sports', '', True),
+    ('ABP न्यूज़ · खेल', 'https://www.abplive.com/sports/feed', 'news', 'sports', '', True),
+    ('न्यूज़18 हिंदी · खेल', 'https://hindi.news18.com/rss/khabar/sports/sports.xml', 'news', 'sports', '', True),
+    ('अमर उजाला · मनोरंजन', 'https://www.amarujala.com/rss/entertainment.xml', 'news', 'culture', '', True),
+    ('ABP न्यूज़ · मनोरंजन', 'https://www.abplive.com/entertainment/feed', 'news', 'culture', '', True),
+]

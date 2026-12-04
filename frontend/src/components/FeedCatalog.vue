@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { type CatalogFeed, recommend, type Topic, TOPICS } from '../catalog'
+import { computed, ref, watch } from 'vue'
+import { type CatalogFeed, popularFeeds, recommend, type Topic, TOPICS } from '../catalog'
 import { t } from '../i18n'
 import { LANGUAGES, type PageLanguage } from '../languages'
 import { useFeedsStore } from '../stores/feeds'
@@ -16,10 +16,31 @@ const interests = ref<Topic[]>([])
 // The addresses ticked to subscribe to.
 const ticked = ref<string[]>([])
 
+// The popular feeds of the language chosen, once they are loaded.
+const listed = ref<CatalogFeed[]>([])
+const failed = ref(false)
+watch(
+  language,
+  async (asked) => {
+    failed.value = false
+    try {
+      const found = await popularFeeds(asked)
+      // Another language may have been chosen meanwhile.
+      if (asked === language.value) listed.value = found
+    } catch {
+      if (asked === language.value) {
+        listed.value = []
+        failed.value = true
+      }
+    }
+  },
+  { immediate: true },
+)
+
 // Only the topics the language has feeds on are offered, and only those of the chosen
 // interests count, so changing the language never leaves an empty list.
-const topics = computed(() => TOPICS.filter((topic) => recommend(language.value, [topic]).length))
-const shown = computed(() => recommend(language.value, interests.value.filter((topic) => topics.value.includes(topic))))
+const topics = computed(() => TOPICS.filter((topic) => recommend(listed.value, [topic]).length))
+const shown = computed(() => recommend(listed.value, interests.value.filter((topic) => topics.value.includes(topic))))
 const isSubscribed = (feed: CatalogFeed) => feeds.feeds.some((f) => f.url === feed.url)
 const open = computed(() => shown.value.filter((feed) => !isSubscribed(feed)))
 const chosen = computed(() => open.value.filter((feed) => ticked.value.includes(feed.url)))
@@ -72,6 +93,7 @@ async function subscribe() {
         </div>
       </fieldset>
 
+      <p v-if="failed" role="alert" class="text-sm text-error">{{ t('catalog.loadFailed') }}</p>
       <ul class="grid gap-1 sm:grid-cols-2">
         <li v-for="feed in shown" :key="feed.url">
           <label class="flex cursor-pointer items-start gap-3 rounded-box p-2 hover:bg-base-200" :class="{ 'cursor-default opacity-60': isSubscribed(feed) }">

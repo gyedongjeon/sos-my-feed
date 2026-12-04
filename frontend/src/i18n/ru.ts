@@ -49,6 +49,7 @@ const ru: Record<MessageKey, string> = {
   'catalog.title': 'Популярные ленты',
   'catalog.intro': 'Выберите язык и интересы, затем подпишитесь сразу на несколько лент.',
   'catalog.language': 'Язык лент',
+  'catalog.loadFailed': "Не удалось загрузить популярные ленты. Попробуйте ещё раз чуть позже.",
   'catalog.interests': 'Интересы',
   'catalog.topic.general': 'Главное',
   'catalog.topic.world': 'В мире',

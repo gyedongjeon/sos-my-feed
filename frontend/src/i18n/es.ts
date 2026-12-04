@@ -49,6 +49,7 @@ const es: Record<MessageKey, string> = {
   'catalog.title': 'Feeds populares',
   'catalog.intro': 'Elige un idioma y lo que te interesa, y suscríbete a varios feeds a la vez.',
   'catalog.language': 'Idioma de los feeds',
+  'catalog.loadFailed': "No se pudieron cargar los feeds populares. Inténtalo de nuevo en un momento.",
   'catalog.interests': 'Intereses',
   'catalog.topic.general': 'Portada',
   'catalog.topic.world': 'Internacional',

@@ -49,6 +49,7 @@ const uk: Record<MessageKey, string> = {
   'catalog.title': 'Популярні стрічки',
   'catalog.intro': 'Виберіть мову та інтереси, а потім підпишіться одразу на кілька стрічок.',
   'catalog.language': 'Мова стрічок',
+  'catalog.loadFailed': "Не вдалося завантажити популярні стрічки. Спробуйте ще раз трохи згодом.",
   'catalog.interests': 'Інтереси',
   'catalog.topic.general': 'Головне',
   'catalog.topic.world': 'Світ',

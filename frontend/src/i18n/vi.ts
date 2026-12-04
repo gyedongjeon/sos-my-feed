@@ -49,6 +49,7 @@ const vi: Record<MessageKey, string> = {
   'catalog.title': 'Nguồn tin phổ biến',
   'catalog.intro': 'Chọn ngôn ngữ và chủ đề bạn quan tâm, rồi đăng ký nhiều nguồn tin cùng lúc.',
   'catalog.language': 'Ngôn ngữ của nguồn tin',
+  'catalog.loadFailed': "Không tải được các nguồn tin phổ biến. Hãy thử lại sau giây lát.",
   'catalog.interests': 'Mối quan tâm',
   'catalog.topic.general': 'Tin chính',
   'catalog.topic.world': 'Thế giới',

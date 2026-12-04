@@ -49,6 +49,7 @@ const bn: Record<MessageKey, string> = {
   'catalog.title': 'জনপ্রিয় ফিড',
   'catalog.intro': 'ভাষা আর আপনার আগ্রহ বেছে নিন, তারপর একসঙ্গে কয়েকটি ফিড সাবস্ক্রাইব করুন।',
   'catalog.language': 'ফিডের ভাষা',
+  'catalog.loadFailed': "জনপ্রিয় ফিড লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।",
   'catalog.interests': 'আগ্রহ',
   'catalog.topic.general': 'প্রধান খবর',
   'catalog.topic.world': 'বিশ্ব',

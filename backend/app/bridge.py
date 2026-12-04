@@ -12,7 +12,7 @@ import re
 from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 
-from . import articles, explanations, llm, llm_settings, opml, other_apps, pages, providers, settings, subscriptions, words
+from . import articles, directory, explanations, llm, llm_settings, opml, other_apps, pages, providers, settings, subscriptions, words
 from .problem import Problem
 
 JSON = {"Content-Type": "application/json"}
@@ -92,6 +92,14 @@ def _export(body, query):
         opml.export(),
         {"Content-Type": "text/x-opml", "Content-Disposition": 'attachment; filename="sos-my-feed.opml"'},
     )
+
+
+def _directory(body, query):
+    language = query.get("language")
+    featured = query.get("featured", "false")
+    if language not in directory.LANGUAGES or featured not in ("true", "false"):
+        _refuse()
+    return 200, [feed for feed in directory.feeds(language) if feed["featured"] or featured == "false"]
 
 
 def _other_apps(body, query):
@@ -192,6 +200,7 @@ ROUTES = [
         ("DELETE", r"/api/pages/([0-9]{1,18})", lambda page, body, query: (204, pages.remove_page(page))),
         ("GET", r"/api/opml", _export),
         ("POST", r"/api/opml", lambda body, query: (200, opml.read(body.encode()))),
+        ("GET", r"/api/directory", _directory),
         ("GET", r"/api/other-apps", _other_apps),
         ("GET", r"/api/settings", lambda body, query: (200, settings.get_settings())),
         ("PUT", r"/api/settings", _save_settings),
