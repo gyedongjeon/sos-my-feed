@@ -118,6 +118,8 @@ onMounted(() => {
       :article="{ title: selected.title, url: selected.url, summary: '' }"
       :source="siteName(selected.url)"
       :text="() => pages.text(selected!.id)"
+      :start-at="selected.position"
+      @progress="(through) => pages.place(selected!, through)"
       @close="selected = undefined"
     />
   </main>

@@ -6,7 +6,7 @@ import { api } from '../api'
 import { isNative, saveFile, takeVolumeKeys } from '../native'
 import { t } from '../i18n'
 import { articleMarkdown, markdownFileName } from '../markdown'
-import { imageAddress, isTap, PAGE_GAP, pageCount, type Press, READER_THEMES, siteName, SPREAD_MIN_WIDTH, tapZone } from '../reader'
+import { imageAddress, isTap, PAGE_GAP, pageAt, pageCount, type Press, READER_THEMES, readThrough, siteName, SPREAD_MIN_WIDTH, tapZone } from '../reader'
 import { useSettingsStore } from '../stores/settings'
 import type { Block, Explanation, ReaderSettings, ReaderTheme } from '../types'
 import { useLLMStore } from '../stores/llm'
@@ -24,8 +24,11 @@ const props = defineProps<{
   source: string
   /** Where the text comes from when it is not read from the page now, as for a page of the library. */
   text?: () => Promise<{ title: string; blocks: Block[] }>
+  /** How far the text was read before, from 0 to 1, to open it there; it opens at its start without. */
+  startAt?: number
 }>()
-const emit = defineEmits<{ close: [] }>()
+// `progress` says how far the text is read, from 0 to 1, each time a page is turned.
+const emit = defineEmits<{ close: []; progress: [through: number] }>()
 
 const settings = useSettingsStore()
 const words = useWordsStore()
@@ -86,13 +89,22 @@ function turn(to: number) {
   page.value = Math.min(total.value, Math.max(1, to))
 }
 
+// Where the text was left before, until it is turned to.
+let startAt = props.startAt
+
 function paginate() {
   if (!view.value?.clientWidth || !sheet.value) return
   // The word is elsewhere once the text is laid out anew.
   if (width.value && width.value !== view.value.clientWidth) chosen.value = null
   width.value = view.value.clientWidth
   total.value = pageCount(sheet.value.scrollWidth, width.value)
-  turn(page.value)
+  if (startAt !== undefined && status.value === 'ready') {
+    // Once, when the text is first laid out: where it was left before.
+    turn(pageAt(startAt, total.value))
+    startAt = undefined
+  } else {
+    turn(page.value)
+  }
 }
 
 /** Offers to look up the word selected on the page, if a word is selected there. */
@@ -258,6 +270,9 @@ watch(volumeKeysTurn, takeVolumeKeys)
 
 // The word looked up stays with its page.
 watch(page, () => (chosen.value = null))
+watch(page, (shown) => {
+  if (status.value === 'ready') emit('progress', readThrough(shown, total.value))
+})
 // Another word chosen is explained in its turn.
 watch(() => chosen.value && `${chosen.value.word}\n${chosen.value.sentence}`, explain)
 

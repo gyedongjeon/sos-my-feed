@@ -158,7 +158,8 @@ Wiktionary or on Google instead, and can still be saved to **My words**.
   the offer above. A page is kept with its text as it was when it was saved, so it can still be
   read after it has changed or gone, or with no connection (its pictures are still loaded from
   the site). It counts as read once opened; the dot beside it marks it read or unread, and ✕
-  removes it.
+  removes it. A page opens again where you left it, at the same place through its text even when
+  the text size or the window has changed the number of pages.
     - **Sharing a page with the app**: on Android, **Share** a link from the browser or any other
       app and choose SOS My Feed. On the desktop, drag a link onto the window. Either way, the page
       is kept in **My library** and opens in the reader; if it is kept already, it just opens.
