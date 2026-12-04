@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, watch, watchEffect } from 'vue'
+import { useRouter } from 'vue-router'
 import { refreshEvery } from './autoRefresh'
 import BrandMark from './components/BrandMark.vue'
 import NavMenu from './components/NavMenu.vue'
 import UpdateDialog from './components/UpdateDialog.vue'
+import { droppedAddress } from './shared'
 import { useFeedsStore } from './stores/feeds'
 import { useSettingsStore } from './stores/settings'
 import { useUpdateStore } from './stores/update'
@@ -17,11 +19,30 @@ watchEffect(() => {
   else delete document.documentElement.dataset.theme
 })
 
+const router = useRouter()
+
+// A link dropped on the app is kept in the library and opened, rather than followed away from
+// the app (which a browser, and the desktop app, would do). Dropped in a field, it is typed there.
+const typedIn = (event: DragEvent) => event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
+function dragover(event: DragEvent) {
+  if (typedIn(event) || !event.dataTransfer?.types.some((type) => type === 'text/uri-list' || type === 'text/plain')) return
+  event.preventDefault()
+  event.dataTransfer.dropEffect = 'copy'
+}
+function drop(event: DragEvent) {
+  if (typedIn(event) || !event.dataTransfer) return
+  event.preventDefault()
+  const address = droppedAddress(event.dataTransfer)
+  if (address) void router.push({ path: '/library', query: { save: address } })
+}
+
 // Stops refreshing the feeds on a schedule.
 let stopRefreshing = () => {}
 const refreshQuietly = () => void feeds.refresh({ quiet: true })
 
 onMounted(async () => {
+  window.addEventListener('dragover', dragover)
+  window.addEventListener('drop', drop)
   void useUpdateStore().check()
   await Promise.all([settings.load(), feeds.load()])
   // The feeds are read again once the app opens, then every interval chosen.
@@ -34,7 +55,11 @@ onMounted(async () => {
     },
   )
 })
-onUnmounted(() => stopRefreshing())
+onUnmounted(() => {
+  stopRefreshing()
+  window.removeEventListener('dragover', dragover)
+  window.removeEventListener('drop', drop)
+})
 </script>
 
 <template>

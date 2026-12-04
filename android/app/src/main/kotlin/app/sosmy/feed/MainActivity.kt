@@ -104,8 +104,19 @@ class MainActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = goBack()
         })
-        web.loadUrl("${Pages.ORIGIN}/")
+        web.loadUrl(Pages.ORIGIN + (shared(intent) ?: "/"))
     }
+
+    // A page shared while the app is open: its pages are loaded again, at the library.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val path = shared(intent) ?: return
+        if (::web.isInitialized) web.loadUrl(Pages.ORIGIN + path)
+    }
+
+    /** The path of the pages for a text shared with the app; null for any other launch. */
+    private fun shared(intent: Intent?): String? =
+        if (intent?.action == Intent.ACTION_SEND) Shared.path(intent.getStringExtra(Intent.EXTRA_TEXT)) else null
 
     override fun onDestroy() {
         requests.shutdown()

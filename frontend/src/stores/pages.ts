@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { api } from '../api'
 import { type MessageKey, t } from '../i18n'
+import { firstAddress } from '../shared'
 import type { Block, SavedPage } from '../types'
 
 /** The library: pages from no feed, newest first, kept with their text. The backend keeps them. */
@@ -43,6 +44,20 @@ export const usePagesStore = defineStore('pages', {
       } finally {
         this.busy = false
       }
+    },
+    /** The page at the address in a text shared with the app, saved now unless it is kept
+     * already; undefined when it could not be saved. */
+    async keep(text: string): Promise<SavedPage | undefined> {
+      const address = firstAddress(text) ?? text
+      try {
+        const parsed = new URL(address.trim())
+        parsed.hash = ''
+        const kept = this.pages.find((page) => page.url === parsed.href)
+        if (kept) return kept
+      } catch {
+        // Not an address: saving it says so.
+      }
+      return this.save(address)
     },
     /** Marks a page read, or unread again. The mark is shown at once and taken back if the
      * backend cannot keep it. */
