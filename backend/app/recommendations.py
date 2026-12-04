@@ -30,7 +30,8 @@ Reply with a single JSON object, and nothing else:
 PICK_PROMPT = """\
 Someone tells a feed reader app what they like to read. Recommend them up to {most} feeds from
 the numbered list, those that fit best first. Recommend only feeds that fit; fewer, or none, is
-better than ones that do not. Prefer a mix of kinds (news, magazines, newsletters, blogs) when
+better than ones that do not. A feed fits for what its articles are about, not for who publishes
+it: a recipe site's engineering blog is about software, not cooking. Prefer a mix of kinds (news, magazines, newsletters, blogs) when
 they fit equally.
 
 For each, give its number and why it fits them, in one short sentence in {reader_language}.
