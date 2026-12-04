@@ -313,9 +313,9 @@ A page must not contain a fixed text: use `t('key')`.
 
 ## Structure
 - `backend/` — FastAPI app. Everything it stores lives in `backend/data/` (git-ignored): the SQLite file `app.db` (subscriptions, their articles, settings, the AI model and its key, and the saved words with their explanations).
-  `app/directory/` is the directory of feeds the app knows, a module for each language: news
-  sites, magazines, newsletters, and blogs, by topic. The popular feeds are those marked
-  `featured`. Each feed's newest articles were found readable in the reader;
+  `app/directory/` is the directory of feeds the app knows, a module for each language: about
+  6,500 news sites, magazines, newsletters, and blogs (personal ones too), each with its topics
+  and a line on what it is about. The popular feeds are those marked `featured`. Each feed's newest articles were found readable in the reader;
   `uv run python scripts/check_directory.py` reads them again (or candidates, with `--new`) and
   names those that can no longer be read, behind a paywall, refusing the app, or gone.
 - `frontend/` — Vue 3 app; `src/catalog.ts` shows the popular feeds, which the backend lists from its directory; `src/i18n/` holds the texts of the pages in each language they are written in; `/api` requests are proxied to the backend by Vite. Once built (`npm run build`), the backend serves it too, so http://127.0.0.1:8000 alone runs the whole app.
