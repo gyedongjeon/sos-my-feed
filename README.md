@@ -18,6 +18,7 @@ Part of the SOS series, next to [SOS My Language](https://github.com/sosmyapp/so
 - **Popular feeds to start from**: 803 feeds in all 19 languages of the pages: well-known news sites by topic (top stories, world, business, technology, science, sports, culture), among them the English editions of outlets from Europe, Korea, Japan, and elsewhere (DW, Le Monde, Yonhap, The Korea Times, Nikkei Asia, …), and the blogs of well-known people, such as Simon Willison, Paul Krugman, or Cory Doctorow. Pick a language and your interests, tick the feeds, and subscribe to them in one go, without copying an address.
 - **One list for everything you follow**: the articles of every feed, newest first, or those of one feed, with how many of them you have not read yet. Show only the unread ones, or mark them all as read at once. New articles come in on their own while the app is open.
 - **Reading in the app, like a book**: an article opens as its text and pictures, without the page's scripts, ads, or menus, in the manner of the [Re:Leaf](https://github.com/gyedongjeon/releaf) reader: pages instead of scrolling, one or two at a time, turned with a tap on either side. Select a word to look it up in Wiktionary or on Google, or, with an AI model of your choice, have it explained in its sentence; keep it in **My words** with its sentence. YouTube and Vimeo videos play in the reader; any article, and any other video, opens on the site's own page with one click.
+- **Pages without a feed, too**: keep any article in **My library** by its address, and read it in the same reader, even after it is gone from its site.
 - **Paper to your taste**: six background colors, and the text size, line spacing, and margins you choose.
 - **Yours to keep**: the subscriptions, their articles, and your settings are stored in a file on your computer. There is no account and no server besides the one the app runs for itself. Opening Settings loads the list of the other SOS apps from sosmy.app, which says nothing about you but, like any request, shows it your IP address.
 - **Pages in 19 languages**: English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Polish, Russian, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Hindi, and Bengali, with a light and a dark theme.
@@ -149,7 +150,12 @@ Wiktionary or on Google instead, and can still be saved to **My words**.
       with its own player, as BBC's, has a button that opens it on the article's page.
 - **A page that has no feed**: when the address typed in **Feed URL** is not a feed the app can
   read, it offers **Read the page**, which opens the page in the same reader, under the title the
-  page gives for sharing (or else its own `<title>`).
+  page gives for sharing (or else its own `<title>`), and **Save to my library**.
+- **My library** keeps pages from no feed, newest first: save one there by its address, or from
+  the offer above. A page is kept with its text as it was when it was saved, so it can still be
+  read after it has changed or gone, or with no connection (its pictures are still loaded from
+  the site). It counts as read once opened; the dot beside it marks it read or unread, and ✕
+  removes it.
 - The icon beside each article in the list, and **Open the original page** in the reader's menu,
   open the article's page on the site in your browser.
 - **Looking up a word**: select a word or a short phrase in an article (drag over it, double-click

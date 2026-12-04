@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const tr: Record<MessageKey, string> = {
   'nav.feed': "Akışım",
+  'nav.library': "Kitaplığım",
   'nav.words': "Kelimelerim",
   'nav.settings': "Ayarlar",
   'nav.menu': "Menü",
@@ -21,6 +22,7 @@ const tr: Record<MessageKey, string> = {
   'feed.duplicate': "Zaten abonesiniz.",
   'feed.notFeed': "Bu adreste akış bulunamadı. Sayfayı yine de kitap gibi okuyabilirsiniz.",
   'feed.readPage': "Sayfayı oku",
+  'feed.savePage': "Kitaplığa kaydet",
   'feed.busy': "Yükleniyor…",
   'feed.loadFailed': "Akışlarınız yüklenemedi: {error}",
   'feed.updated': "Akışlar güncellendi.",
@@ -30,6 +32,17 @@ const tr: Record<MessageKey, string> = {
   'feed.markUnread': "Okunmadı olarak işaretle",
   'feed.allRead': "Hepsini okudunuz.",
   'feed.markFailed': "Okuduklarınız kaydedilemedi: {error}",
+  'library.intro': "Akışı olmayan sitelerden sayfalar, sonra kitap gibi okumak için kaydedildi.",
+  'library.address': "Sayfa adresi",
+  'library.save': "Kaydet",
+  'library.saved': "Kitaplığına kaydedildi.",
+  'library.duplicate': "Zaten kitaplığında.",
+  'library.failed': "Sayfa okunamadı. Adresi ve bağlantını kontrol et.",
+  'library.empty': "Henüz sayfa yok. Sonra okumak için bir sayfanın adresini kaydet.",
+  'library.remove': "{title} kaldır",
+  'library.loadFailed': "Kitaplık yüklenemedi: {error}",
+  'library.markFailed': "Okunanlar kaydedilemedi: {error}",
+  'library.removeFailed': "Sayfa kaldırılamadı: {error}",
 
   'catalog.title': 'Popüler akışlar',
   'catalog.intro': 'Bir dil ve ilgi alanlarınızı seçin, ardından birkaç akışa birden abone olun.',

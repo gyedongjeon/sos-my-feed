@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const zhHant: Record<MessageKey, string> = {
   'nav.feed': "我的訂閱",
+  'nav.library': "我的書庫",
   'nav.words': "單字本",
   'nav.settings': "設定",
   'nav.menu': "選單",
@@ -21,6 +22,7 @@ const zhHant: Record<MessageKey, string> = {
   'feed.duplicate': "已經訂閱過了。",
   'feed.notFeed': "此網址沒有找到訂閱來源。仍可以像讀書一樣閱讀這個頁面。",
   'feed.readPage': "閱讀頁面",
+  'feed.savePage': "儲存到書庫",
   'feed.busy': "載入中…",
   'feed.loadFailed': "無法載入你的訂閱源：{error}",
   'feed.updated': "訂閱源已更新。",
@@ -30,6 +32,17 @@ const zhHant: Record<MessageKey, string> = {
   'feed.markUnread': "標為未讀",
   'feed.allRead': "已全部讀完。",
   'feed.markFailed': "無法儲存閱讀紀錄：{error}",
+  'library.intro': "儲存沒有訂閱來源的網站頁面，稍後像讀書一樣閱讀。",
+  'library.address': "頁面網址",
+  'library.save': "儲存",
+  'library.saved': "已儲存到書庫。",
+  'library.duplicate': "已在書庫中。",
+  'library.failed': "無法讀取頁面。請檢查網址和網路連線。",
+  'library.empty': "還沒有頁面。儲存頁面網址，稍後再讀。",
+  'library.remove': "移除 {title}",
+  'library.loadFailed': "無法載入書庫：{error}",
+  'library.markFailed': "無法儲存已讀狀態：{error}",
+  'library.removeFailed': "無法移除頁面：{error}",
 
   'catalog.title': '熱門訂閱源',
   'catalog.intro': '選擇語言和感興趣的主題，一次訂閱多個訂閱源。',

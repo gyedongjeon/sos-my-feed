@@ -21,6 +21,8 @@ const props = defineProps<{
   /** An article of a feed, or a page from no feed, whose title is empty until it is read. */
   article: { title: string; url: string; summary: string }
   source: string
+  /** Where the text comes from when it is not read from the page now, as for a page of the library. */
+  text?: () => Promise<{ title: string; blocks: Block[] }>
 }>()
 const emit = defineEmits<{ close: [] }>()
 
@@ -250,11 +252,14 @@ onMounted(async () => {
   void words.load()
   void llm.load()
   try {
-    const text = await api<{ title: string; blocks: Block[] }>('/article', {
-      method: 'POST',
-      json: { url: props.article.url },
-      signal: controller.signal,
-    })
+    const text = props.text
+      ? await props.text()
+      : await api<{ title: string; blocks: Block[] }>('/article', {
+          method: 'POST',
+          json: { url: props.article.url },
+          signal: controller.signal,
+        })
+    if (controller.signal.aborted) return
     pageTitle.value = text.title
     blocks.value = text.blocks
     status.value = 'ready'

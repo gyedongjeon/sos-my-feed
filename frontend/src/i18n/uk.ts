@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const uk: Record<MessageKey, string> = {
   'nav.feed': "Моя стрічка",
+  'nav.library': "Моя бібліотека",
   'nav.words': "Мої слова",
   'nav.settings': "Налаштування",
   'nav.menu': "Меню",
@@ -21,6 +22,7 @@ const uk: Record<MessageKey, string> = {
   'feed.duplicate': "Ви вже підписані.",
   'feed.notFeed': "За цією адресою стрічку не знайдено. Але сторінку можна прочитати як книжку.",
   'feed.readPage': "Читати сторінку",
+  'feed.savePage': "Зберегти до бібліотеки",
   'feed.busy': "Завантаження…",
   'feed.loadFailed': "Не вдалося завантажити стрічки: {error}",
   'feed.updated': "Стрічки оновлено.",
@@ -30,6 +32,17 @@ const uk: Record<MessageKey, string> = {
   'feed.markUnread': "Позначити як непрочитане",
   'feed.allRead': "Усе прочитано.",
   'feed.markFailed': "Не вдалося зберегти прочитане: {error}",
+  'library.intro': "Сторінки сайтів без стрічки, збережені, щоб потім прочитати їх як книжку.",
+  'library.address': "Адреса сторінки",
+  'library.save': "Зберегти",
+  'library.saved': "Збережено до бібліотеки.",
+  'library.duplicate': "Уже є в бібліотеці.",
+  'library.failed': "Не вдалося прочитати сторінку. Перевірте адресу та з’єднання.",
+  'library.empty': "Сторінок поки немає. Збережіть адресу сторінки, щоб прочитати її пізніше.",
+  'library.remove': "Прибрати {title}",
+  'library.loadFailed': "Не вдалося завантажити бібліотеку: {error}",
+  'library.markFailed': "Не вдалося зберегти позначку про прочитання: {error}",
+  'library.removeFailed': "Не вдалося прибрати сторінку: {error}",
 
   'catalog.title': 'Популярні стрічки',
   'catalog.intro': 'Виберіть мову та інтереси, а потім підпишіться одразу на кілька стрічок.',

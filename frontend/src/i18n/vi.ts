@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const vi: Record<MessageKey, string> = {
   'nav.feed': "Bảng tin của tôi",
+  'nav.library': "Thư viện của tôi",
   'nav.words': "Sổ từ",
   'nav.settings': "Cài đặt",
   'nav.menu': "Menu",
@@ -21,6 +22,7 @@ const vi: Record<MessageKey, string> = {
   'feed.duplicate': "Bạn đã đăng ký nguồn này.",
   'feed.notFeed': "Không tìm thấy nguồn cấp ở địa chỉ này. Bạn vẫn có thể đọc trang như một cuốn sách.",
   'feed.readPage': "Đọc trang",
+  'feed.savePage': "Lưu vào thư viện",
   'feed.busy': "Đang tải…",
   'feed.loadFailed': "Không tải được các nguồn tin: {error}",
   'feed.updated': "Đã cập nhật các nguồn tin.",
@@ -30,6 +32,17 @@ const vi: Record<MessageKey, string> = {
   'feed.markUnread': "Đánh dấu chưa đọc",
   'feed.allRead': "Bạn đã đọc hết.",
   'feed.markFailed': "Không lưu được những bài đã đọc: {error}",
+  'library.intro': "Các trang từ những trang web không có nguồn cấp, lưu lại để đọc sau như sách.",
+  'library.address': "URL của trang",
+  'library.save': "Lưu",
+  'library.saved': "Đã lưu vào thư viện.",
+  'library.duplicate': "Đã có trong thư viện.",
+  'library.failed': "Không đọc được trang. Hãy kiểm tra URL và kết nối.",
+  'library.empty': "Chưa có trang nào. Hãy lưu địa chỉ một trang để đọc sau.",
+  'library.remove': "Xóa {title}",
+  'library.loadFailed': "Không tải được thư viện: {error}",
+  'library.markFailed': "Không lưu được trạng thái đã đọc: {error}",
+  'library.removeFailed': "Không xóa được trang: {error}",
 
   'catalog.title': 'Nguồn tin phổ biến',
   'catalog.intro': 'Chọn ngôn ngữ và chủ đề bạn quan tâm, rồi đăng ký nhiều nguồn tin cùng lúc.',

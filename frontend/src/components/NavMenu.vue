@@ -7,6 +7,7 @@ import { onBack } from '../native'
 // The links to the pages: in a row, or behind a button where there is no room for a row.
 const LINKS = [
   { to: '/', text: 'nav.feed' },
+  { to: '/library', text: 'nav.library' },
   { to: '/words', text: 'nav.words' },
   { to: '/settings', text: 'nav.settings' },
 ] as const

@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const it: Record<MessageKey, string> = {
   'nav.feed': "Il mio feed",
+  'nav.library': "La mia biblioteca",
   'nav.words': "Le mie parole",
   'nav.settings': "Impostazioni",
   'nav.menu': "Menu",
@@ -21,6 +22,7 @@ const it: Record<MessageKey, string> = {
   'feed.duplicate': "Sei già iscritto.",
   'feed.notFeed': "Nessun feed trovato a questo indirizzo. Puoi comunque leggere la pagina come un libro.",
   'feed.readPage': "Leggi la pagina",
+  'feed.savePage': "Salva nella biblioteca",
   'feed.busy': "Caricamento…",
   'feed.loadFailed': "Impossibile caricare i tuoi feed: {error}",
   'feed.updated': "Feed aggiornati.",
@@ -30,6 +32,17 @@ const it: Record<MessageKey, string> = {
   'feed.markUnread': "Segna come non letto",
   'feed.allRead': "Hai letto tutto.",
   'feed.markFailed': "Impossibile salvare ciò che hai letto: {error}",
+  'library.intro': "Pagine di siti senza feed, salvate per leggerle più tardi come un libro.",
+  'library.address': "URL della pagina",
+  'library.save': "Salva",
+  'library.saved': "Salvata nella tua biblioteca.",
+  'library.duplicate': "È già nella tua biblioteca.",
+  'library.failed': "Impossibile leggere la pagina. Controlla l’URL e la connessione.",
+  'library.empty': "Ancora nessuna pagina. Salva l’indirizzo di una pagina per leggerla più tardi.",
+  'library.remove': "Rimuovi {title}",
+  'library.loadFailed': "Impossibile caricare la biblioteca: {error}",
+  'library.markFailed': "Impossibile salvare ciò che hai letto: {error}",
+  'library.removeFailed': "Impossibile rimuovere la pagina: {error}",
 
   'catalog.title': 'Feed popolari',
   'catalog.intro': 'Scegli una lingua e i tuoi interessi, poi iscriviti a più feed in una volta.',

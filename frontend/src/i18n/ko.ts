@@ -3,6 +3,7 @@ import type { MessageKey } from './index'
 
 const ko: Record<MessageKey, string> = {
   'nav.feed': '내 피드',
+  'nav.library': '서재',
   'nav.words': '단어장',
   'nav.settings': '설정',
   'nav.menu': '메뉴',
@@ -20,6 +21,7 @@ const ko: Record<MessageKey, string> = {
   'feed.duplicate': '이미 구독한 피드입니다.',
   'feed.notFeed': '이 주소에서 피드를 찾지 못했습니다. 페이지를 책처럼 읽을 수는 있습니다.',
   'feed.readPage': '페이지 읽기',
+  'feed.savePage': '서재에 저장',
   'feed.busy': '불러오는 중…',
   'feed.loadFailed': '피드 목록을 불러오지 못했습니다: {error}',
   'feed.updated': '피드를 업데이트했습니다.',
@@ -29,6 +31,17 @@ const ko: Record<MessageKey, string> = {
   'feed.markUnread': "안 읽음으로 표시",
   'feed.allRead': "모두 읽었습니다.",
   'feed.markFailed': "읽은 글을 저장하지 못했습니다: {error}",
+  'library.intro': "피드가 없는 사이트의 페이지를 저장해 두고 나중에 책처럼 읽습니다.",
+  'library.address': "페이지 주소",
+  'library.save': "저장",
+  'library.saved': "서재에 저장했습니다.",
+  'library.duplicate': "이미 서재에 있는 페이지입니다.",
+  'library.failed': "페이지를 읽지 못했습니다. 주소와 인터넷 연결을 확인하세요.",
+  'library.empty': "아직 저장한 페이지가 없습니다. 나중에 읽을 페이지의 주소를 저장해 보세요.",
+  'library.remove': "{title} 빼기",
+  'library.loadFailed': "서재를 불러오지 못했습니다: {error}",
+  'library.markFailed': "읽음 표시를 저장하지 못했습니다: {error}",
+  'library.removeFailed': "페이지를 빼지 못했습니다: {error}",
 
   'catalog.title': '인기 피드',
   'catalog.intro': '언어와 관심사를 고르고, 여러 피드를 한 번에 구독하세요.',

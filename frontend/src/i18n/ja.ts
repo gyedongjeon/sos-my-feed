@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const ja: Record<MessageKey, string> = {
   'nav.feed': "マイフィード",
+  'nav.library': "ライブラリ",
   'nav.words': "単語帳",
   'nav.settings': "設定",
   'nav.menu': "メニュー",
@@ -21,6 +22,7 @@ const ja: Record<MessageKey, string> = {
   'feed.duplicate': "すでに購読しています。",
   'feed.notFeed': "このアドレスにフィードが見つかりませんでした。ページを本のように読むことはできます。",
   'feed.readPage': "ページを読む",
+  'feed.savePage': "ライブラリに保存",
   'feed.busy': "読み込み中…",
   'feed.loadFailed': "フィードを読み込めませんでした: {error}",
   'feed.updated': "フィードを更新しました。",
@@ -30,6 +32,17 @@ const ja: Record<MessageKey, string> = {
   'feed.markUnread': "未読にする",
   'feed.allRead': "すべて読みました。",
   'feed.markFailed': "既読を保存できませんでした: {error}",
+  'library.intro': "フィードのないサイトのページを保存して、あとで本のように読めます。",
+  'library.address': "ページのURL",
+  'library.save': "保存",
+  'library.saved': "ライブラリに保存しました。",
+  'library.duplicate': "すでにライブラリにあります。",
+  'library.failed': "ページを読めませんでした。URLと接続を確認してください。",
+  'library.empty': "まだページはありません。あとで読みたいページのアドレスを保存しましょう。",
+  'library.remove': "{title}を外す",
+  'library.loadFailed': "ライブラリを読み込めませんでした: {error}",
+  'library.markFailed': "既読を保存できませんでした: {error}",
+  'library.removeFailed': "ページを外せませんでした: {error}",
 
   'catalog.title': '人気のフィード',
   'catalog.intro': '言語と興味のある分野を選んで、複数のフィードをまとめて購読しましょう。',

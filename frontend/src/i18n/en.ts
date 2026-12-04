@@ -2,6 +2,7 @@
 // "{name}" is filled in.
 export default {
   'nav.feed': 'My feed',
+  'nav.library': 'My library',
   'nav.words': 'My words',
   'nav.settings': 'Settings',
   'nav.menu': 'Menu',
@@ -19,6 +20,7 @@ export default {
   'feed.duplicate': 'Already subscribed.',
   'feed.notFeed': 'No feed was found at this address. You can still read the page as a book.',
   'feed.readPage': 'Read the page',
+  'feed.savePage': 'Save to my library',
   'feed.busy': 'Loading…',
   'feed.loadFailed': 'Could not load your feeds: {error}',
   'feed.updated': 'Feeds updated.',
@@ -28,6 +30,17 @@ export default {
   'feed.markUnread': 'Mark as unread',
   'feed.allRead': 'You are all caught up.',
   'feed.markFailed': 'Could not save what you have read: {error}',
+  'library.intro': 'Pages from sites without a feed, saved to read later like a book.',
+  'library.address': 'Page URL',
+  'library.save': 'Save',
+  'library.saved': 'Saved to your library.',
+  'library.duplicate': 'Already in your library.',
+  'library.failed': 'Could not read the page. Check its URL and your connection.',
+  'library.empty': 'No pages yet. Save the address of a page to read it later.',
+  'library.remove': 'Remove {title}',
+  'library.loadFailed': 'Could not load your library: {error}',
+  'library.markFailed': 'Could not save what you have read: {error}',
+  'library.removeFailed': 'Could not remove the page: {error}',
 
   'catalog.title': 'Popular feeds',
   'catalog.intro': 'Choose a language and what interests you, then subscribe to several feeds at once.',
