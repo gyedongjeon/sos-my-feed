@@ -4,7 +4,7 @@ they were last read."""
 import sqlite3
 
 from .db import get_connection
-from .feeds import UNREADABLE, download
+from .feeds import UNREADABLE, download, feed_address
 from .problem import Problem
 
 
@@ -43,6 +43,14 @@ def list_feeds() -> list[dict]:
         return _feeds(conn)
 
 
+def _named_feed(url: str) -> str | None:
+    """The feed the page at an address names, if it is a page that names one."""
+    try:
+        return feed_address(url)
+    except UNREADABLE:
+        return None
+
+
 def subscribe(url: str) -> dict:
     url = url.strip()
     with get_connection() as conn:
@@ -51,7 +59,14 @@ def subscribe(url: str) -> dict:
     try:
         read = download(url)
     except UNREADABLE as e:
-        raise Problem(502, "Could not read this feed.") from e
+        # Not a feed: perhaps a page of the site, which names its feed as browsers find it.
+        url = _named_feed(url)
+        if url is None:
+            raise Problem(502, "Could not read this feed.") from e
+        try:
+            read = download(url)
+        except UNREADABLE as e:
+            raise Problem(502, "Could not read this feed.") from e
     with get_connection() as conn:
         try:
             feed_id = conn.execute("INSERT INTO feeds (url, title) VALUES (?, ?)", (url, read["title"])).lastrowid

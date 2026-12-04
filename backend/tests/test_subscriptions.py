@@ -28,6 +28,9 @@ def web(monkeypatch):
         return feeds[url]
 
     monkeypatch.setattr(subscriptions, "download", download)
+    # The pages that name a feed, by address, and the feed each names.
+    feeds["pages"] = {}
+    monkeypatch.setattr(subscriptions, "feed_address", lambda url: feeds["pages"].get(url))
     return feeds
 
 
@@ -64,6 +67,29 @@ def test_an_address_that_cannot_be_read_is_not_subscribed_to(client, web):
     response = client.post("/api/feeds", json={"url": "https://example.org/page"})
     assert response.status_code == 502
     assert response.json()["detail"] == "Could not read this feed."
+    assert client.get("/api/feeds").json() == []
+
+
+def test_subscribing_to_a_page_subscribes_to_the_feed_it_names(client, web):
+    web[NEWS] = {"title": "News", "articles": [article("first")]}
+    web["pages"]["https://example.org/"] = NEWS
+    response = client.post("/api/feeds", json={"url": "https://example.org/"})
+    assert response.status_code == 201
+    assert response.json()["url"] == NEWS
+    assert response.json()["title"] == "News"
+
+
+def test_a_page_whose_feed_is_subscribed_to_already_is_not_subscribed_to_again(client, web):
+    web[NEWS] = {"title": "News", "articles": []}
+    web["pages"]["https://example.org/"] = NEWS
+    client.post("/api/feeds", json={"url": NEWS})
+    assert client.post("/api/feeds", json={"url": "https://example.org/"}).status_code == 409
+    assert len(client.get("/api/feeds").json()) == 1
+
+
+def test_a_page_whose_feed_cannot_be_read_is_not_subscribed_to(client, web):
+    web["pages"]["https://example.org/"] = "https://example.org/broken-feed"
+    assert client.post("/api/feeds", json={"url": "https://example.org/"}).status_code == 502
     assert client.get("/api/feeds").json() == []
 
 
