@@ -14,6 +14,7 @@ def test_reader_returns_article_paragraphs_without_page_controls(monkeypatch):
     headers["Content-Type"] = "text/html"
     monkeypatch.setattr(articles, "fetch_public", lambda url: (html, url, headers))
     assert read_article("https://example.org") == {
+        "title": "",
         "blocks": [
             {"kind": "paragraph", "text": "First sentence."},
             {"kind": "paragraph", "text": "Second & last."},
@@ -51,7 +52,7 @@ def test_the_text_of_an_article_is_answered(client, monkeypatch):
     headers["Content-Type"] = "text/html"
     monkeypatch.setattr(articles, "fetch_public", lambda url: (b"<article><p>News.</p></article>", url, headers))
     response = client.post("/api/article", json={"url": "https://example.org/story"})
-    assert response.json() == {"blocks": [{"kind": "paragraph", "text": "News."}]}
+    assert response.json() == {"title": "", "blocks": [{"kind": "paragraph", "text": "News."}]}
 
 
 def test_an_article_that_cannot_be_read_is_reported(client, monkeypatch):
@@ -169,6 +170,7 @@ def test_the_article_answer_carries_its_pictures(client, monkeypatch):
     page = b'<article><p>News.</p><figure><img src="https://example.org/a.jpg" alt="A"><figcaption>Cap</figcaption></figure></article>'
     monkeypatch.setattr(articles, "fetch_public", lambda url: (page, url, headers))
     assert client.post("/api/article", json={"url": "https://example.org/story"}).json() == {
+        "title": "",
         "blocks": [
             {"kind": "paragraph", "text": "News."},
             {"kind": "image", "src": "https://example.org/a.jpg", "alt": "A", "text": "Cap"},
@@ -224,3 +226,26 @@ def test_a_picture_shown_twice_is_kept_once():
     parser = ArticleParser("https://example.org/story")
     parser.feed('<article><img src="/a.jpg" alt="A"/><p>Text.</p><img src="/a.jpg" alt="A"/></article>')
     assert [block["kind"] for block in parser.blocks()] == ["image", "paragraph"]
+
+
+def test_the_title_a_page_gives_for_sharing_is_its_title():
+    parser = ArticleParser("https://example.org/story")
+    parser.feed(
+        '<html><head><title>Story | Example News</title>'
+        '<meta property="og:title" content=" The  story "></head><body><article><p>Text.</p></article></body></html>'
+    )
+    assert parser.title == "The story"
+
+
+def test_a_page_without_a_title_for_sharing_is_titled_by_its_title_element():
+    parser = ArticleParser("https://example.org/story")
+    parser.feed("<html><head><title>A &amp; B\n</title></head><body><article><p>Text.</p></article></body></html>")
+    assert parser.title == "A & B"
+
+
+def test_the_article_answer_carries_the_title_of_its_page(client, monkeypatch):
+    headers = Message()
+    headers["Content-Type"] = "text/html"
+    page = b"<head><title>A page</title></head><article><p>News.</p></article>"
+    monkeypatch.setattr(articles, "fetch_public", lambda url: (page, url, headers))
+    assert client.post("/api/article", json={"url": "https://example.org/story"}).json()["title"] == "A page"

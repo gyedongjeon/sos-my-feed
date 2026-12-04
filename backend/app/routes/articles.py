@@ -38,6 +38,8 @@ Block = Annotated[Union[TextBlock, ImageBlock, VideoBlock], Field(discriminator=
 
 
 class ArticleText(BaseModel):
+    # The title of the page; empty when it has none.
+    title: str
     # The text of the article in reading order.
     blocks: list[Block]
 
