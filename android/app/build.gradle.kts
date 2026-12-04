@@ -48,7 +48,7 @@ android {
 // The part of the backend that needs only Python itself; `routes` and the model need more.
 val backend by tasks.registering(Sync::class) {
     from("../../backend") {
-        include("app/*.py")
+        include("app/*.py", "app/directory/*.py")
         exclude("app/main.py", "app/via_litellm.py")
     }
     into(layout.buildDirectory.dir("backend"))

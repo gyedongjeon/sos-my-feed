@@ -1,0 +1,27 @@
+"""Feeds in Thai: (title, address, kind, topics, what it is about, featured)."""
+
+FEEDS = [
+    ('มติชน', 'https://www.matichon.co.th/feed', 'news', 'general', '', True),
+    ('ข่าวสด', 'https://www.khaosod.co.th/feed', 'news', 'general', '', True),
+    ('ประชาไท', 'https://prachatai.com/rss.xml', 'news', 'general', '', True),
+    ('ไทยรัฐ', 'https://www.thairath.co.th/rss/news', 'news', 'general', '', True),
+    ('The Standard', 'https://thestandard.co/feed/', 'news', 'general', '', True),
+    ('ผู้จัดการออนไลน์', 'https://mgronline.com/store/rss/index.xml', 'news', 'general', '', True),
+    ('BBC News ไทย', 'https://feeds.bbci.co.uk/thai/rss.xml', 'news', 'world', '', True),
+    ('มติชน · ต่างประเทศ', 'https://www.matichon.co.th/foreign/feed', 'news', 'world', '', True),
+    ('ข่าวสด · ต่างประเทศ', 'https://www.khaosod.co.th/around-the-world-news/feed', 'news', 'world', '', True),
+    ('ประชาชาติธุรกิจ', 'https://www.prachachat.net/feed', 'news', 'business', '', True),
+    ('ไทยรัฐ · เศรษฐกิจ', 'https://www.thairath.co.th/rss/money', 'news', 'business', '', True),
+    ('มติชน · เศรษฐกิจ', 'https://www.matichon.co.th/economy/feed', 'news', 'business', '', True),
+    ('ข่าวสด · เศรษฐกิจ', 'https://www.khaosod.co.th/economics/feed', 'news', 'business', '', True),
+    ('Brand Inside', 'https://brandinside.asia/feed/', 'news', 'business tech', '', True),
+    ('Blognone', 'https://www.blognone.com/atom.xml', 'news', 'tech', '', True),
+    ('Techsauce', 'https://techsauce.co/feed', 'news', 'tech', '', True),
+    ('ไทยรัฐ · กีฬา', 'https://www.thairath.co.th/rss/sport', 'news', 'sports', '', True),
+    ('มติชน · กีฬา', 'https://www.matichon.co.th/sport/feed', 'news', 'sports', '', True),
+    ('ข่าวสด · กีฬา', 'https://www.khaosod.co.th/sports/feed', 'news', 'sports', '', True),
+    ('ไทยรัฐ · บันเทิง', 'https://www.thairath.co.th/rss/entertain', 'news', 'culture', '', True),
+    ('มติชน · บันเทิง', 'https://www.matichon.co.th/entertainment/feed', 'news', 'culture', '', True),
+    ('ข่าวสด · บันเทิง', 'https://www.khaosod.co.th/entertainment/feed', 'news', 'culture', '', True),
+    ('The Momentum', 'https://themomentum.co/feed/', 'news', 'culture', '', True),
+]

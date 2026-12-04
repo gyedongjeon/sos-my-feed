@@ -49,6 +49,7 @@ const tr: Record<MessageKey, string> = {
   'catalog.title': 'Popüler akışlar',
   'catalog.intro': 'Bir dil ve ilgi alanlarınızı seçin, ardından birkaç akışa birden abone olun.',
   'catalog.language': 'Akışların dili',
+  'catalog.loadFailed': "Popüler akışlar yüklenemedi. Birazdan tekrar deneyin.",
   'catalog.interests': 'İlgi alanları',
   'catalog.topic.general': 'Manşetler',
   'catalog.topic.world': 'Dünya',

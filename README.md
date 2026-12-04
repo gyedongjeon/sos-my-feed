@@ -15,7 +15,7 @@ an article inside the app, page by page.
 Part of the SOS series, next to [SOS My Language](https://github.com/sosmyapp/sos-my-language).
 
 ## Features
-- **Popular feeds to start from**: 599 feeds in all 19 languages of the pages: well-known news sites by topic (top stories, world, business, technology, science, sports, culture), among them the English editions of outlets from Europe, Korea, Japan, and elsewhere (DW, Yonhap, Nikkei Asia, …). Each was checked to be readable in the app: sites behind a paywall, or refusing the app, are left out. Pick a language and your interests, tick the feeds, and subscribe to them in one go, without copying an address.
+- **Popular feeds to start from**: 593 feeds in all 19 languages of the pages: well-known news sites by topic (top stories, world, business, technology, science, sports, culture), among them the English editions of outlets from Europe, Korea, Japan, and elsewhere (DW, Yonhap, Nikkei Asia, …). Each was checked to be readable in the app: sites behind a paywall, or refusing the app, are left out. Pick a language and your interests, tick the feeds, and subscribe to them in one go, without copying an address.
 - **One list for everything you follow**: the articles of every feed, newest first, or those of one feed, with how many of them you have not read yet. Show only the unread ones, or mark them all as read at once. New articles come in on their own while the app is open.
 - **Reading in the app, like a book**: an article opens as its text and pictures, without the page's scripts, ads, or menus, in the manner of the [Re:Leaf](https://github.com/gyedongjeon/releaf) reader: pages instead of scrolling, one or two at a time, turned with a tap on either side. Select a word to look it up in Wiktionary or on Google, or, with an AI model of your choice, have it explained in its sentence; keep it in **My words** with its sentence. YouTube and Vimeo videos play in the reader; any article, and any other video, opens on the site's own page with one click.
 - **Pages without a feed, too**: keep any article in **My library** by its address, and read it in the same reader, even after it is gone from its site.
@@ -302,8 +302,9 @@ for each other language (`ko.ts`, `ja.ts`, `zh-Hans.ts`, ...) the same keys in t
    filled in and must be kept.
 2. Add the language to `LANGUAGES` in `frontend/src/languages.ts` (its code, its own name, and
    the browser language tags it stands for), list the file in `frontend/src/i18n/index.ts`, and
-   allow its code in `Settings` of `backend/app/routes/settings.py` and `LANGUAGE_NAMES` of
-   `backend/app/settings.py`.
+   allow its code in `Settings` of `backend/app/routes/settings.py`, `LANGUAGE_NAMES` of
+   `backend/app/settings.py`, and the directory of feeds (`backend/app/directory/`: a module of
+   its feeds, its code in `LANGUAGES`, and in `routes/directory.py`).
 3. Run the tests. TypeScript refuses a file that lacks a key, and
    `frontend/src/i18n/files.test.ts` checks that every language has its file, with every text
    and the names to fill in.
@@ -312,7 +313,12 @@ A page must not contain a fixed text: use `t('key')`.
 
 ## Structure
 - `backend/` — FastAPI app. Everything it stores lives in `backend/data/` (git-ignored): the SQLite file `app.db` (subscriptions, their articles, settings, the AI model and its key, and the saved words with their explanations).
-- `frontend/` — Vue 3 app; `src/catalog.ts` lists the popular feeds (each read and found current on 2026-11-26, and its articles found readable in the reader on 2026-12-04; a feed that stops working is taken out); `src/i18n/` holds the texts of the pages in each language they are written in; `/api` requests are proxied to the backend by Vite. Once built (`npm run build`), the backend serves it too, so http://127.0.0.1:8000 alone runs the whole app.
+  `app/directory/` is the directory of feeds the app knows, a module for each language: news
+  sites, magazines, newsletters, and blogs, by topic. The popular feeds are those marked
+  `featured`. Each feed's newest articles were found readable in the reader;
+  `uv run python scripts/check_directory.py` reads them again (or candidates, with `--new`) and
+  names those that can no longer be read, behind a paywall, refusing the app, or gone.
+- `frontend/` — Vue 3 app; `src/catalog.ts` shows the popular feeds, which the backend lists from its directory; `src/i18n/` holds the texts of the pages in each language they are written in; `/api` requests are proxied to the backend by Vite. Once built (`npm run build`), the backend serves it too, so http://127.0.0.1:8000 alone runs the whole app.
 - `desktop/` — Electron shell that starts the backend and shows the app in a window.
 - `android/` — Android app (Kotlin): a WebView shows the built frontend, and Python in the app (Chaquopy) runs the backend's modules through `backend/app/bridge.py`, without FastAPI and without a port.
 

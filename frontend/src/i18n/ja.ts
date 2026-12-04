@@ -49,6 +49,7 @@ const ja: Record<MessageKey, string> = {
   'catalog.title': '人気のフィード',
   'catalog.intro': '言語と興味のある分野を選んで、複数のフィードをまとめて購読しましょう。',
   'catalog.language': 'フィードの言語',
+  'catalog.loadFailed': "人気のフィードを読み込めませんでした。しばらくしてからもう一度お試しください。",
   'catalog.interests': '興味のある分野',
   'catalog.topic.general': '主要ニュース',
   'catalog.topic.world': '国際',

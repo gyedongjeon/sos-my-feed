@@ -49,6 +49,7 @@ const zhHans: Record<MessageKey, string> = {
   'catalog.title': '热门订阅源',
   'catalog.intro': '选择语言和感兴趣的主题，一次订阅多个订阅源。',
   'catalog.language': '订阅源的语言',
+  'catalog.loadFailed': "无法加载热门订阅源。请稍后再试。",
   'catalog.interests': '兴趣',
   'catalog.topic.general': '要闻',
   'catalog.topic.world': '国际',

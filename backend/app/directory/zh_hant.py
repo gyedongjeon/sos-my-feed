@@ -1,0 +1,28 @@
+"""Feeds in Traditional Chinese: (title, address, kind, topics, what it is about, featured)."""
+
+FEEDS = [
+    ('自由時報', 'https://news.ltn.com.tw/rss/all.xml', 'news', 'general', '', True),
+    ('中央社', 'https://feeds.feedburner.com/rsscna/politics', 'news', 'general', '', True),
+    ('公視新聞', 'https://news.pts.org.tw/xml/newsfeed.xml', 'news', 'general', '', True),
+    ('報導者', 'https://www.twreporter.org/a/rss2.xml', 'news', 'general', '', True),
+    ('BBC 中文 繁體', 'https://feeds.bbci.co.uk/zhongwen/trad/rss.xml', 'news', 'world', '', True),
+    ('法廣 RFI 中文 繁體', 'https://www.rfi.fr/tw/rss', 'news', 'world', '', True),
+    ('自由時報 · 國際', 'https://news.ltn.com.tw/rss/world.xml', 'news', 'world', '', True),
+    ('中央社 · 國際', 'https://feeds.feedburner.com/rsscna/intworld', 'news', 'world', '', True),
+    ('香港電台 · 國際', 'https://rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml', 'news', 'world', '', True),
+    ('自由時報 · 財經', 'https://news.ltn.com.tw/rss/business.xml', 'news', 'business', '', True),
+    ('香港電台 · 財經', 'https://rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml', 'news', 'business', '', True),
+    ('科技新報', 'https://technews.tw/feed/', 'news', 'tech', '', True),
+    ('iThome', 'https://www.ithome.com.tw/rss', 'news', 'tech', '', True),
+    ('中央社 · 科技', 'https://feeds.feedburner.com/rsscna/technology', 'news', 'tech', '', True),
+    ('INSIDE', 'https://www.inside.com.tw/feed/rss', 'news', 'tech', '', True),
+    ('泛科學', 'https://pansci.asia/feed', 'news', 'science', '', True),
+    ('自由時報 · 體育', 'https://news.ltn.com.tw/rss/sports.xml', 'news', 'sports', '', True),
+    ('中央社 · 運動', 'https://feeds.feedburner.com/rsscna/sport', 'news', 'sports', '', True),
+    ('香港電台 · 體育', 'https://rthk.hk/rthk/news/rss/c_expressnews_csport.xml', 'news', 'sports', '', True),
+    ('中央社 · 文化', 'https://feeds.feedburner.com/rsscna/culture', 'news', 'culture', '', True),
+    ('自由時報 · 藝文', 'https://news.ltn.com.tw/rss/art.xml', 'news', 'culture', '', True),
+    ('Mr. Market 市場先生', 'https://rich01.com/feed/', 'blog', 'business', '', False),
+    ('Ken 的生活', 'https://kenlu.net/feed/', 'blog', 'tech', '', False),
+    ('閱讀前哨站 (瓦基)', 'https://readingoutpost.com/feed/', 'blog', 'culture', '', False),
+]

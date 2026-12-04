@@ -13,6 +13,7 @@ from .problem import Problem
 from .routes.articles import router as articles_router
 from .routes.llm_settings import router as llm_settings_router
 from .routes.opml import router as opml_router
+from .routes.directory import router as directory_router
 from .routes.other_apps import router as other_apps_router
 from .routes.pages import router as pages_router
 from .routes.settings import router as settings_router
@@ -32,6 +33,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="sos-my-feed", lifespan=lifespan)
 app.include_router(articles_router)
+app.include_router(directory_router)
 app.include_router(llm_settings_router)
 app.include_router(opml_router)
 app.include_router(other_apps_router)

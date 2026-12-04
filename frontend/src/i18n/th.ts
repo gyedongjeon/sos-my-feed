@@ -49,6 +49,7 @@ const th: Record<MessageKey, string> = {
   'catalog.title': 'ฟีดยอดนิยม',
   'catalog.intro': 'เลือกภาษาและเรื่องที่สนใจ แล้วติดตามหลายฟีดได้ในครั้งเดียว',
   'catalog.language': 'ภาษาของฟีด',
+  'catalog.loadFailed': "โหลดฟีดยอดนิยมไม่ได้ โปรดลองอีกครั้งในอีกสักครู่",
   'catalog.interests': 'ความสนใจ',
   'catalog.topic.general': 'ข่าวเด่น',
   'catalog.topic.world': 'ต่างประเทศ',

@@ -49,6 +49,7 @@ const zhHant: Record<MessageKey, string> = {
   'catalog.title': '熱門訂閱源',
   'catalog.intro': '選擇語言和感興趣的主題，一次訂閱多個訂閱源。',
   'catalog.language': '訂閱源的語言',
+  'catalog.loadFailed': "無法載入熱門訂閱來源。請稍後再試。",
   'catalog.interests': '興趣',
   'catalog.topic.general': '要聞',
   'catalog.topic.world': '國際',

@@ -47,6 +47,7 @@ export default {
   'catalog.title': 'Popular feeds',
   'catalog.intro': 'Choose a language and what interests you, then subscribe to several feeds at once.',
   'catalog.language': 'Language of the feeds',
+  'catalog.loadFailed': 'Could not load the popular feeds. Try again in a moment.',
   'catalog.interests': 'Interests',
   'catalog.topic.general': 'Top stories',
   'catalog.topic.world': 'World',

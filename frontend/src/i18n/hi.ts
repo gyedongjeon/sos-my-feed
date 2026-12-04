@@ -49,6 +49,7 @@ const hi: Record<MessageKey, string> = {
   'catalog.title': 'लोकप्रिय फ़ीड',
   'catalog.intro': 'भाषा और अपनी रुचियाँ चुनें, फिर कई फ़ीड एक साथ सब्सक्राइब करें।',
   'catalog.language': 'फ़ीड की भाषा',
+  'catalog.loadFailed': "लोकप्रिय फ़ीड लोड नहीं हो सकीं। थोड़ी देर में फिर से कोशिश करें।",
   'catalog.interests': 'रुचियाँ',
   'catalog.topic.general': 'मुख्य समाचार',
   'catalog.topic.world': 'दुनिया',

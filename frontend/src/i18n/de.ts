@@ -49,6 +49,7 @@ const de: Record<MessageKey, string> = {
   'catalog.title': 'Beliebte Feeds',
   'catalog.intro': 'Wähle eine Sprache und deine Interessen und abonniere mehrere Feeds auf einmal.',
   'catalog.language': 'Sprache der Feeds',
+  'catalog.loadFailed': "Die beliebten Feeds konnten nicht geladen werden. Versuche es gleich noch einmal.",
   'catalog.interests': 'Interessen',
   'catalog.topic.general': 'Schlagzeilen',
   'catalog.topic.world': 'Ausland',

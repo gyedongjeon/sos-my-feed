@@ -49,6 +49,7 @@ const fr: Record<MessageKey, string> = {
   'catalog.title': 'Flux populaires',
   'catalog.intro': 'Choisissez une langue et vos centres d’intérêt, puis abonnez-vous à plusieurs flux d’un coup.',
   'catalog.language': 'Langue des flux',
+  'catalog.loadFailed': "Impossible de charger les flux populaires. Réessayez dans un instant.",
   'catalog.interests': 'Centres d’intérêt',
   'catalog.topic.general': 'À la une',
   'catalog.topic.world': 'International',

@@ -49,6 +49,7 @@ const pl: Record<MessageKey, string> = {
   'catalog.title': 'Popularne kanały',
   'catalog.intro': 'Wybierz język i to, co cię interesuje, a potem subskrybuj kilka kanałów naraz.',
   'catalog.language': 'Język kanałów',
+  'catalog.loadFailed': "Nie udało się wczytać popularnych kanałów. Spróbuj ponownie za chwilę.",
   'catalog.interests': 'Zainteresowania',
   'catalog.topic.general': 'Najważniejsze',
   'catalog.topic.world': 'Świat',

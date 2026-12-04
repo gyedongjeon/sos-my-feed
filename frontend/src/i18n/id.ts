@@ -49,6 +49,7 @@ const id: Record<MessageKey, string> = {
   'catalog.title': 'Feed populer',
   'catalog.intro': 'Pilih bahasa dan minat Anda, lalu berlangganan beberapa feed sekaligus.',
   'catalog.language': 'Bahasa feed',
+  'catalog.loadFailed': "Tidak dapat memuat feed populer. Coba lagi sebentar lagi.",
   'catalog.interests': 'Minat',
   'catalog.topic.general': 'Berita utama',
   'catalog.topic.world': 'Dunia',
