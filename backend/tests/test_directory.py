@@ -34,6 +34,13 @@ def test_every_language_has_popular_feeds_to_start_from():
         assert any(feed["featured"] for feed in directory.feeds(language)), language
 
 
+def test_the_popular_feeds_are_about_the_topics_they_are_chosen_by():
+    for language in PAGE_LANGUAGES:
+        for feed in directory.feeds(language):
+            if feed["featured"]:
+                assert set(feed["topics"]) <= set(directory.POPULAR_TOPICS), feed
+
+
 def test_personal_blogs_are_not_among_the_popular_feeds():
     blogs = [feed for language in PAGE_LANGUAGES for feed in directory.feeds(language) if feed["kind"] == "blog"]
     assert blogs
