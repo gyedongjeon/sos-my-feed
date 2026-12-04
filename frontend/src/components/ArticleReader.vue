@@ -10,6 +10,7 @@ import { imageAddress, isTap, PAGE_GAP, pageCount, type Press, READER_THEMES, si
 import { useSettingsStore } from '../stores/settings'
 import type { Block, Explanation, ReaderSettings, ReaderTheme } from '../types'
 import { useLLMStore } from '../stores/llm'
+import { usePagesStore } from '../stores/pages'
 import { useWordsStore } from '../stores/words'
 import { wordPlace } from '../wordPlace'
 import { chosenWord, dictionaryLinks, sentenceAround } from '../words'
@@ -29,6 +30,7 @@ const emit = defineEmits<{ close: [] }>()
 const settings = useSettingsStore()
 const words = useWordsStore()
 const llm = useLLMStore()
+const pages = usePagesStore()
 const dialog = ref<HTMLDialogElement>()
 // What is seen of the pages, and all of them laid out side by side behind it.
 const view = ref<HTMLElement>()
@@ -63,6 +65,8 @@ const explainError = ref('')
 let explainRequest = 0
 
 const THEMES = Object.keys(READER_THEMES) as ReaderTheme[]
+// How long what keeping the article in the library came to is shown.
+const KEEP_NOTE_MS = 3000
 // The menu is in sight for this long when an article opens, so that it is known to be there.
 const MENU_GLIMPSE_MS = 3000
 
@@ -215,6 +219,27 @@ const sliderValue = (event: Event) => Number((event.target as HTMLInputElement).
 const preview = (changed: Partial<ReaderSettings>) => settings.previewReader(changed)
 const choose = (changed: Partial<ReaderSettings>) => settings.setReader(changed)
 
+// The page as the library keeps it, if it does, and what keeping it or taking it out came to.
+const keptPage = computed(() => pages.find(props.article.url))
+const keepNote = ref('')
+let hideKeepNote: ReturnType<typeof setTimeout> | undefined
+
+/** Keeps the article in the library, under the title its feed gives it, or takes it out. */
+async function toggleKept() {
+  const page = keptPage.value
+  let note: string
+  if (page) {
+    await pages.remove(page.id)
+    note = pages.error || t('library.removed')
+  } else {
+    await pages.save(props.article.url, props.article.title || undefined)
+    note = pages.message ? t(pages.message) : ''
+  }
+  keepNote.value = note
+  clearTimeout(hideKeepNote)
+  hideKeepNote = setTimeout(() => (keepNote.value = ''), KEEP_NOTE_MS)
+}
+
 function download() {
   const date = new Date().toISOString().split('T')[0]
   saveFile(markdownFileName(title.value, date), articleMarkdown({ ...props.article, title: title.value }, blocks.value, date, t('reader.video')), 'text/markdown')
@@ -251,6 +276,7 @@ onMounted(async () => {
   document.addEventListener('selectionchange', selectionChanged)
   void words.load()
   void llm.load()
+  void pages.load()
   try {
     const text = props.text
       ? await props.text()
@@ -275,6 +301,7 @@ onUnmounted(() => {
   controller.abort()
   observer?.disconnect()
   clearTimeout(hideMenu)
+  clearTimeout(hideKeepNote)
   document.removeEventListener('selectionchange', selectionChanged)
 })
 </script>
@@ -499,6 +526,17 @@ onUnmounted(() => {
       <a class="btn btn-ghost btn-circle btn-sm" :href="article.url" target="_blank" rel="noreferrer" :aria-label="t('reader.original')" :title="t('reader.original')">
         <ReaderIcon name="external" />
       </a>
+      <button
+        class="btn btn-ghost btn-circle btn-sm"
+        :class="{ 'text-primary': keptPage }"
+        :aria-label="t('reader.keep')"
+        :aria-pressed="!!keptPage"
+        :title="t('reader.keep')"
+        :disabled="pages.busy"
+        @click="toggleKept"
+      >
+        <ReaderIcon name="bookmark" :class="{ 'fill-current': keptPage }" />
+      </button>
       <button class="btn btn-ghost btn-circle btn-sm" :aria-label="t('reader.download')" :title="t('reader.download')" :disabled="!blocks.length" @click="download">
         <ReaderIcon name="download" />
       </button>
@@ -506,6 +544,10 @@ onUnmounted(() => {
         <ReaderIcon name="close" />
       </button>
     </nav>
+
+    <div v-if="keepNote" data-reader-ui class="toast toast-top toast-center z-50">
+      <p role="status" class="alert alert-soft text-sm">{{ keepNote }}</p>
+    </div>
 
     <ReaderTutorial v-if="!settings.reader.tutorialSeen && !tutorialDismissed" @done="tutorialDone" />
   </dialog>

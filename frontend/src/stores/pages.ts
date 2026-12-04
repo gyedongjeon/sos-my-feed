@@ -4,6 +4,18 @@ import { type MessageKey, t } from '../i18n'
 import { firstAddress } from '../shared'
 import type { Block, SavedPage } from '../types'
 
+/** An address as the library keeps it, without the part that only points into the page; null
+ * for what is not an address. */
+function kept(address: string): string | null {
+  try {
+    const parsed = new URL(address.trim())
+    parsed.hash = ''
+    return parsed.href
+  } catch {
+    return null
+  }
+}
+
 /** The library: pages from no feed, newest first, kept with their text. The backend keeps them. */
 export const usePagesStore = defineStore('pages', {
   state: () => ({
@@ -23,19 +35,28 @@ export const usePagesStore = defineStore('pages', {
         this.error = t('library.loadFailed', { error: (e as Error).message })
       }
     },
-    /** Saves the page at an address and puts it at the top; undefined when it was not saved. */
-    async save(address: string): Promise<SavedPage | undefined> {
+    /** The page kept at an address, if it is. */
+    find(address: string): SavedPage | undefined {
+      const url = kept(address)
+      return this.pages.find((page) => page.url === url)
+    },
+    /** Saves the page at an address, under a title given for it such as its feed's or else its
+     * own, and puts it at the top; undefined when it was not saved. */
+    async save(address: string, title?: string): Promise<SavedPage | undefined> {
       if (this.busy) return
       this.message = null
+      const url = kept(address)
+      if (!url) {
+        this.message = 'library.failed'
+        return
+      }
+      if (this.find(url)) {
+        this.message = 'library.duplicate'
+        return
+      }
       this.busy = true
       try {
-        const parsed = new URL(address.trim())
-        parsed.hash = ''
-        if (this.pages.some((page) => page.url === parsed.href)) {
-          this.message = 'library.duplicate'
-          return
-        }
-        const saved = await api<SavedPage>('/pages', { method: 'POST', json: { url: parsed.href } })
+        const saved = await api<SavedPage>('/pages', { method: 'POST', json: title ? { url, title } : { url } })
         this.pages = [saved, ...this.pages]
         this.message = 'library.saved'
         return saved
@@ -49,15 +70,7 @@ export const usePagesStore = defineStore('pages', {
      * already; undefined when it could not be saved. */
     async keep(text: string): Promise<SavedPage | undefined> {
       const address = firstAddress(text) ?? text
-      try {
-        const parsed = new URL(address.trim())
-        parsed.hash = ''
-        const kept = this.pages.find((page) => page.url === parsed.href)
-        if (kept) return kept
-      } catch {
-        // Not an address: saving it says so.
-      }
-      return this.save(address)
+      return this.find(address) ?? this.save(address)
     },
     /** Marks a page read, or unread again. The mark is shown at once and taken back if the
      * backend cannot keep it. */
