@@ -12,7 +12,7 @@ import re
 from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 
-from . import articles, directory, explanations, llm, llm_settings, opml, other_apps, pages, providers, settings, subscriptions, words
+from . import articles, directory, explanations, llm, llm_settings, opml, other_apps, pages, providers, recommendations, settings, subscriptions, words
 from .problem import Problem
 
 JSON = {"Content-Type": "application/json"}
@@ -100,6 +100,14 @@ def _directory(body, query):
     if language not in directory.LANGUAGES or featured not in ("true", "false"):
         _refuse()
     return 200, [feed for feed in directory.feeds(language) if feed["featured"] or featured == "false"]
+
+
+def _recommend(body, query):
+    values = _object(body)
+    language = values.get("language")
+    if language not in directory.LANGUAGES:
+        _refuse()
+    return 200, recommendations.recommend(_text(values, "interests", 500), language)
 
 
 def _other_apps(body, query):
@@ -201,6 +209,7 @@ ROUTES = [
         ("GET", r"/api/opml", _export),
         ("POST", r"/api/opml", lambda body, query: (200, opml.read(body.encode()))),
         ("GET", r"/api/directory", _directory),
+        ("POST", r"/api/directory/recommend", _recommend),
         ("GET", r"/api/other-apps", _other_apps),
         ("GET", r"/api/settings", lambda body, query: (200, settings.get_settings())),
         ("PUT", r"/api/settings", _save_settings),
