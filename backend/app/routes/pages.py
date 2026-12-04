@@ -1,0 +1,50 @@
+"""The library: pages from no feed, kept with their text."""
+from fastapi import APIRouter
+from pydantic import BaseModel, Field, StrictBool
+
+from .. import pages
+from .articles import ArticleText
+
+router = APIRouter(prefix="/api")
+
+
+class PageToSave(BaseModel):
+    url: str = Field(min_length=1, max_length=2000)
+
+
+class SavedPage(BaseModel):
+    id: int
+    url: str
+    # The title the page gave itself; empty when it gave none.
+    title: str
+    read: bool
+    saved_at: str
+
+
+class PageMarked(BaseModel):
+    read: StrictBool
+
+
+@router.get("/pages", response_model=list[SavedPage])
+def list_pages() -> list[dict]:
+    return pages.list_pages()
+
+
+@router.post("/pages", response_model=SavedPage, status_code=201)
+def save_page(body: PageToSave) -> dict:
+    return pages.save_page(body.url)
+
+
+@router.get("/pages/{page_id}/text", response_model=ArticleText)
+def page_text(page_id: int) -> dict:
+    return pages.page_text(page_id)
+
+
+@router.put("/pages/{page_id}/read", status_code=204)
+def mark_page(page_id: int, body: PageMarked) -> None:
+    pages.mark_page(page_id, body.read)
+
+
+@router.delete("/pages/{page_id}", status_code=204)
+def remove_page(page_id: int) -> None:
+    pages.remove_page(page_id)

@@ -12,7 +12,7 @@ import re
 from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 
-from . import articles, explanations, llm, llm_settings, opml, other_apps, providers, settings, subscriptions, words
+from . import articles, explanations, llm, llm_settings, opml, other_apps, pages, providers, settings, subscriptions, words
 from .problem import Problem
 
 JSON = {"Content-Type": "application/json"}
@@ -59,6 +59,17 @@ def _mark(feed_id, body, query):
 
 def _article(body, query):
     return 200, articles.article(_text(_object(body), "url", 2000))
+
+
+def _save_page(body, query):
+    return 201, pages.save_page(_text(_object(body), "url", 2000))
+
+
+def _mark_page(page_id, body, query):
+    read = _object(body).get("read")
+    if not isinstance(read, bool):
+        _refuse()
+    return 204, pages.mark_page(page_id, read)
 
 
 def _image(body, query):
@@ -163,6 +174,11 @@ ROUTES = [
         ("DELETE", r"/api/feeds/([0-9]{1,18})", lambda feed, body, query: (204, subscriptions.unsubscribe(feed))),
         ("POST", r"/api/article", _article),
         ("GET", r"/api/image", _image),
+        ("GET", r"/api/pages", lambda body, query: (200, pages.list_pages())),
+        ("POST", r"/api/pages", _save_page),
+        ("GET", r"/api/pages/([0-9]{1,18})/text", lambda page, body, query: (200, pages.page_text(page))),
+        ("PUT", r"/api/pages/([0-9]{1,18})/read", _mark_page),
+        ("DELETE", r"/api/pages/([0-9]{1,18})", lambda page, body, query: (204, pages.remove_page(page))),
         ("GET", r"/api/opml", _export),
         ("POST", r"/api/opml", lambda body, query: (200, opml.read(body.encode()))),
         ("GET", r"/api/other-apps", _other_apps),
