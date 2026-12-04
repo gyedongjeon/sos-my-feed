@@ -163,11 +163,12 @@ Wiktionary or on Google instead, and can still be saved to **My words**.
     - **Sharing a page with the app**: on Android, **Share** a link from the browser or any other
       app and choose SOS My Feed. On the desktop, drag a link onto the window. Either way, the page
       is kept in **My library** and opens in the reader; if it is kept already, it just opens.
-    - **Browsing inside the app** (desktop app): type an address under **My library** and choose
+    - **Browsing inside the app** (desktop and Android apps): type an address under **My library** and choose
       **Open**. The page opens inside the window under a bar with back, forward, reload, and the
       address. **Read** opens the article of the page shown in the reader; the bookmark keeps it in
       **My library**; the arrow opens it in your browser. The pages browsed have their own storage,
-      apart from the app's, are given no permissions, and cannot reach the app.
+      apart from the app's, are given no permissions, and cannot reach the app. On Android, the back button goes
+      back in the browser first.
 - The icon beside each article in the list, and **Open the original page** in the reader's menu,
   open the article's page on the site in your browser.
 - **Looking up a word**: select a word or a short phrase in an article (drag over it, double-click
