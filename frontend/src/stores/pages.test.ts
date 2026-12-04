@@ -155,3 +155,18 @@ describe('keeping a shared page', () => {
     expect(store.message).toBe('library.failed')
   })
 })
+
+describe('an article kept from the reader', () => {
+  it('is found by its address', async () => {
+    const { store } = await loaded([ESSAY])
+    expect(store.find(`${ESSAY.url}#top`)).toEqual(ESSAY)
+    expect(store.find('https://example.org/other')).toBeUndefined()
+    expect(store.find('not an address')).toBeUndefined()
+  })
+
+  it('is saved under the title of its feed', async () => {
+    const { store, fetchMock } = await loaded([], { 'POST /api/pages': { status: 201, body: NOTES } })
+    await store.save(NOTES.url, 'Notes, as the feed calls them')
+    expect(fetchMock.mock.calls[0][1]!.body).toBe('{"url":"https://example.org/notes","title":"Notes, as the feed calls them"}')
+  })
+})

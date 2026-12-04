@@ -62,7 +62,8 @@ def _article(body, query):
 
 
 def _save_page(body, query):
-    return 201, pages.save_page(_text(_object(body), "url", 2000))
+    values = _object(body)
+    return 201, pages.save_page(_text(values, "url", 2000), _text(values, "title", 500, shortest=0, default=""))
 
 
 def _mark_page(page_id, body, query):

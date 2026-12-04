@@ -10,6 +10,8 @@ router = APIRouter(prefix="/api")
 
 class PageToSave(BaseModel):
     url: str = Field(min_length=1, max_length=2000)
+    # The title to keep it under, such as that of its feed; empty takes the page's own.
+    title: str = Field(default="", max_length=500)
 
 
 class SavedPage(BaseModel):
@@ -32,7 +34,7 @@ def list_pages() -> list[dict]:
 
 @router.post("/pages", response_model=SavedPage, status_code=201)
 def save_page(body: PageToSave) -> dict:
-    return pages.save_page(body.url)
+    return pages.save_page(body.url, body.title)
 
 
 @router.get("/pages/{page_id}/text", response_model=ArticleText)

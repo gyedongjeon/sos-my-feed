@@ -22,8 +22,9 @@ def list_pages() -> list[dict]:
         return [_listed(row) for row in conn.execute(f"{LISTED} ORDER BY saved_at DESC, id DESC")]
 
 
-def save_page(url: str) -> dict:
-    """Reads the page at an address and keeps it, with its title and text."""
+def save_page(url: str, title: str = "") -> dict:
+    """Reads the page at an address and keeps it, with its text and the title given for it, such
+    as that of its feed, or else the title the page gives itself."""
     url = url.strip()
     with get_connection() as conn:
         if conn.execute("SELECT 1 FROM saved_pages WHERE url = ?", (url,)).fetchone():
@@ -36,7 +37,7 @@ def save_page(url: str) -> dict:
         try:
             page_id = conn.execute(
                 "INSERT INTO saved_pages (url, title, blocks) VALUES (?, ?, ?)",
-                (url, text["title"], json.dumps(text["blocks"])),
+                (url, title.strip() or text["title"], json.dumps(text["blocks"])),
             ).lastrowid
         except sqlite3.IntegrityError as e:
             # Saved in the meantime, by a second request for the same address.

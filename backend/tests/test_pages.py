@@ -96,3 +96,14 @@ def test_a_page_needs_an_address(client, web, body):
 def test_a_page_is_marked_with_true_or_false(client, web, body):
     page_id = save(client).json()["id"]
     assert client.put(f"/api/pages/{page_id}/read", json=body).status_code == 422
+
+
+def test_a_page_is_saved_under_the_title_given_for_it(client, web):
+    response = client.post("/api/pages", json={"url": "https://example.org/essay", "title": "As the feed calls it"})
+    assert response.json()["title"] == "As the feed calls it"
+    assert client.get(f"/api/pages/{response.json()['id']}/text").json()["title"] == "As the feed calls it"
+
+
+@pytest.mark.parametrize("title", [3, "x" * 501])
+def test_a_title_given_for_a_page_is_text_of_a_reasonable_length(client, web, title):
+    assert client.post("/api/pages", json={"url": "https://example.org/essay", "title": title}).status_code == 422

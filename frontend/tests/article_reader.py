@@ -348,6 +348,49 @@ def check_shared(page, url):
     page.get_by_role('button', name='Remove An essay').click()
 
 
+def show_menu(page, dialog):
+    """Brings the reader's menu into sight to stay: after the glimpse of it an article opens with,
+    which would hide it again, a tap on the middle."""
+    menu = dialog.locator('.menu-bar')
+    expect(menu).not_to_have_class(re.compile(r'\bshown\b'), timeout=5000)
+    tap(page, 0.5)
+    expect(menu).to_have_class(re.compile(r'\bshown\b'))
+    page.wait_for_timeout(400)
+
+
+def check_kept_article(page, url):
+    """An article of a feed is kept in the library from the reader, under its feed's title, and
+    taken out again the same way."""
+    page.goto(url)
+    page.get_by_role('button', name='Source Long article').click()
+    dialog = page.get_by_role('dialog')
+    keep = dialog.get_by_role('button', name='Save to my library')
+    show_menu(page, dialog)
+    expect(keep).to_have_attribute('aria-pressed', 'false')
+    keep.click()
+    expect(dialog.get_by_role('status').filter(has_text='Saved to your library.')).to_be_visible()
+    expect(keep).to_have_attribute('aria-pressed', 'true')
+    page.keyboard.press('Escape')
+    page.goto(url + 'library')
+    expect(page.get_by_role('heading', name='Long article')).to_be_visible()
+    page.get_by_role('button', name='example.org').filter(has_text='Long article').click()
+    show_menu(page, dialog)
+    keep.click()
+    expect(dialog.get_by_role('status').filter(has_text='Removed from your library.')).to_be_visible()
+    expect(keep).to_have_attribute('aria-pressed', 'false')
+    page.keyboard.press('Escape')
+    expect(page.get_by_text('No pages yet.')).to_be_visible()
+
+    # The menu, a button longer, still fits a narrow phone.
+    page.set_viewport_size(dict(width=360, height=640))
+    page.goto(url)
+    page.get_by_role('button', name='Source Long article').click()
+    box = dialog.locator('.menu-bar').bounding_box()
+    assert box['x'] >= 0 and box['x'] + box['width'] <= 360, box
+    page.keyboard.press('Escape')
+    page.set_viewport_size(dict(width=990, height=750))
+
+
 def check_words(page, url):
     """A word selected in an article is looked up in Wiktionary or on Google, without turning the page."""
     page.goto(url)
@@ -684,6 +727,7 @@ if __name__ == '__main__':
             check_page_from_no_feed(page, address)
             check_library(page, address)
             check_shared(page, address)
+            check_kept_article(page, address)
             check_words(page, address)
             check_explained(page, address)
             check_menu(page, address)

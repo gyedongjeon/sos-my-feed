@@ -184,6 +184,9 @@ Wiktionary or on Google instead, and can still be saved to **My words**.
       side by side are shown. Two pages need a window at least 720 pixels wide; a narrower one
       shows one page. The choices are saved.
     - **Open the original page**: the article's page on the site, in your browser.
+    - **Save to my library** (the bookmark): keeps the article in **My library** under its title,
+      with its text as it is now, to read again after it has left its feed. Pressed again, it
+      takes it out.
     - **Download as Markdown**: saves the article's text as a `.md` file named by the date and
       the title, with the title, address, and date in a front matter. Pictures are linked by
       their addresses on the site, and videos by a link.
