@@ -172,6 +172,8 @@ const de: Record<MessageKey, string> = {
   'settings.refreshMinutes': "Alle {count} Minuten",
   'settings.refreshHour': "Jede Stunde",
   'settings.refreshHours': "Alle {count} Stunden",
+  'settings.linksInside': "Originalseiten in der App öffnen",
+  'settings.linksInsideHint': "Aus: Sie öffnen sich in deinem Browser.",
   'settings.subscriptions': "Abos",
   'settings.remove': "Abo beenden",
   'settings.cancel': "Abbrechen",

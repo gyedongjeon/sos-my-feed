@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import ArticleReader from '../components/ArticleReader.vue'
 import FeedCatalog from '../components/FeedCatalog.vue'
 import MorseSignal from '../components/MorseSignal.vue'
+import OriginalLink from '../components/OriginalLink.vue'
 import ReaderIcon from '../components/ReaderIcon.vue'
 import { t } from '../i18n'
 import { siteName } from '../reader'
@@ -139,17 +140,15 @@ function open(post: Post) {
         >
           <span class="size-2.5 rounded-full border-2 border-primary" :class="{ 'bg-primary': !post.article.read }"></span>
         </button>
-        <a
+        <OriginalLink
           class="btn btn-ghost btn-circle btn-sm mr-3 shrink-0 text-base-content/60"
           :href="post.article.url"
-          target="_blank"
-          rel="noreferrer"
           @click="feeds.mark([post], true)"
           :aria-label="`${t('reader.original')}: ${post.article.title}`"
           :title="t('reader.original')"
         >
           <ReaderIcon name="external" />
-        </a>
+        </OriginalLink>
       </div>
       <section v-if="feeds.feeds.length && !feeds.posts.length" class="card card-border bg-base-100">
         <div class="card-body">

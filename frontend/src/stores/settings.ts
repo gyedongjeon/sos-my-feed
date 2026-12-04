@@ -14,6 +14,7 @@ interface Choices {
   theme: Theme
   reader: Partial<ReaderSettings>
   refreshMinutes: RefreshMinutes
+  linksInside: boolean
 }
 
 const readerOf = (saved: Settings): ReaderSettings => ({
@@ -42,6 +43,8 @@ export const useSettingsStore = defineStore('settings', {
     // The layout that is saved; `reader` differs from it while a choice is being tried.
     savedReader: { ...DEFAULT_READER },
     refreshMinutes: 30 as RefreshMinutes,
+    // Whether the links to an article's page open in the browser inside the app, where there is one.
+    linksInside: true,
     error: null as string | null,
   }),
   actions: {
@@ -50,6 +53,7 @@ export const useSettingsStore = defineStore('settings', {
       if (saved.language) this.language = saved.language
       this.theme = saved.theme
       this.refreshMinutes = saved.refresh_minutes
+      this.linksInside = saved.links_inside
       this.savedReader = readerOf(saved)
       this.reader = { ...this.savedReader }
     },
@@ -84,6 +88,7 @@ export const useSettingsStore = defineStore('settings', {
         reader_tutorial_seen: reader.tutorialSeen,
         reader_volume_keys: reader.volumeKeys,
         refresh_minutes: changed.refreshMinutes ?? this.refreshMinutes,
+        links_inside: changed.linksInside ?? this.linksInside,
       }
       try {
         this.keep(await api<Settings>('/settings', { method: 'PUT', json: next }))
@@ -100,6 +105,9 @@ export const useSettingsStore = defineStore('settings', {
     },
     setRefreshMinutes(refreshMinutes: RefreshMinutes) {
       return this.save({ refreshMinutes })
+    },
+    setLinksInside(linksInside: boolean) {
+      return this.save({ linksInside })
     },
     /** Shows the article with a layout that is not saved yet, as while a slider is dragged. */
     previewReader(changed: Partial<ReaderSettings>) {

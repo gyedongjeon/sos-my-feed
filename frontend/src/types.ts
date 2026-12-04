@@ -91,6 +91,8 @@ export interface Settings {
   reader_volume_keys: boolean
   /** How often the feeds are read again while the app is open, in minutes; 0 never. */
   refresh_minutes: RefreshMinutes
+  /** Whether the links to an article's page open in the browser inside the app, where there is one. */
+  links_inside: boolean
 }
 
 /** Where a word was chosen: the address and title of its article, and the title of its feed. */

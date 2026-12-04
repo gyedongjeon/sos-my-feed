@@ -172,6 +172,8 @@ const ja: Record<MessageKey, string> = {
   'settings.refreshMinutes': "{count}分ごと",
   'settings.refreshHour': "1時間ごと",
   'settings.refreshHours': "{count}時間ごと",
+  'settings.linksInside': "元のページをアプリ内で開く",
+  'settings.linksInsideHint': "オフにするとブラウザで開きます。",
   'settings.subscriptions': "購読リスト",
   'settings.remove': "購読解除",
   'settings.cancel': "キャンセル",

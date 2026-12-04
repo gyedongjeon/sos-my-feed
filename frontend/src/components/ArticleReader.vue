@@ -3,6 +3,7 @@
 // by a tap on either side or the arrow keys, on paper of a chosen colour, one or two at a time.
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from '../api'
+import { inAppBrowser } from '../browser'
 import { isNative, saveFile, takeVolumeKeys } from '../native'
 import { t } from '../i18n'
 import { articleMarkdown, markdownFileName } from '../markdown'
@@ -15,6 +16,7 @@ import { useWordsStore } from '../stores/words'
 import { wordPlace } from '../wordPlace'
 import { chosenWord, dictionaryLinks, sentenceAround } from '../words'
 import MorseSignal from './MorseSignal.vue'
+import OriginalLink from './OriginalLink.vue'
 import ReaderIcon from './ReaderIcon.vue'
 import ReaderTutorial from './ReaderTutorial.vue'
 
@@ -252,6 +254,12 @@ async function toggleKept() {
   hideKeepNote = setTimeout(() => (keepNote.value = ''), KEEP_NOTE_MS)
 }
 
+// The article's page opened in the browser inside the app is seen once the reader is closed; it
+// may be the page the reader was opened from, which the browser shows already.
+function leave() {
+  if (inAppBrowser() && settings.linksInside) dialog.value?.close()
+}
+
 function download() {
   const date = new Date().toISOString().split('T')[0]
   saveFile(markdownFileName(title.value, date), articleMarkdown({ ...props.article, title: title.value }, blocks.value, date, t('reader.video')), 'text/markdown')
@@ -361,7 +369,7 @@ onUnmounted(() => {
         <h1 id="reader-title">{{ title }}</h1>
         <p v-if="status !== 'ready'" role="status" class="note">
           {{ status === 'loading' ? t('feed.busy') : blocks.length ? t('reader.summaryOnly') : t('reader.noBody') }}
-          <a v-if="status === 'failed'" data-reader-ui :href="article.url" target="_blank" rel="noreferrer">{{ t('reader.original') }}</a>
+          <OriginalLink v-if="status === 'failed'" data-reader-ui :href="article.url" @click="leave">{{ t('reader.original') }}</OriginalLink>
         </p>
         <template v-for="(block, index) in blocks" :key="index">
           <h2 v-if="block.kind === 'heading'">{{ block.text }}</h2>
@@ -384,9 +392,9 @@ onUnmounted(() => {
               <button v-else-if="block.src" type="button" class="play" @click="playing.push(index)">
                 <ReaderIcon name="play" /> {{ t('reader.playVideo') }}
               </button>
-              <a v-else class="play" :href="article.url" target="_blank" rel="noreferrer">
+              <OriginalLink v-else class="play" :href="article.url" @click="leave">
                 <ReaderIcon name="external" /> {{ t('reader.watchOnSite') }}
-              </a>
+              </OriginalLink>
             </div>
             <figcaption v-if="block.text">{{ block.text }}</figcaption>
           </figure>
@@ -538,9 +546,9 @@ onUnmounted(() => {
       <button class="btn btn-ghost btn-circle btn-sm" :aria-label="t('reader.next')" :disabled="page === total" @click="turn(page + 1)">
         <ReaderIcon name="next" />
       </button>
-      <a class="btn btn-ghost btn-circle btn-sm" :href="article.url" target="_blank" rel="noreferrer" :aria-label="t('reader.original')" :title="t('reader.original')">
+      <OriginalLink class="btn btn-ghost btn-circle btn-sm" :href="article.url" :aria-label="t('reader.original')" :title="t('reader.original')" @click="leave">
         <ReaderIcon name="external" />
-      </a>
+      </OriginalLink>
       <button
         class="btn btn-ghost btn-circle btn-sm"
         :class="{ 'text-primary': keptPage }"

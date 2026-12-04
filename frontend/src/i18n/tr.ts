@@ -172,6 +172,8 @@ const tr: Record<MessageKey, string> = {
   'settings.refreshMinutes': "{count} dakikada bir",
   'settings.refreshHour': "Saatte bir",
   'settings.refreshHours': "{count} saatte bir",
+  'settings.linksInside': "Orijinal sayfaları uygulamada aç",
+  'settings.linksInsideHint': "Kapalıyken tarayıcınızda açılır.",
   'settings.subscriptions': "Abonelikler",
   'settings.remove': "Abonelikten çık",
   'settings.cancel': "Vazgeç",

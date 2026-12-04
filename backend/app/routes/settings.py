@@ -2,7 +2,7 @@
 from typing import Literal
 
 from fastapi import APIRouter
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, StrictBool, field_validator
 
 from .. import settings
 from ..settings import REFRESH_MINUTES
@@ -34,6 +34,8 @@ class Settings(BaseModel):
     reader_volume_keys: bool = True
     # How often the feeds are read again while the app is open, in minutes; 0 never.
     refresh_minutes: int = 30
+    # Whether the links to an article's page open in the browser inside the app, where there is one.
+    links_inside: StrictBool = True
 
     @field_validator("refresh_minutes")
     @classmethod

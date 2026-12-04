@@ -172,6 +172,8 @@ const th: Record<MessageKey, string> = {
   'settings.refreshMinutes': "ทุก {count} นาที",
   'settings.refreshHour': "ทุกชั่วโมง",
   'settings.refreshHours': "ทุก {count} ชั่วโมง",
+  'settings.linksInside': "เปิดหน้าต้นฉบับในแอป",
+  'settings.linksInsideHint': "เมื่อปิด หน้าจะเปิดในเบราว์เซอร์",
   'settings.subscriptions': "ฟีดที่ติดตาม",
   'settings.remove': "เลิกติดตาม",
   'settings.cancel': "ยกเลิก",

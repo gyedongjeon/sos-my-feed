@@ -172,6 +172,8 @@ const uk: Record<MessageKey, string> = {
   'settings.refreshMinutes': "Кожні {count} хв",
   'settings.refreshHour': "Щогодини",
   'settings.refreshHours': "Кожні {count} год",
+  'settings.linksInside': "Відкривати оригінальні сторінки в застосунку",
+  'settings.linksInsideHint': "Якщо вимкнено, вони відкриваються в браузері.",
   'settings.subscriptions': "Підписки",
   'settings.remove': "Відписатися",
   'settings.cancel': "Скасувати",

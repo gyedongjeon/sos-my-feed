@@ -172,6 +172,8 @@ const ru: Record<MessageKey, string> = {
   'settings.refreshMinutes': "Каждые {count} мин",
   'settings.refreshHour': "Каждый час",
   'settings.refreshHours': "Каждые {count} ч",
+  'settings.linksInside': "Открывать исходные страницы в приложении",
+  'settings.linksInsideHint': "Если выключено, они открываются в браузере.",
   'settings.subscriptions': "Подписки",
   'settings.remove': "Отписаться",
   'settings.cancel': "Отмена",

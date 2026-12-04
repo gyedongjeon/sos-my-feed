@@ -172,6 +172,8 @@ const hi: Record<MessageKey, string> = {
   'settings.refreshMinutes': "हर {count} मिनट",
   'settings.refreshHour': "हर घंटे",
   'settings.refreshHours': "हर {count} घंटे",
+  'settings.linksInside': "मूल पेज ऐप के अंदर खोलें",
+  'settings.linksInsideHint': "बंद होने पर वे आपके ब्राउज़र में खुलते हैं।",
   'settings.subscriptions': "सदस्यताएँ",
   'settings.remove': "सदस्यता छोड़ें",
   'settings.cancel': "रद्द करें",

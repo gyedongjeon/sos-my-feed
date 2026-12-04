@@ -15,6 +15,7 @@ const NOTHING_CHOSEN: Settings = {
   reader_tutorial_seen: false,
   reader_volume_keys: true,
   refresh_minutes: 30,
+  links_inside: true,
 }
 const CHOSEN: Settings = {
   language: 'ko',
@@ -28,6 +29,7 @@ const CHOSEN: Settings = {
   reader_tutorial_seen: true,
   reader_volume_keys: false,
   refresh_minutes: 60,
+  links_inside: false,
 }
 
 // A tiny backend: remembers the settings like the real `/api/settings`.
@@ -120,6 +122,26 @@ describe('the interval of refreshing', () => {
     expect(backend.saved).toEqual({ ...CHOSEN, refresh_minutes: 0 })
     await store.setTheme('')
     expect(backend.saved.refresh_minutes).toBe(0)
+  })
+})
+
+describe('where the links to an article\'s page open', () => {
+  it('is inside the app until chosen otherwise', async () => {
+    fakeBackend(NOTHING_CHOSEN, 'en-US')
+    const store = useSettingsStore()
+    expect(store.linksInside).toBe(true)
+    await store.load()
+    expect(store.linksInside).toBe(true)
+  })
+
+  it('is saved together with the other choices', async () => {
+    const backend = fakeBackend(CHOSEN, 'ko-KR')
+    const store = useSettingsStore()
+    await store.load()
+    expect(store.linksInside).toBe(false)
+    await store.setLinksInside(true)
+    expect(store.linksInside).toBe(true)
+    expect(backend.saved).toEqual({ ...CHOSEN, links_inside: true })
   })
 })
 
