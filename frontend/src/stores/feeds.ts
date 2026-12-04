@@ -77,7 +77,12 @@ export const useFeedsStore = defineStore('feeds', {
         this.feeds.push(feed)
         this.filter = feed.id
         return true
-      } catch {
+      } catch (e) {
+        // The backend's answer when the address, or the page there, leads to a feed subscribed to.
+        if ((e as Error).message === 'Already subscribed.') {
+          this.message = 'feed.duplicate'
+          return false
+        }
         this.message = 'feed.failed'
         if (asked) this.page = asked
         return false

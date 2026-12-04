@@ -74,6 +74,13 @@ describe('subscribing', () => {
     expect(store.busy).toBe(false)
   })
 
+  it('says so when the page given names a feed already subscribed to', async () => {
+    const { store } = await loaded([NEWS], { 'POST /api/feeds': { status: 409, body: { detail: 'Already subscribed.' } } })
+    expect(await store.subscribe('https://example.org/')).toBe(false)
+    expect(store.message).toBe('feed.duplicate')
+    expect(store.page).toBeNull()
+  })
+
   it('offers an address that is not a feed to be read as a page', async () => {
     const { store } = await loaded([])
     await store.subscribe(' https://example.org/page#top ')
