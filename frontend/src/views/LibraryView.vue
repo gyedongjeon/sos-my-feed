@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The library: pages from no feed, saved to be read later like the articles of a feed.
 import { onMounted, ref, watch } from 'vue'
+import { inAppBrowser } from '../browser'
 import { useRoute, useRouter } from 'vue-router'
 import ArticleReader from '../components/ArticleReader.vue'
 import ReaderIcon from '../components/ReaderIcon.vue'
@@ -15,6 +16,13 @@ const settings = useSettingsStore()
 const address = ref('')
 // The page open in the reader.
 const selected = ref<SavedPage>()
+
+// The app's own browser, where a page can be looked at before it is kept.
+const browser = inAppBrowser()
+
+function browse() {
+  if (address.value.trim()) void router.push({ path: '/browse', query: { url: address.value.trim() } })
+}
 
 async function save() {
   if (await pages.save(address.value)) address.value = ''
@@ -62,6 +70,7 @@ onMounted(() => {
         <label for="page-address" class="card-title">{{ t('library.address') }}</label>
         <div class="flex flex-wrap gap-2">
           <input id="page-address" v-model="address" type="url" required placeholder="https://example.org/article" class="input grow basis-56" />
+          <button v-if="browser" type="button" class="btn btn-soft btn-primary" @click="browse">{{ t('library.open') }}</button>
           <button class="btn btn-primary" :disabled="pages.busy">{{ t('library.save') }}</button>
         </div>
       </div>

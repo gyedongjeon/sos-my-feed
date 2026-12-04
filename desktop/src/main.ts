@@ -1,6 +1,6 @@
 // Desktop shell: starts the FastAPI backend, which also serves the built frontend, and shows
 // it in a window. The backend is stopped when the app quits.
-import { app, BrowserWindow, dialog, Menu, session, shell } from 'electron'
+import { app, BrowserWindow, dialog, type IpcMainEvent, ipcMain, Menu, session, shell, WebContentsView } from 'electron'
 import { type ChildProcess, spawn } from 'node:child_process'
 import { accessSync, constants, createWriteStream, existsSync, mkdirSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
@@ -8,6 +8,7 @@ import { createServer } from 'node:net'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { backendLaunch, startupProgress, stopCommand } from './backend'
+import { boundsOf, fromApp, opensInside } from './browser'
 import { isAllowed } from './permissions'
 import {
   bundlePath,
@@ -28,6 +29,8 @@ const STARTUP_TIMEOUT_MS = 10 * 60 * 1000
 let backend: ChildProcess | null = null
 let backendLog = ''
 let window: BrowserWindow | null = null
+// Where the app's pages are served, once they are.
+let appUrl: string | null = null
 let quitting = false
 // While the waiting screen is up: everything the backend has written, which says how far it is.
 let startupLog: string | null = null
@@ -229,6 +232,86 @@ async function installUpdate(update: Update, bundle: string) {
   }
 }
 
+// --- The browser inside the app ---------------------------------------------------------
+// Web pages shown in the window over the place the app's pages give for them (BrowseView in the
+// frontend), so that an article found there can be read in the reader. They have their own
+// storage, no preload, and no permissions, and open web pages only.
+
+const BROWSING = 'persist:browse'
+let browsing: WebContentsView | null = null
+
+/** Tells the app's pages what the browser shows. */
+function tellBrowsed() {
+  const contents = browsing?.webContents
+  const state = contents
+    ? {
+        url: contents.getURL(),
+        title: contents.getTitle(),
+        back: contents.navigationHistory.canGoBack(),
+        forward: contents.navigationHistory.canGoForward(),
+        loading: contents.isLoading(),
+      }
+    : { url: '', title: '', back: false, forward: false, loading: false }
+  window?.webContents.send('browser:state', state)
+}
+
+/** The browser, made the first time it is needed. */
+function browser(): WebContentsView {
+  if (browsing) return browsing
+  const browsed = session.fromPartition(BROWSING)
+  browsed.setPermissionRequestHandler((_contents, _permission, allow) => allow(false))
+  browsed.setPermissionCheckHandler(() => false)
+  const view = new WebContentsView({ webPreferences: { partition: BROWSING, sandbox: true, contextIsolation: true, nodeIntegration: false } })
+  view.setVisible(false)
+  window?.contentView.addChildView(view)
+  const contents = view.webContents
+  // A link to a new window opens in the browser itself, which has one page at a time.
+  contents.setWindowOpenHandler(({ url }) => {
+    if (opensInside(url)) contents.loadURL(url).catch(() => {})
+    return { action: 'deny' }
+  })
+  const keepToWeb = (event: { url: string; preventDefault(): void }) => {
+    if (!opensInside(event.url)) event.preventDefault()
+  }
+  contents.on('will-navigate', keepToWeb)
+  contents.on('will-redirect', keepToWeb)
+  contents.on('did-navigate', tellBrowsed)
+  contents.on('did-navigate-in-page', tellBrowsed)
+  contents.on('page-title-updated', tellBrowsed)
+  contents.on('did-start-loading', tellBrowsed)
+  contents.on('did-stop-loading', tellBrowsed)
+  browsing = view
+  return view
+}
+
+/** Whether a message comes from the app's own pages in the window. */
+const fromPages = (event: IpcMainEvent) => event.sender === window?.webContents && fromApp(event.senderFrame?.url, appUrl)
+
+function steerBrowser() {
+  ipcMain.on('browser:open', (event, url: unknown) => {
+    if (fromPages(event) && opensInside(url)) browser().webContents.loadURL(url as string).catch(() => {})
+  })
+  ipcMain.on('browser:place', (event, box: unknown) => {
+    if (!fromPages(event) || !window) return
+    const bounds = boundsOf(box, window.webContents.getZoomFactor())
+    if (!bounds) return void browsing?.setVisible(false)
+    const view = browser()
+    view.setBounds(bounds)
+    view.setVisible(true)
+  })
+  ipcMain.on('browser:go', (event, step: unknown) => {
+    const contents = browsing?.webContents
+    if (!fromPages(event) || !contents) return
+    if (step === 'back') contents.navigationHistory.goBack()
+    else if (step === 'forward') contents.navigationHistory.goForward()
+    else if (step === 'reload') contents.reload()
+    else if (step === 'stop') contents.stop()
+  })
+  ipcMain.on('browser:tell', (event) => {
+    if (fromPages(event)) tellBrowsed()
+  })
+}
+
 function setMenu() {
   const checkForUpdate = { label: 'Check for Updates…', click: () => void checkForUpdates(true) }
   if (process.platform !== 'darwin') {
@@ -293,8 +376,23 @@ async function main() {
     allow(isAllowed(permission, details.isMainFrame))
   })
 
-  window = new BrowserWindow({ width: 990, height: 750, minWidth: 360, minHeight: 520, title: 'SOS My Feed' })
-  window.on('closed', () => (window = null))
+  steerBrowser()
+  window = new BrowserWindow({
+    width: 990,
+    height: 750,
+    minWidth: 360,
+    minHeight: 520,
+    title: 'SOS My Feed',
+    webPreferences: { preload: join(__dirname, 'preload.js') },
+  })
+  window.on('closed', () => {
+    window = null
+    browsing = null
+  })
+  // The app's pages loaded anew have not placed the browser yet.
+  window.webContents.on('did-start-navigation', ({ isMainFrame, isSameDocument }) => {
+    if (isMainFrame && !isSameDocument) browsing?.setVisible(false)
+  })
   // External links open in the regular browser, not inside the app.
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) shell.openExternal(url)
@@ -317,6 +415,7 @@ async function main() {
     dialog.showErrorBox('Could not start the app server', `${(e as Error).message}\n\n${backendLog}`)
     return app.quit()
   }
+  appUrl = url
   await window?.loadURL(url)
   // From a checkout there is nothing to replace, so only the menu item checks there.
   if (app.isPackaged) void checkForUpdates(false)
