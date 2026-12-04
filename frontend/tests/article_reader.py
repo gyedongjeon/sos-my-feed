@@ -45,6 +45,9 @@ def fixture_article(url):
         headers['Content-Type'] = 'image/png'
         return fixture_picture(), url, headers
     headers['Content-Type'] = 'text/html'
+    if url.endswith('/essay'):
+        return (b'<head><title>An essay | A site</title><meta property="og:title" content="An essay"></head>'
+                b'<article><p>The essay begins.</p></article>'), url, headers
     if url.endswith('/illustrated'):
         return (b'<article><figure><img src="/harbour.png" alt="A harbour"><figcaption>Boats at dawn, '
                 b'seen from the old wall of the harbour</figcaption></figure><p>Opening.</p></article>'), url, headers
@@ -80,6 +83,8 @@ def fixture_site(url):
 
 
 def fixture_feed(url):
+    if url.endswith('/essay'):
+        raise ValueError('Not a feed')
     entries = [
         dict(title=title, url='https://example.org/' + path, date='', summary='Saved excerpt.')
         for title, path in [('Long article', 'long'), ('Offline article', 'offline'), ('Pictures article', 'pictures'),
@@ -288,6 +293,20 @@ def check_headline_on_a_phone(page, url):
     # A picture as wide as a phone leaves room for text.
     assert dialog.get_by_role('img', name='A harbour').bounding_box()['height'] <= 412 * 0.75
     page.set_viewport_size(dict(width=990, height=750))
+
+
+def check_page_from_no_feed(page, url):
+    """An address that is not a feed is offered to be read as a page, under the title it gives itself."""
+    page.goto(url)
+    page.get_by_label('Feed URL').fill('https://www.example.org/essay')
+    page.get_by_role('button', name='Subscribe').click()
+    page.get_by_role('button', name='Read the page').click()
+    dialog = page.get_by_role('dialog')
+    expect(dialog.locator('h1')).to_have_text('An essay')
+    expect(dialog.get_by_text('example.org', exact=True)).to_be_attached()
+    expect(dialog.get_by_text('The essay begins.')).to_be_attached()
+    page.keyboard.press('Escape')
+    expect(dialog).to_have_count(0)
 
 
 def check_words(page, url):
@@ -623,6 +642,7 @@ if __name__ == '__main__':
             check_reader(page, address)
             check_media(page, address)
             check_headline_on_a_phone(page, address)
+            check_page_from_no_feed(page, address)
             check_words(page, address)
             check_explained(page, address)
             check_menu(page, address)

@@ -111,6 +111,11 @@ class ArticleParser(HTMLParser):
         self.base = base
         # The picture the page gives for sharing; it leads an article that shows none.
         self.page_image = ''
+        # The title the page gives for sharing, and the text of its first <title> element.
+        self.shared_title = ''
+        self.title_parts = []
+        self.in_title = False
+        self.title_read = False
         # The figures being read: the picture or video each shows, and its caption so far.
         self.figures = []
         # The srcsets of the <picture> being read, for its <img>.
@@ -168,6 +173,10 @@ class ArticleParser(HTMLParser):
         attrs = {name: value or '' for name, value in attrs}
         if tag == 'meta' and attrs.get('property') == 'og:image' and not self.page_image:
             self.page_image = picture({'src': attrs.get('content', '')}, self.base)
+        if tag == 'meta' and attrs.get('property') == 'og:title' and not self.shared_title:
+            self.shared_title = ' '.join(attrs.get('content', '').split())
+        if tag == 'title' and not self.title_read:
+            self.in_title = True
         if tag == 'picture':
             self.sources = []
         elif tag == 'source' and (attrs.get('srcset') or attrs.get('data-srcset')):
@@ -223,6 +232,8 @@ class ArticleParser(HTMLParser):
             self.ranks.append(rank)
 
     def handle_endtag(self, tag):
+        if tag == 'title' and self.in_title:
+            self.in_title, self.title_read = False, True
         if tag in self.void:
             return
         for index in range(len(self.stack) - 1, -1, -1):
@@ -237,12 +248,20 @@ class ArticleParser(HTMLParser):
                 break
 
     def handle_data(self, data):
+        if self.in_title:
+            self.title_parts.append(data)
         if self.hidden:
             return
         if self.state.caption:
             self.figures[-1]['caption'].append(data)
         elif not self.state.media:
             self.fragments.append(data)
+
+    @property
+    def title(self):
+        """The title of the page: the one it gives for sharing, which leaves out the site's name,
+        or else its <title>; empty when it has neither."""
+        return self.shared_title or ' '.join(''.join(self.title_parts).split())
 
     def blocks(self):
         self.flush()
@@ -275,7 +294,7 @@ def read_article(url):
     parser = ArticleParser(address)
     parser.feed(html)
     parser.close()
-    return {'blocks': parser.blocks()}
+    return {'title': parser.title, 'blocks': parser.blocks()}
 
 
 def article(url):

@@ -19,6 +19,8 @@ const vi: Record<MessageKey, string> = {
   'feed.noPosts': "Chưa có bài viết nào.",
   'feed.failed': "Không tải được nguồn tin. Hãy kiểm tra địa chỉ và kết nối.",
   'feed.duplicate': "Bạn đã đăng ký nguồn này.",
+  'feed.notFeed': "Không tìm thấy nguồn cấp ở địa chỉ này. Bạn vẫn có thể đọc trang như một cuốn sách.",
+  'feed.readPage': "Đọc trang",
   'feed.busy': "Đang tải…",
   'feed.loadFailed': "Không tải được các nguồn tin: {error}",
   'feed.updated': "Đã cập nhật các nguồn tin.",

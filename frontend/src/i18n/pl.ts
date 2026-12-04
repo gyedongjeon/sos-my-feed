@@ -19,6 +19,8 @@ const pl: Record<MessageKey, string> = {
   'feed.noPosts': "Na razie brak artykułów.",
   'feed.failed': "Nie udało się wczytać kanału. Sprawdź adres i połączenie.",
   'feed.duplicate': "Ten kanał jest już subskrybowany.",
+  'feed.notFeed': "Pod tym adresem nie znaleziono kanału. Stronę można jednak czytać jak książkę.",
+  'feed.readPage': "Czytaj stronę",
   'feed.busy': "Wczytywanie…",
   'feed.loadFailed': "Nie udało się wczytać kanałów: {error}",
   'feed.updated': "Kanały zaktualizowane.",

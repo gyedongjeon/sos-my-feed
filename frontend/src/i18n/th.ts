@@ -19,6 +19,8 @@ const th: Record<MessageKey, string> = {
   'feed.noPosts': "ยังไม่มีบทความ",
   'feed.failed': "โหลดฟีดไม่ได้ โปรดตรวจสอบที่อยู่และการเชื่อมต่อ",
   'feed.duplicate': "ติดตามฟีดนี้อยู่แล้ว",
+  'feed.notFeed': "ไม่พบฟีดที่ที่อยู่นี้ แต่ยังอ่านหน้านี้แบบหนังสือได้",
+  'feed.readPage': "อ่านหน้านี้",
   'feed.busy': "กำลังโหลด…",
   'feed.loadFailed': "โหลดฟีดของคุณไม่ได้: {error}",
   'feed.updated': "อัปเดตฟีดแล้ว",

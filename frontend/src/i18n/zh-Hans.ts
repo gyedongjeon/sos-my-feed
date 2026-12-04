@@ -19,6 +19,8 @@ const zhHans: Record<MessageKey, string> = {
   'feed.noPosts': "还没有文章。",
   'feed.failed': "无法加载订阅源。请检查网址和网络连接。",
   'feed.duplicate': "已经订阅过了。",
+  'feed.notFeed': "此地址没有找到订阅源。仍可以像读书一样阅读这个页面。",
+  'feed.readPage': "阅读页面",
   'feed.busy': "加载中…",
   'feed.loadFailed': "无法加载你的订阅源：{error}",
   'feed.updated': "订阅源已更新。",

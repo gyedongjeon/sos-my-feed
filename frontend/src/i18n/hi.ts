@@ -19,6 +19,8 @@ const hi: Record<MessageKey, string> = {
   'feed.noPosts': "अभी कोई लेख नहीं है।",
   'feed.failed': "फ़ीड लोड नहीं हो सकी। उसका पता और अपना कनेक्शन जाँचें।",
   'feed.duplicate': "आप पहले से सदस्य हैं।",
+  'feed.notFeed': "इस पते पर कोई फ़ीड नहीं मिली। फिर भी आप पेज को किताब की तरह पढ़ सकते हैं।",
+  'feed.readPage': "पेज पढ़ें",
   'feed.busy': "लोड हो रहा है…",
   'feed.loadFailed': "आपकी फ़ीड लोड नहीं हो सकीं: {error}",
   'feed.updated': "फ़ीड अपडेट हो गईं।",

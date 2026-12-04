@@ -19,6 +19,8 @@ const tr: Record<MessageKey, string> = {
   'feed.noPosts': "Henüz makale yok.",
   'feed.failed': "Akış yüklenemedi. Adresi ve bağlantınızı kontrol edin.",
   'feed.duplicate': "Zaten abonesiniz.",
+  'feed.notFeed': "Bu adreste akış bulunamadı. Sayfayı yine de kitap gibi okuyabilirsiniz.",
+  'feed.readPage': "Sayfayı oku",
   'feed.busy': "Yükleniyor…",
   'feed.loadFailed': "Akışlarınız yüklenemedi: {error}",
   'feed.updated': "Akışlar güncellendi.",

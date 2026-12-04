@@ -19,6 +19,8 @@ const id: Record<MessageKey, string> = {
   'feed.noPosts': "Belum ada artikel.",
   'feed.failed': "Feed tidak dapat dimuat. Periksa URL dan koneksi Anda.",
   'feed.duplicate': "Sudah berlangganan.",
+  'feed.notFeed': "Tidak ada feed di alamat ini. Halamannya tetap bisa dibaca seperti buku.",
+  'feed.readPage': "Baca halaman",
   'feed.busy': "Memuat…",
   'feed.loadFailed': "Feed Anda tidak dapat dimuat: {error}",
   'feed.updated': "Feed diperbarui.",

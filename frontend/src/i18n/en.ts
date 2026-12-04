@@ -17,6 +17,8 @@ export default {
   'feed.noPosts': 'No articles yet.',
   'feed.failed': 'Could not load the feed. Check its URL and your connection.',
   'feed.duplicate': 'Already subscribed.',
+  'feed.notFeed': 'No feed was found at this address. You can still read the page as a book.',
+  'feed.readPage': 'Read the page',
   'feed.busy': 'Loading…',
   'feed.loadFailed': 'Could not load your feeds: {error}',
   'feed.updated': 'Feeds updated.',

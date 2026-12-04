@@ -73,6 +73,27 @@ describe('subscribing', () => {
     expect(store.feeds).toEqual([])
     expect(store.busy).toBe(false)
   })
+
+  it('offers an address that is not a feed to be read as a page', async () => {
+    const { store } = await loaded([])
+    await store.subscribe(' https://example.org/page#top ')
+    expect(store.page).toBe('https://example.org/page')
+  })
+
+  it('offers no page once a feed is subscribed to', async () => {
+    const { store } = await loaded([])
+    await store.subscribe('https://example.org/page')
+    expect(store.page).not.toBeNull()
+    backend({ 'POST /api/feeds': { status: 201, body: NEWS } })
+    await store.subscribe(NEWS.url)
+    expect(store.page).toBeNull()
+  })
+
+  it('offers no page for what is not an address', async () => {
+    const { store } = await loaded([])
+    await store.subscribe('not an address')
+    expect(store.page).toBeNull()
+  })
 })
 
 describe('subscribing to several feeds', () => {

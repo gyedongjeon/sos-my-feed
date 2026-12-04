@@ -19,6 +19,8 @@ const de: Record<MessageKey, string> = {
   'feed.noPosts': "Noch keine Artikel.",
   'feed.failed': "Der Feed konnte nicht geladen werden. Prüfe die URL und deine Verbindung.",
   'feed.duplicate': "Bereits abonniert.",
+  'feed.notFeed': "Unter dieser Adresse wurde kein Feed gefunden. Die Seite lässt sich trotzdem wie ein Buch lesen.",
+  'feed.readPage': "Seite lesen",
   'feed.busy': "Wird geladen…",
   'feed.loadFailed': "Deine Feeds konnten nicht geladen werden: {error}",
   'feed.updated': "Feeds aktualisiert.",

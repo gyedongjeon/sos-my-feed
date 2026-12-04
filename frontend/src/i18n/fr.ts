@@ -19,6 +19,8 @@ const fr: Record<MessageKey, string> = {
   'feed.noPosts': "Aucun article pour l’instant.",
   'feed.failed': "Impossible de charger le flux. Vérifiez son URL et votre connexion.",
   'feed.duplicate': "Déjà abonné.",
+  'feed.notFeed': "Aucun flux trouvé à cette adresse. Vous pouvez tout de même lire la page comme un livre.",
+  'feed.readPage': "Lire la page",
   'feed.busy': "Chargement…",
   'feed.loadFailed': "Impossible de charger vos flux : {error}",
   'feed.updated': "Flux mis à jour.",

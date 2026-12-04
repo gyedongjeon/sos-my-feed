@@ -18,6 +18,8 @@ const ko: Record<MessageKey, string> = {
   'feed.noPosts': '아직 글이 없습니다.',
   'feed.failed': '피드를 불러오지 못했습니다. 주소와 연결을 확인하세요.',
   'feed.duplicate': '이미 구독한 피드입니다.',
+  'feed.notFeed': '이 주소에서 피드를 찾지 못했습니다. 페이지를 책처럼 읽을 수는 있습니다.',
+  'feed.readPage': '페이지 읽기',
   'feed.busy': '불러오는 중…',
   'feed.loadFailed': '피드 목록을 불러오지 못했습니다: {error}',
   'feed.updated': '피드를 업데이트했습니다.',
