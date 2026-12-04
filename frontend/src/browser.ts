@@ -1,6 +1,8 @@
 // The browser inside the app: web pages shown in the window, under a bar of the app's own, so
 // that an article found there can be read in the reader. The desktop app gives the pages one
-// (`window.sosBrowser`, from desktop/src/preload.ts); in a browser there is none.
+// (`window.sosBrowser`, from desktop/src/preload.ts), the Android app another (through its port,
+// in native.ts); in a browser there is none.
+import { isNative, nativeBrowser } from './native'
 
 /** What the browser shows. */
 export interface Browsed {
@@ -37,7 +39,7 @@ declare global {
 
 /** The browser of the app the pages are shown in; null when they are shown in a browser. */
 export function inAppBrowser(): InAppBrowser | null {
-  return window.sosBrowser ?? null
+  return window.sosBrowser ?? (isNative() ? nativeBrowser() : null)
 }
 
 /** The web address for what is typed into the browser's address field, which may leave out the

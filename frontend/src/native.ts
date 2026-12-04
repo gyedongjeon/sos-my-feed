@@ -1,6 +1,8 @@
 // The Android app that shows the pages. There is no server there: the pages hand their requests
 // to the app over a port it gives only to them (`SosNative` in android/), and the app answers.
 
+import type { Browsed, InAppBrowser } from './browser'
+
 interface Port {
   postMessage(message: string): void
   onmessage: ((event: { data: string }) => void) | null
@@ -17,6 +19,7 @@ declare global {
     sosBack?: () => boolean
     sosProgress?: (percent: number) => void
     sosTurn?: (forward: boolean) => void
+    sosBrowsed?: (state: Browsed) => void
   }
 }
 
@@ -90,4 +93,26 @@ export function turnPage(forward: boolean): void {
 export async function updateStep(step: 'check' | 'install' | 'cancel'): Promise<Response> {
   const { status, body } = await send({ update: step })
   return new Response(status === 204 ? null : body, { status })
+}
+
+// Those listening to what the browser of the Android app shows, which it says through `sosBrowsed`.
+const browsing = new Set<(state: Browsed) => void>()
+let androidBrowser: InAppBrowser | undefined
+
+/** The browser the Android app shows over its pages, steered through the app's port. */
+export function nativeBrowser(): InAppBrowser {
+  if (androidBrowser) return androidBrowser
+  window.sosBrowsed = (state) => browsing.forEach((hear) => hear(state))
+  const browse = (message: object) => void send({ browse: message })
+  androidBrowser = {
+    open: (url) => browse({ open: url }),
+    place: (box) => browse({ place: box }),
+    go: (step) => browse({ go: step }),
+    listen(hear) {
+      browsing.add(hear)
+      browse({ tell: true })
+      return () => void browsing.delete(hear)
+    },
+  }
+  return androidBrowser
 }

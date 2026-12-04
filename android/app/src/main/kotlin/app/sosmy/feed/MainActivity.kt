@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
+import android.view.View
 import android.view.ViewGroup.LayoutParams
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -20,6 +21,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.JavaScriptReplyProxy
@@ -33,6 +35,10 @@ import java.util.concurrent.Executors
 /** Shows the pages, answers their requests, and does for them what a browser would. */
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
+    private lateinit var frame: FrameLayout
+    // Web pages shown over the pages, where they say (BrowseView), made the first time it is needed.
+    private var browser: WebView? = null
+    private var browserLoading = false
     private val requests = Executors.newFixedThreadPool(8)
     // The text being saved, kept in a file: the phone may end the app while the reader chooses where.
     private val toSave by lazy { cacheDir.resolve("to-save") }
@@ -78,7 +84,7 @@ class MainActivity : ComponentActivity() {
         web.webViewClient = Client()
         web.webChromeClient = Chrome()
 
-        val frame = FrameLayout(this)
+        frame = FrameLayout(this)
         frame.addView(web, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         // The pages stay clear of the phone's bars, its camera, and the keyboard.
         ViewCompat.setOnApplyWindowInsetsListener(frame) { view, insets ->
@@ -120,6 +126,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         requests.shutdown()
+        browser?.destroy()
         web.destroy()
         super.onDestroy()
     }
@@ -135,6 +142,12 @@ class MainActivity : ComponentActivity() {
         val file = message.optJSONObject("save")
         if (file != null || message.has("volumeKeys")) {
             if (file != null) saveFile(file) else volumeKeys.taken = message.getBoolean("volumeKeys")
+            answer(reply, id, 204)
+            return
+        }
+        val browse = message.optJSONObject("browse")
+        if (browse != null) {
+            browse(browse)
             answer(reply, id, 204)
             return
         }
@@ -206,14 +219,116 @@ class MainActivity : ComponentActivity() {
     private fun goBack() {
         web.evaluateJavascript("!!(window.sosBack && window.sosBack())") { handled ->
             if (handled == "true") return@evaluateJavascript
-            if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
+            val shown = browser?.takeIf { it.isVisible }
+            when {
+                shown != null && shown.canGoBack() -> shown.goBack()
+                web.canGoBack() -> web.goBack()
+                else -> moveTaskToBack(true)
+            }
         }
+    }
+
+    // --- The browser shown over the pages -------------------------------------------------
+    // It has no port to the app and opens web pages only, never the app's own.
+
+    /** Does what the pages ask of the browser: open an address, be placed or hidden, go back,
+     * forward, reload, or stop, or say what it shows. */
+    private fun browse(message: JSONObject) {
+        runOnUiThread {
+            if (isDestroyed) return@runOnUiThread
+            when {
+                message.has("open") -> {
+                    val url = Uri.parse(message.optString("open"))
+                    if (Browsing.opensInside(url.scheme, url.host)) browserView().loadUrl(url.toString())
+                }
+                message.has("place") -> place(Browsing.place(message.optJSONObject("place"), resources.displayMetrics.density))
+                message.has("go") -> browser?.let { shown ->
+                    when (message.optString("go")) {
+                        "back" -> if (shown.canGoBack()) shown.goBack()
+                        "forward" -> if (shown.canGoForward()) shown.goForward()
+                        "reload" -> shown.reload()
+                        "stop" -> shown.stopLoading()
+                    }
+                }
+                message.has("tell") -> tellBrowsed()
+            }
+        }
+    }
+
+    private fun place(at: Browsing.Place?) {
+        if (at == null) {
+            browser?.visibility = View.GONE
+            return
+        }
+        val view = browserView()
+        view.layoutParams = FrameLayout.LayoutParams(at.width, at.height).apply {
+            leftMargin = at.left
+            topMargin = at.top
+        }
+        view.visibility = View.VISIBLE
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun browserView(): WebView {
+        browser?.let { return it }
+        val view = WebView(this)
+        view.settings.javaScriptEnabled = true
+        view.settings.domStorageEnabled = true
+        view.settings.allowFileAccess = false
+        view.settings.allowContentAccess = false
+        view.webViewClient = BrowserClient()
+        view.webChromeClient = object : WebChromeClient() {
+            override fun onReceivedTitle(view: WebView, title: String?) = tellBrowsed()
+        }
+        view.visibility = View.GONE
+        frame.addView(view, FrameLayout.LayoutParams(0, 0))
+        browser = view
+        return view
+    }
+
+    /** Tells the pages what the browser shows. */
+    private fun tellBrowsed() {
+        val shown = browser
+        val state = JSONObject()
+            .put("url", shown?.url ?: "")
+            .put("title", shown?.title ?: "")
+            .put("back", shown?.canGoBack() ?: false)
+            .put("forward", shown?.canGoForward() ?: false)
+            .put("loading", shown != null && browserLoading)
+        web.evaluateJavascript("window.sosBrowsed && window.sosBrowsed($state)", null)
+    }
+
+    private inner class BrowserClient : WebViewClient() {
+        override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            browserLoading = true
+            tellBrowsed()
+        }
+
+        override fun onPageFinished(view: WebView, url: String?) {
+            browserLoading = false
+            tellBrowsed()
+        }
+
+        override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) = tellBrowsed()
+
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+            !Browsing.opensInside(request.url.scheme, request.url.host)
+
+        // Nothing of the app's own pages is answered here: they are answered in the app's WebView only.
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+            if (Pages.isOwn(request.url.scheme, request.url.host)) {
+                WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+            } else {
+                null
+            }
     }
 
     private inner class Client : WebViewClient() {
         // Pages loaded anew have no article open.
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             volumeKeys.taken = false
+            // Until the pages place it again.
+            browser?.visibility = View.GONE
         }
 
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {

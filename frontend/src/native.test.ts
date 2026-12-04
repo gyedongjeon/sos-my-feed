@@ -145,3 +145,40 @@ describe('the volume keys of the phone', () => {
     expect(() => takeVolumeKeys(true)).not.toThrow()
   })
 })
+
+describe('the browser of the Android app', () => {
+  it('is the one the pages are given there', async () => {
+    androidApp(() => ({ status: 204, body: '' }))
+    const { inAppBrowser } = await import('./browser')
+    expect(inAppBrowser()).not.toBeNull()
+  })
+
+  it('is asked to open, place, and steer pages', async () => {
+    const sent = androidApp(() => ({ status: 204, body: '' }))
+    const { inAppBrowser } = await import('./browser')
+    const browser = inAppBrowser()!
+    browser.open('https://example.org/')
+    browser.place({ x: 0, y: 64, width: 412, height: 700 })
+    browser.place(null)
+    browser.go('back')
+    expect(sent.map((message) => (message as { browse?: object }).browse)).toEqual([
+      { open: 'https://example.org/' },
+      { place: { x: 0, y: 64, width: 412, height: 700 } },
+      { place: null },
+      { go: 'back' },
+    ])
+  })
+
+  it('says what it shows to those who listen, from when they start', async () => {
+    const sent = androidApp(() => ({ status: 204, body: '' }))
+    const { inAppBrowser } = await import('./browser')
+    const heard: string[] = []
+    const stop = inAppBrowser()!.listen((state) => heard.push(state.url))
+    expect((sent[0] as { browse?: object }).browse).toEqual({ tell: true })
+    const shown = { title: '', back: false, forward: false, loading: false }
+    window.sosBrowsed!({ url: 'https://example.org/a', ...shown })
+    stop()
+    window.sosBrowsed!({ url: 'https://example.org/b', ...shown })
+    expect(heard).toEqual(['https://example.org/a'])
+  })
+})
