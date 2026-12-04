@@ -309,6 +309,25 @@ def check_page_from_no_feed(page, url):
     expect(dialog).to_have_count(0)
 
 
+def check_library(page, url):
+    """A page that is not a feed is kept in the library and read from there, from the text kept."""
+    page.goto(url)
+    page.get_by_label('Feed URL').fill('https://www.example.org/essay')
+    page.get_by_role('button', name='Subscribe').click()
+    page.get_by_role('button', name='Save to my library').click()
+    page.get_by_role('status').get_by_role('link', name='My library').click()
+    assert page.url == url + 'library'
+    with patch('app.articles.fetch_public', side_effect=OSError('Offline fixture')):
+        page.get_by_role('button', name='example.org').filter(has_text='An essay').click()
+        dialog = page.get_by_role('dialog')
+        expect(dialog.locator('h1')).to_have_text('An essay')
+        expect(dialog.get_by_text('The essay begins.')).to_be_attached()
+        page.keyboard.press('Escape')
+    expect(page.get_by_role('button', name='Mark as unread: An essay')).to_be_visible()
+    page.get_by_role('button', name='Remove An essay').click()
+    expect(page.get_by_text('No pages yet.')).to_be_visible()
+
+
 def check_words(page, url):
     """A word selected in an article is looked up in Wiktionary or on Google, without turning the page."""
     page.goto(url)
@@ -601,11 +620,11 @@ def check_menu(page, url):
     for language in ('en', 'ko', 'ja', 'zh-Hans', 'zh-Hant', 'es', 'fr', 'de', 'it', 'pt', 'pl', 'ru', 'uk', 'tr',
                      'vi', 'th', 'id', 'hi', 'bn'):
         assert page.evaluate(put, {**saved, 'language': language}) == 200
-        for width in (320, 640):
+        for width in (320, 767, 768):
             page.set_viewport_size(dict(width=width, height=640))
             page.goto(url)
             expect(page.locator('html')).to_have_attribute('lang', language)
-            (expect(links).to_be_visible if width == 640 else expect(links).not_to_be_visible)()
+            (expect(links).to_be_visible if width >= 768 else expect(links).not_to_be_visible)()
             bar = page.locator('nav.navbar')
             assert bar.bounding_box()['height'] <= 72, (language, width, bar.bounding_box())
             assert bar.evaluate('bar => [...bar.querySelectorAll("*")].every(el => el.getBoundingClientRect().right <= innerWidth)'), (language, width)
@@ -643,6 +662,7 @@ if __name__ == '__main__':
             check_media(page, address)
             check_headline_on_a_phone(page, address)
             check_page_from_no_feed(page, address)
+            check_library(page, address)
             check_words(page, address)
             check_explained(page, address)
             check_menu(page, address)

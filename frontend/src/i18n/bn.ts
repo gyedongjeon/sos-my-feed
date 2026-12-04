@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const bn: Record<MessageKey, string> = {
   'nav.feed': "আমার ফিড",
+  'nav.library': "আমার লাইব্রেরি",
   'nav.words': "আমার শব্দ",
   'nav.settings': "সেটিংস",
   'nav.menu': "মেনু",
@@ -21,6 +22,7 @@ const bn: Record<MessageKey, string> = {
   'feed.duplicate': "আগেই সাবস্ক্রাইব করা আছে।",
   'feed.notFeed': "এই ঠিকানায় কোনো ফিড পাওয়া যায়নি। তবুও পেজটি বইয়ের মতো পড়া যাবে।",
   'feed.readPage': "পেজটি পড়ুন",
+  'feed.savePage': "লাইব্রেরিতে রাখুন",
   'feed.busy': "লোড হচ্ছে…",
   'feed.loadFailed': "আপনার ফিড লোড করা যায়নি: {error}",
   'feed.updated': "ফিড আপডেট হয়েছে।",
@@ -30,6 +32,17 @@ const bn: Record<MessageKey, string> = {
   'feed.markUnread': "না-পড়া হিসেবে চিহ্নিত করুন",
   'feed.allRead': "সব পড়া হয়ে গেছে।",
   'feed.markFailed': "যা পড়েছেন তা সংরক্ষণ করা যায়নি: {error}",
+  'library.intro': "ফিড নেই এমন সাইটের পেজ, পরে বইয়ের মতো পড়ার জন্য রাখা।",
+  'library.address': "পেজের ঠিকানা",
+  'library.save': "রাখুন",
+  'library.saved': "লাইব্রেরিতে রাখা হয়েছে।",
+  'library.duplicate': "আগেই লাইব্রেরিতে আছে।",
+  'library.failed': "পেজটি পড়া যায়নি। ঠিকানা ও সংযোগ দেখুন।",
+  'library.empty': "এখনও কোনো পেজ নেই। পরে পড়তে কোনো পেজের ঠিকানা রাখুন।",
+  'library.remove': "{title} সরান",
+  'library.loadFailed': "লাইব্রেরি লোড করা যায়নি: {error}",
+  'library.markFailed': "কী পড়েছেন তা রাখা যায়নি: {error}",
+  'library.removeFailed': "পেজটি সরানো যায়নি: {error}",
 
   'catalog.title': 'জনপ্রিয় ফিড',
   'catalog.intro': 'ভাষা আর আপনার আগ্রহ বেছে নিন, তারপর একসঙ্গে কয়েকটি ফিড সাবস্ক্রাইব করুন।',

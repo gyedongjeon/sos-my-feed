@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const zhHans: Record<MessageKey, string> = {
   'nav.feed': "我的订阅",
+  'nav.library': "我的书库",
   'nav.words': "生词本",
   'nav.settings': "设置",
   'nav.menu': "菜单",
@@ -21,6 +22,7 @@ const zhHans: Record<MessageKey, string> = {
   'feed.duplicate': "已经订阅过了。",
   'feed.notFeed': "此地址没有找到订阅源。仍可以像读书一样阅读这个页面。",
   'feed.readPage': "阅读页面",
+  'feed.savePage': "保存到书库",
   'feed.busy': "加载中…",
   'feed.loadFailed': "无法加载你的订阅源：{error}",
   'feed.updated': "订阅源已更新。",
@@ -30,6 +32,17 @@ const zhHans: Record<MessageKey, string> = {
   'feed.markUnread': "标为未读",
   'feed.allRead': "已全部读完。",
   'feed.markFailed': "无法保存阅读记录：{error}",
+  'library.intro': "保存没有订阅源的网站页面，稍后像读书一样阅读。",
+  'library.address': "页面网址",
+  'library.save': "保存",
+  'library.saved': "已保存到书库。",
+  'library.duplicate': "已在书库中。",
+  'library.failed': "无法读取页面。请检查网址和网络连接。",
+  'library.empty': "还没有页面。保存页面地址，稍后再读。",
+  'library.remove': "移除 {title}",
+  'library.loadFailed': "无法加载书库：{error}",
+  'library.markFailed': "无法保存已读状态：{error}",
+  'library.removeFailed': "无法移除页面：{error}",
 
   'catalog.title': '热门订阅源',
   'catalog.intro': '选择语言和感兴趣的主题，一次订阅多个订阅源。',

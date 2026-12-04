@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const fr: Record<MessageKey, string> = {
   'nav.feed': "Mon fil",
+  'nav.library': "Ma bibliothèque",
   'nav.words': "Mes mots",
   'nav.settings': "Réglages",
   'nav.menu': "Menu",
@@ -21,6 +22,7 @@ const fr: Record<MessageKey, string> = {
   'feed.duplicate': "Déjà abonné.",
   'feed.notFeed': "Aucun flux trouvé à cette adresse. Vous pouvez tout de même lire la page comme un livre.",
   'feed.readPage': "Lire la page",
+  'feed.savePage': "Enregistrer dans ma bibliothèque",
   'feed.busy': "Chargement…",
   'feed.loadFailed': "Impossible de charger vos flux : {error}",
   'feed.updated': "Flux mis à jour.",
@@ -30,6 +32,17 @@ const fr: Record<MessageKey, string> = {
   'feed.markUnread': "Marquer comme non lu",
   'feed.allRead': "Vous avez tout lu.",
   'feed.markFailed': "Impossible d'enregistrer ce que vous avez lu : {error}",
+  'library.intro': "Des pages de sites sans flux, enregistrées pour les lire plus tard comme un livre.",
+  'library.address': "URL de la page",
+  'library.save': "Enregistrer",
+  'library.saved': "Enregistrée dans votre bibliothèque.",
+  'library.duplicate': "Déjà dans votre bibliothèque.",
+  'library.failed': "Impossible de lire la page. Vérifiez son URL et votre connexion.",
+  'library.empty': "Aucune page pour l’instant. Enregistrez l’adresse d’une page pour la lire plus tard.",
+  'library.remove': "Retirer {title}",
+  'library.loadFailed': "Impossible de charger votre bibliothèque : {error}",
+  'library.markFailed': "Impossible d’enregistrer ce que vous avez lu : {error}",
+  'library.removeFailed': "Impossible de retirer la page : {error}",
 
   'catalog.title': 'Flux populaires',
   'catalog.intro': 'Choisissez une langue et vos centres d’intérêt, puis abonnez-vous à plusieurs flux d’un coup.',

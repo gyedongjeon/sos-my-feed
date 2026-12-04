@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const hi: Record<MessageKey, string> = {
   'nav.feed': "मेरी फ़ीड",
+  'nav.library': "मेरी लाइब्रेरी",
   'nav.words': "मेरे शब्द",
   'nav.settings': "सेटिंग्स",
   'nav.menu': "मेन्यू",
@@ -21,6 +22,7 @@ const hi: Record<MessageKey, string> = {
   'feed.duplicate': "आप पहले से सदस्य हैं।",
   'feed.notFeed': "इस पते पर कोई फ़ीड नहीं मिली। फिर भी आप पेज को किताब की तरह पढ़ सकते हैं।",
   'feed.readPage': "पेज पढ़ें",
+  'feed.savePage': "लाइब्रेरी में सहेजें",
   'feed.busy': "लोड हो रहा है…",
   'feed.loadFailed': "आपकी फ़ीड लोड नहीं हो सकीं: {error}",
   'feed.updated': "फ़ीड अपडेट हो गईं।",
@@ -30,6 +32,17 @@ const hi: Record<MessageKey, string> = {
   'feed.markUnread': "बिना पढ़ा चिह्नित करें",
   'feed.allRead': "आपने सब पढ़ लिया है।",
   'feed.markFailed': "पढ़े गए लेख सहेजे नहीं जा सके: {error}",
+  'library.intro': "बिना फ़ीड वाली साइटों के पेज, बाद में किताब की तरह पढ़ने के लिए सहेजे गए।",
+  'library.address': "पेज का URL",
+  'library.save': "सहेजें",
+  'library.saved': "आपकी लाइब्रेरी में सहेजा गया।",
+  'library.duplicate': "पहले से आपकी लाइब्रेरी में है।",
+  'library.failed': "पेज पढ़ा नहीं जा सका। URL और कनेक्शन जाँचें।",
+  'library.empty': "अभी कोई पेज नहीं। बाद में पढ़ने के लिए किसी पेज का पता सहेजें।",
+  'library.remove': "{title} हटाएँ",
+  'library.loadFailed': "आपकी लाइब्रेरी लोड नहीं हो सकी: {error}",
+  'library.markFailed': "आपने क्या पढ़ा यह सहेजा नहीं जा सका: {error}",
+  'library.removeFailed': "पेज हटाया नहीं जा सका: {error}",
 
   'catalog.title': 'लोकप्रिय फ़ीड',
   'catalog.intro': 'भाषा और अपनी रुचियाँ चुनें, फिर कई फ़ीड एक साथ सब्सक्राइब करें।',

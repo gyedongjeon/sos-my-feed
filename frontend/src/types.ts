@@ -30,6 +30,16 @@ export interface Refreshed {
   failed: string[]
 }
 
+/** A page from no feed, kept in the library. */
+export interface SavedPage {
+  id: number
+  url: string
+  /** The title the page gave itself; empty when it gave none. */
+  title: string
+  read: boolean
+  saved_at: string
+}
+
 /** A piece of an article, in reading order: text, a picture, or a video. */
 export type Block =
   | { kind: 'paragraph' | 'heading' | 'quote'; text: string }

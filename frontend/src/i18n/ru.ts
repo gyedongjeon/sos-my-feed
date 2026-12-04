@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const ru: Record<MessageKey, string> = {
   'nav.feed': "Моя лента",
+  'nav.library': "Моя библиотека",
   'nav.words': "Мои слова",
   'nav.settings': "Настройки",
   'nav.menu': "Меню",
@@ -21,6 +22,7 @@ const ru: Record<MessageKey, string> = {
   'feed.duplicate': "Вы уже подписаны.",
   'feed.notFeed': "По этому адресу лента не найдена. Но страницу можно прочитать как книгу.",
   'feed.readPage': "Читать страницу",
+  'feed.savePage': "Сохранить в библиотеку",
   'feed.busy': "Загрузка…",
   'feed.loadFailed': "Не удалось загрузить ленты: {error}",
   'feed.updated': "Ленты обновлены.",
@@ -30,6 +32,17 @@ const ru: Record<MessageKey, string> = {
   'feed.markUnread': "Отметить как непрочитанное",
   'feed.allRead': "Всё прочитано.",
   'feed.markFailed': "Не удалось сохранить прочитанное: {error}",
+  'library.intro': "Страницы сайтов без ленты, сохранённые, чтобы потом прочитать их как книгу.",
+  'library.address': "Адрес страницы",
+  'library.save': "Сохранить",
+  'library.saved': "Сохранено в библиотеку.",
+  'library.duplicate': "Уже есть в библиотеке.",
+  'library.failed': "Не удалось прочитать страницу. Проверьте адрес и подключение.",
+  'library.empty': "Страниц пока нет. Сохраните адрес страницы, чтобы прочитать её позже.",
+  'library.remove': "Убрать {title}",
+  'library.loadFailed': "Не удалось загрузить библиотеку: {error}",
+  'library.markFailed': "Не удалось сохранить отметку о прочтении: {error}",
+  'library.removeFailed': "Не удалось убрать страницу: {error}",
 
   'catalog.title': 'Популярные ленты',
   'catalog.intro': 'Выберите язык и интересы, затем подпишитесь сразу на несколько лент.',

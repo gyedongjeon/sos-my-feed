@@ -67,6 +67,18 @@ CREATE TABLE IF NOT EXISTS word_explanations (
     explained TEXT NOT NULL,
     PRIMARY KEY (language, word, sentence)
 );
+
+-- The library: pages from no feed, kept with their text as it was when they were saved.
+CREATE TABLE IF NOT EXISTS saved_pages (
+    id INTEGER PRIMARY KEY,
+    url TEXT NOT NULL UNIQUE,
+    -- The title the page gave itself; empty when it gave none.
+    title TEXT NOT NULL,
+    -- The text of the page as JSON: its blocks, as `articles.read_article` gives them.
+    blocks TEXT NOT NULL,
+    read INTEGER NOT NULL DEFAULT 0,
+    saved_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
 """
 
 

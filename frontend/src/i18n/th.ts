@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const th: Record<MessageKey, string> = {
   'nav.feed': "ฟีดของฉัน",
+  'nav.library': "คลังของฉัน",
   'nav.words': "คำศัพท์ของฉัน",
   'nav.settings': "การตั้งค่า",
   'nav.menu': "เมนู",
@@ -21,6 +22,7 @@ const th: Record<MessageKey, string> = {
   'feed.duplicate': "ติดตามฟีดนี้อยู่แล้ว",
   'feed.notFeed': "ไม่พบฟีดที่ที่อยู่นี้ แต่ยังอ่านหน้านี้แบบหนังสือได้",
   'feed.readPage': "อ่านหน้านี้",
+  'feed.savePage': "บันทึกลงคลัง",
   'feed.busy': "กำลังโหลด…",
   'feed.loadFailed': "โหลดฟีดของคุณไม่ได้: {error}",
   'feed.updated': "อัปเดตฟีดแล้ว",
@@ -30,6 +32,17 @@ const th: Record<MessageKey, string> = {
   'feed.markUnread': "ทำเครื่องหมายว่ายังไม่อ่าน",
   'feed.allRead': "อ่านครบแล้ว",
   'feed.markFailed': "บันทึกสิ่งที่อ่านแล้วไม่ได้: {error}",
+  'library.intro': "หน้าจากเว็บที่ไม่มีฟีด บันทึกไว้อ่านทีหลังแบบหนังสือ",
+  'library.address': "URL ของหน้า",
+  'library.save': "บันทึก",
+  'library.saved': "บันทึกลงคลังแล้ว",
+  'library.duplicate': "มีอยู่ในคลังแล้ว",
+  'library.failed': "อ่านหน้านี้ไม่ได้ ตรวจสอบ URL และการเชื่อมต่อ",
+  'library.empty': "ยังไม่มีหน้า บันทึกที่อยู่ของหน้าไว้อ่านทีหลังได้",
+  'library.remove': "นำ {title} ออก",
+  'library.loadFailed': "โหลดคลังไม่ได้: {error}",
+  'library.markFailed': "บันทึกสถานะการอ่านไม่ได้: {error}",
+  'library.removeFailed': "นำหน้าออกไม่ได้: {error}",
 
   'catalog.title': 'ฟีดยอดนิยม',
   'catalog.intro': 'เลือกภาษาและเรื่องที่สนใจ แล้วติดตามหลายฟีดได้ในครั้งเดียว',

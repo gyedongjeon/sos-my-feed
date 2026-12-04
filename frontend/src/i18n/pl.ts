@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const pl: Record<MessageKey, string> = {
   'nav.feed': "Mój kanał",
+  'nav.library': "Moja biblioteka",
   'nav.words': "Moje słowa",
   'nav.settings': "Ustawienia",
   'nav.menu': "Menu",
@@ -21,6 +22,7 @@ const pl: Record<MessageKey, string> = {
   'feed.duplicate': "Ten kanał jest już subskrybowany.",
   'feed.notFeed': "Pod tym adresem nie znaleziono kanału. Stronę można jednak czytać jak książkę.",
   'feed.readPage': "Czytaj stronę",
+  'feed.savePage': "Zapisz w bibliotece",
   'feed.busy': "Wczytywanie…",
   'feed.loadFailed': "Nie udało się wczytać kanałów: {error}",
   'feed.updated': "Kanały zaktualizowane.",
@@ -30,6 +32,17 @@ const pl: Record<MessageKey, string> = {
   'feed.markUnread': "Oznacz jako nieprzeczytane",
   'feed.allRead': "Wszystko przeczytane.",
   'feed.markFailed': "Nie udało się zapisać przeczytanych: {error}",
+  'library.intro': "Strony z witryn bez kanału, zapisane, by przeczytać je później jak książkę.",
+  'library.address': "Adres strony",
+  'library.save': "Zapisz",
+  'library.saved': "Zapisano w bibliotece.",
+  'library.duplicate': "Ta strona jest już w bibliotece.",
+  'library.failed': "Nie udało się odczytać strony. Sprawdź adres i połączenie.",
+  'library.empty': "Nie ma jeszcze stron. Zapisz adres strony, by przeczytać ją później.",
+  'library.remove': "Usuń {title}",
+  'library.loadFailed': "Nie udało się wczytać biblioteki: {error}",
+  'library.markFailed': "Nie udało się zapisać, co przeczytano: {error}",
+  'library.removeFailed': "Nie udało się usunąć strony: {error}",
 
   'catalog.title': 'Popularne kanały',
   'catalog.intro': 'Wybierz język i to, co cię interesuje, a potem subskrybuj kilka kanałów naraz.',

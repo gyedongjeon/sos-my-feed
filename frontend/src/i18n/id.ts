@@ -4,6 +4,7 @@ import type { MessageKey } from './index'
 
 const id: Record<MessageKey, string> = {
   'nav.feed': "Feed saya",
+  'nav.library': "Pustakaku",
   'nav.words': "Kata saya",
   'nav.settings': "Pengaturan",
   'nav.menu': "Menu",
@@ -21,6 +22,7 @@ const id: Record<MessageKey, string> = {
   'feed.duplicate': "Sudah berlangganan.",
   'feed.notFeed': "Tidak ada feed di alamat ini. Halamannya tetap bisa dibaca seperti buku.",
   'feed.readPage': "Baca halaman",
+  'feed.savePage': "Simpan ke pustaka",
   'feed.busy': "Memuat…",
   'feed.loadFailed': "Feed Anda tidak dapat dimuat: {error}",
   'feed.updated': "Feed diperbarui.",
@@ -30,6 +32,17 @@ const id: Record<MessageKey, string> = {
   'feed.markUnread': "Tandai belum dibaca",
   'feed.allRead': "Semua sudah dibaca.",
   'feed.markFailed': "Tidak dapat menyimpan yang sudah dibaca: {error}",
+  'library.intro': "Halaman dari situs tanpa feed, disimpan untuk dibaca nanti seperti buku.",
+  'library.address': "URL halaman",
+  'library.save': "Simpan",
+  'library.saved': "Tersimpan di pustakamu.",
+  'library.duplicate': "Sudah ada di pustakamu.",
+  'library.failed': "Halaman tidak bisa dibaca. Periksa URL dan koneksimu.",
+  'library.empty': "Belum ada halaman. Simpan alamat halaman untuk dibaca nanti.",
+  'library.remove': "Hapus {title}",
+  'library.loadFailed': "Pustaka tidak bisa dimuat: {error}",
+  'library.markFailed': "Status baca tidak bisa disimpan: {error}",
+  'library.removeFailed': "Halaman tidak bisa dihapus: {error}",
 
   'catalog.title': 'Feed populer',
   'catalog.intro': 'Pilih bahasa dan minat Anda, lalu berlangganan beberapa feed sekaligus.',

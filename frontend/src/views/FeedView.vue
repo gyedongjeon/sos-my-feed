@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import ArticleReader from '../components/ArticleReader.vue'
 import FeedCatalog from '../components/FeedCatalog.vue'
 import MorseSignal from '../components/MorseSignal.vue'
@@ -7,10 +7,12 @@ import ReaderIcon from '../components/ReaderIcon.vue'
 import { t } from '../i18n'
 import { siteName } from '../reader'
 import { type Post, useFeedsStore } from '../stores/feeds'
+import { usePagesStore } from '../stores/pages'
 import { useSettingsStore } from '../stores/settings'
 
 const feeds = useFeedsStore()
 const settings = useSettingsStore()
+const pages = usePagesStore()
 const address = ref('')
 // The article open in the reader.
 const selected = ref<Post>()
@@ -23,12 +25,25 @@ async function subscribe() {
   if (await feeds.subscribe(address.value)) address.value = ''
 }
 
+// What was said of a page saved before is not said again.
+onMounted(() => (pages.message = null))
+
 /** Opens the page that was offered when its address was not a feed. */
 function readPage() {
   page.value = feeds.page ?? undefined
   feeds.page = null
   feeds.message = null
   address.value = ''
+}
+
+/** Keeps the page that was offered in the library, to be read later. */
+async function savePage() {
+  if (!feeds.page) return
+  if (await pages.save(feeds.page)) {
+    feeds.page = null
+    feeds.message = null
+    address.value = ''
+  }
 }
 
 /** Opens an article in the reader; it counts as read from then on. */
@@ -63,7 +78,11 @@ function open(post: Post) {
     <div v-if="feeds.page" role="alert" class="alert alert-info alert-soft mb-4 flex flex-wrap">
       <span class="grow basis-56">{{ t('feed.notFeed') }}</span>
       <button class="btn btn-sm btn-primary" aria-haspopup="dialog" @click="readPage">{{ t('feed.readPage') }}</button>
+      <button class="btn btn-sm" :disabled="pages.busy" @click="savePage">{{ t('feed.savePage') }}</button>
     </div>
+    <p v-if="pages.message" role="status" class="mb-3 text-sm">
+      {{ t(pages.message) }} <RouterLink v-if="pages.message === 'library.saved'" class="link" to="/library">{{ t('nav.library') }}</RouterLink>
+    </p>
 
     <FeedCatalog v-if="!feeds.feeds.length || browsing" class="mb-4" />
 
