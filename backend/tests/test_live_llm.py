@@ -51,3 +51,15 @@ def test_the_model_is_asked_without_litellm(monkeypatch):
     monkeypatch.setattr(llm, "llm_config", lambda: (model, key))
     explained = explanations.explain_word("gave", "She finally gave up smoking after ten years.")
     assert explained["headword"].lower() == "give up"
+
+
+def test_feeds_are_recommended_from_the_directory_with_why_in_korean(client):
+    from app import directory
+
+    client.put("/api/settings", json={"language": "ko"})
+    response = client.post("/api/directory/recommend", json={"language": "en", "interests": "space exploration and astronomy"})
+    assert response.status_code == 200, response.text
+    recommended = response.json()
+    assert 1 <= len(recommended) <= 10
+    known = {feed["url"] for feed in directory.feeds("en")}
+    assert all(feed["url"] in known and re.search("[가-힣]", feed["reason"]) for feed in recommended)

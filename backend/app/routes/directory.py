@@ -2,9 +2,9 @@
 from typing import Literal
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from .. import directory
+from .. import directory, recommendations
 
 router = APIRouter(prefix="/api")
 
@@ -28,3 +28,19 @@ class DirectoryFeed(BaseModel):
 def list_directory(language: Language, featured: bool = False) -> list[dict]:
     """The feeds in a language; only the popular ones, to start from, when `featured`."""
     return [feed for feed in directory.feeds(language) if feed["featured"] or not featured]
+
+
+class Interests(BaseModel):
+    language: Language
+    # What the reader likes to read, in their own words.
+    interests: str = Field(min_length=1, max_length=500)
+
+
+class Recommended(DirectoryFeed):
+    reason: str
+
+
+@router.post("/directory/recommend", response_model=list[Recommended])
+def recommend(body: Interests) -> list[dict]:
+    """Feeds the AI model recommends for what the reader likes to read, each with why."""
+    return recommendations.recommend(body.interests, body.language)

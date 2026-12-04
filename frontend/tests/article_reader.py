@@ -65,6 +65,11 @@ def fixture_model(system, user, **params):
     """A model that says OK to the test request of Settings and explains any word the same way."""
     if 'Reply with the single word OK' in system:
         return 'OK'
+    # Feeds recommended: first the topics of what the reader likes, then two of the feeds shown.
+    if 'Name what it is about' in system:
+        return json.dumps(dict(topics=['science'], keywords=['space']))
+    if 'Recommend them up to' in system:
+        return json.dumps(dict(picks=[dict(id=1, reason='First fit for you.'), dict(id=2, reason='Second fit for you.')]))
     if user.endswith('Selected: words'):
         return json.dumps(dict(headword='word', pronunciation='wɜːd', part_of_speech='noun', meaning='a unit of language',
                                translation='A long sentence translated into the language of the pages. ' * 12))
@@ -552,6 +557,45 @@ def check_links_inside(browser, url):
     plain.close()
 
 
+def check_catalog(page, url):
+    """Feeds are recommended by the AI model for what the reader likes, with why, and every feed
+    of the directory can be listed and searched."""
+    # Without a model, the reader is told where to set one up.
+    page.goto(url)
+    page.get_by_role('button', name='Browse popular feeds').click()
+    ask = page.get_by_role('form', name='Ask the AI')
+    expect(ask.get_by_text('Set up an AI model to have feeds recommended:')).to_be_visible()
+    expect(ask.get_by_role('link', name='Settings')).to_have_attribute('href', '/settings')
+
+    page.goto(url + 'settings')
+    ai = page.get_by_role('region', name='AI model')
+    ai.get_by_label('API key').fill('test-key-1234')
+    ai.get_by_role('button', name='Save and test').click()
+    expect(ai.get_by_role('status')).to_contain_text('Saved.')
+    page.goto(url)
+    page.get_by_role('button', name='Browse popular feeds').click()
+    ask.get_by_label('What do you like to read about?').fill('space and stars')
+    ask.get_by_role('button', name='Recommend').click()
+    recommended = ask.get_by_role('list', name='Recommended feeds')
+    expect(recommended.get_by_role('listitem')).to_have_count(2)
+    expect(recommended.get_by_text('First fit for you.')).to_be_visible()
+    recommended.get_by_role('checkbox').first.check()
+    expect(page.get_by_role('button', name='Subscribe (1)')).to_be_enabled()
+
+    every = page.get_by_role('button', name=re.compile(r'^All feeds \(\d+\)$'))
+    popular = int(page.locator('ul.grid').last.get_by_role('listitem').count())
+    every.click()
+    expect(every).to_have_attribute('aria-pressed', 'true')
+    listed = page.locator('ul.grid').last.get_by_role('listitem')
+    expect(listed).not_to_have_count(popular)
+    page.get_by_label('Search feeds').fill('zzzz no such feed')
+    expect(listed).to_have_count(0)
+
+    page.goto(url + 'settings')
+    ai.get_by_role('button', name='Remove', exact=True).click()
+    expect(ai.get_by_text('No model is set up yet.')).to_be_visible()
+
+
 def check_words(page, url):
     """A word selected in an article is looked up in Wiktionary or on Google, without turning the page."""
     page.goto(url)
@@ -869,6 +913,7 @@ if __name__ == '__main__':
         patch('app.other_apps.fetch_public', side_effect=fixture_site),
         patch('app.explanations.complete', side_effect=fixture_model),
         patch('app.llm_settings.complete', side_effect=fixture_model),
+        patch('app.recommendations.complete', side_effect=fixture_model),
         sync_playwright() as playwright,
     ):
         subscribe()
@@ -894,6 +939,7 @@ if __name__ == '__main__':
             check_reading_place(page, address)
             check_words(page, address)
             check_explained(page, address)
+            check_catalog(page, address)
             check_menu(page, address)
             check_volume_keys(browser, address)
             check_update(browser, address)

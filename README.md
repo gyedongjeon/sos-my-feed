@@ -16,6 +16,7 @@ Part of the SOS series, next to [SOS My Language](https://github.com/sosmyapp/so
 
 ## Features
 - **Popular feeds to start from**: 593 feeds in all 19 languages of the pages: well-known news sites by topic (top stories, world, business, technology, science, sports, culture), among them the English editions of outlets from Europe, Korea, Japan, and elsewhere (DW, Yonhap, Nikkei Asia, …). Each was checked to be readable in the app: sites behind a paywall, or refusing the app, are left out. Pick a language and your interests, tick the feeds, and subscribe to them in one go, without copying an address.
+- **Feeds recommended for you**: behind the popular feeds is a directory of about 6,500 readable feeds in the 19 languages, news sites, magazines, newsletters, and personal blogs, by topic. Say what you like to read, and the AI model set up in Settings recommends feeds from it, each with why. Without a model, list them all by topic, or search them.
 - **One list for everything you follow**: the articles of every feed, newest first, or those of one feed, with how many of them you have not read yet. Show only the unread ones, or mark them all as read at once. New articles come in on their own while the app is open.
 - **Reading in the app, like a book**: an article opens as its text and pictures, without the page's scripts, ads, or menus, in the manner of the [Re:Leaf](https://github.com/gyedongjeon/releaf) reader: pages instead of scrolling, one or two at a time, turned with a tap on either side. Select a word to look it up in Wiktionary or on Google, or, with an AI model of your choice, have it explained in its sentence; keep it in **My words** with its sentence. YouTube and Vimeo videos play in the reader; any article, and any other video, opens on the site's own page with one click.
 - **Pages without a feed, too**: keep any article in **My library** by its address, and read it in the same reader, even after it is gone from its site.
@@ -102,6 +103,10 @@ Before the first subscription, **My feed** shows **Popular feeds** in the langua
 Choose another language or some interests if you like, tick the feeds (or **Select all**), and
 choose **Subscribe**. Later, **Browse popular feeds** above the list shows them again.
 
+There, with an AI model set up in Settings, write what you like to read under **Ask the AI** and
+choose **Recommend**: the model picks feeds of the directory in the language chosen, and says
+why. **All feeds** lists the whole directory in that language, by topic, with a search.
+
 To follow a site that is not among them, paste the address of its RSS or Atom feed into
 **Feed URL** and choose **Subscribe**. Most news sites and blogs link their feed as "RSS"; copy
 that link's address.
@@ -122,7 +127,8 @@ Optionally, an AI model can explain the words you look up. Under Settings → **
 a provider (Google Gemini, Anthropic Claude, OpenAI, OpenRouter, or another that
 [LiteLLM](https://docs.litellm.ai/docs/providers) supports), a model, and paste your API key, then
 **Save and test**. The key is stored only in the app's database on your device and is sent only
-to that provider, with the word and its sentence. Without a model, a word is looked up in
+to that provider, with the word and its sentence (or, to recommend feeds, what you wrote you like
+to read and the feeds of the directory it chose from). Without a model, a word is looked up in
 Wiktionary or on Google instead, and can still be saved to **My words**.
 
 ## How it works
@@ -318,7 +324,7 @@ A page must not contain a fixed text: use `t('key')`.
   and a line on what it is about. The popular feeds are those marked `featured`. Each feed's newest articles were found readable in the reader;
   `uv run python scripts/check_directory.py` reads them again (or candidates, with `--new`) and
   names those that can no longer be read, behind a paywall, refusing the app, or gone.
-- `frontend/` — Vue 3 app; `src/catalog.ts` shows the popular feeds, which the backend lists from its directory; `src/i18n/` holds the texts of the pages in each language they are written in; `/api` requests are proxied to the backend by Vite. Once built (`npm run build`), the backend serves it too, so http://127.0.0.1:8000 alone runs the whole app.
+- `frontend/` — Vue 3 app; `src/catalog.ts` asks the backend for the feeds of its directory, the popular ones, all of them, or those the model recommends (`backend/app/recommendations.py`); `src/i18n/` holds the texts of the pages in each language they are written in; `/api` requests are proxied to the backend by Vite. Once built (`npm run build`), the backend serves it too, so http://127.0.0.1:8000 alone runs the whole app.
 - `desktop/` — Electron shell that starts the backend and shows the app in a window.
 - `android/` — Android app (Kotlin): a WebView shows the built frontend, and Python in the app (Chaquopy) runs the backend's modules through `backend/app/bridge.py`, without FastAPI and without a port.
 
