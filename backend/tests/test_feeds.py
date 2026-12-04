@@ -87,3 +87,36 @@ def test_requests_name_the_app_in_a_form_sites_accept(monkeypatch):
     with pytest.raises(OSError):
         real_fetch_public("https://example.org/feed")
     assert sent["User-Agent"] == "Mozilla/5.0 (compatible; SOS-My-Feed/0.1; +https://github.com/sosmyapp/sos-my-feed)"
+
+
+def requested_path(monkeypatch, url):
+    """The path the app asks a site for, for an address; nothing is sent."""
+    import http.client
+    import socket
+
+    asked = []
+
+    def request(self, method, path, headers=None, **kwargs):
+        asked.append(path)
+        raise OSError("stop before the network")
+
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [(None, None, None, None, ("93.184.215.14", 443))])
+    monkeypatch.setattr(http.client.HTTPConnection, "request", request)
+    with pytest.raises(OSError):
+        real_fetch_public(url)
+    return asked[0]
+
+
+def test_an_address_with_letters_of_any_language_is_asked_for_escaped(monkeypatch):
+    """As browsers do: feeds give such addresses as they are, and HTTP takes ASCII only."""
+    path = requested_path(monkeypatch, "https://www.dw.com/zh/德国/a-1?q=新闻")
+    assert path == "/zh/%E5%BE%B7%E5%9B%BD/a-1?q=%E6%96%B0%E9%97%BB"
+
+
+def test_an_address_with_spaces_is_asked_for_escaped(monkeypatch):
+    assert requested_path(monkeypatch, "https://www.sixthtone.com/news/1/China Today") == "/news/1/China%20Today"
+
+
+def test_an_address_escaped_already_is_asked_for_as_it_is(monkeypatch):
+    path = requested_path(monkeypatch, "https://example.org/a%20b/%E5%BE%B7?x=%2F&y=1+2")
+    assert path == "/a%20b/%E5%BE%B7?x=%2F&y=1+2"
