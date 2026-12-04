@@ -12,8 +12,14 @@ from importlib import import_module
 
 KINDS = ("news", "magazine", "newsletter", "blog")
 
-# What a feed is mostly about, as the popular feeds are chosen by. `general` is top stories.
-TOPICS = ("general", "world", "business", "tech", "science", "sports", "culture")
+# What a feed is mostly about. `general` is top stories. The popular feeds are chosen by the first
+# seven (`POPULAR_TOPICS`); the others tell the rest apart, for recommending and browsing.
+POPULAR_TOPICS = ("general", "world", "business", "tech", "science", "sports", "culture")
+TOPICS = POPULAR_TOPICS + (
+    "politics", "finance", "startups", "ai", "programming", "security", "gadgets", "games",
+    "space", "health", "environment", "football", "books", "film", "music", "art", "design",
+    "food", "travel", "history", "ideas", "education", "lifestyle", "autos", "crypto",
+)
 
 LANGUAGES = ("en", "ko", "ja", "zh-Hans", "zh-Hant", "es", "fr", "de", "it", "pt",
              "pl", "ru", "uk", "tr", "vi", "th", "id", "hi", "bn")
