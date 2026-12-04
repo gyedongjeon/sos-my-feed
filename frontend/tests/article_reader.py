@@ -425,6 +425,92 @@ def check_reading_place(page, url):
     expect(page.get_by_text('No pages yet.')).to_be_visible()
 
 
+def desktop_page(browser):
+    """A page as the desktop app shows it, with a stand-in for the browser inside the app that
+    notes what it is asked and says what it shows when the test does (`browsed`)."""
+    page = browser.new_page(viewport=dict(width=990, height=750))
+    page.add_init_script('''
+        window.opened = []
+        window.placed = []
+        window.steps = []
+        const heard = new Set()
+        window.browsed = (url, title = '') => heard.forEach(hear => hear({ url, title, back: true, forward: false, loading: false }))
+        window.sosBrowser = {
+            open: url => window.opened.push(url),
+            place: box => window.placed.push(box),
+            go: step => window.steps.push(step),
+            listen(hear) { heard.add(hear); return () => heard.delete(hear) },
+        }''')
+    return page
+
+
+def check_browser(browser, url):
+    """A page is opened in the browser inside the app, from the library, and its article read in
+    the reader or kept; the browser is hidden while the app shows something over it."""
+    page = desktop_page(browser)
+    placed = lambda: page.evaluate('window.placed.at(-1)')
+    page.goto(url + 'library')
+    page.get_by_label('Page URL').fill('https://www.example.org/essay')
+    page.get_by_role('button', name='Open', exact=True).click()
+    page.wait_for_url(re.compile(r'/browse\?url='))
+    assert page.evaluate('window.opened') == ['https://www.example.org/essay']
+    expect(page.get_by_text('Type the address of a page')).to_be_visible()
+    assert placed() is None
+
+    # Shown under the bar, across the window, once a page is open.
+    page.evaluate("browsed('https://www.example.org/essay', 'An essay | A site')")
+    expect(page.get_by_label('Address')).to_have_value('https://www.example.org/essay')
+    page.wait_for_function('window.placed.at(-1)')
+    box, bar = placed(), page.locator('main form').bounding_box()
+    assert abs(box['y'] - (bar['y'] + bar['height'])) < 2 and box['width'] == 990 and box['y'] + box['height'] == 750, (box, bar)
+    page.get_by_role('button', name='Back').click()
+    assert page.evaluate('window.steps') == ['back']
+
+    # Read in the reader, under its own title, with the browser hidden until the reader closes.
+    page.get_by_role('button', name='Read').click()
+    dialog = page.get_by_role('dialog')
+    expect(dialog.locator('h1')).to_have_text('An essay')
+    assert placed() is None
+    page.keyboard.press('Escape')
+    page.wait_for_function('window.placed.at(-1)')
+
+    # Kept in the library, and taken out again.
+    keep = page.get_by_role('button', name='Save to my library')
+    keep.click()
+    expect(keep).to_have_attribute('aria-pressed', 'true')
+    keep.click()
+    expect(keep).to_have_attribute('aria-pressed', 'false')
+
+    # An address typed without its scheme, and one that is none.
+    page.get_by_label('Address').fill('example.org/long')
+    page.keyboard.press('Enter')
+    assert page.evaluate('window.opened.at(-1)') == 'https://example.org/long'
+    page.get_by_label('Address').fill('two words')
+    page.keyboard.press('Enter')
+    expect(page.get_by_role('alert').filter(has_text='Type a web address')).to_be_visible()
+
+    # Hidden under the folded menu of a narrow window, and on leaving.
+    page.set_viewport_size(dict(width=360, height=640))
+    page.get_by_role('button', name='Menu', exact=True).click()
+    page.wait_for_function('window.placed.at(-1) === null')
+    page.keyboard.press('Escape')
+    page.wait_for_function('window.placed.at(-1)?.width === 360')
+    page.get_by_role('button', name='Menu', exact=True).click()
+    page.get_by_role('link', name='My feed', exact=True).click()
+    page.wait_for_function('window.placed.at(-1) === null')
+    page.close()
+
+    # In a browser there is no browser inside: the page opens in a new tab instead.
+    plain = browser.new_page(viewport=dict(width=990, height=750))
+    plain.goto(url + 'library')
+    expect(plain.get_by_role('button', name='Save', exact=True)).to_be_visible()
+    expect(plain.get_by_role('button', name='Open', exact=True)).to_have_count(0)
+    plain.goto(url + 'browse?url=example.org')
+    expect(plain.get_by_text('Here, they open in a new tab.')).to_be_visible()
+    expect(plain.get_by_role('link', name='https://example.org/')).to_have_attribute('target', '_blank')
+    plain.close()
+
+
 def check_words(page, url):
     """A word selected in an article is looked up in Wiktionary or on Google, without turning the page."""
     page.goto(url)
@@ -770,6 +856,7 @@ if __name__ == '__main__':
             check_menu(page, address)
             check_volume_keys(browser, address)
             check_update(browser, address)
+            check_browser(browser, address)
             browser.close()
         finally:
             server.should_exit = True

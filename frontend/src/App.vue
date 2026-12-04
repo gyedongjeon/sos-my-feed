@@ -63,7 +63,8 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-base-200 text-base-content">
+  <!-- The browser fills the window below the bar, and no more. -->
+  <div class="min-h-screen bg-base-200 text-base-content has-[.browser]:flex has-[.browser]:h-dvh has-[.browser]:flex-col">
     <nav class="navbar bg-neutral text-neutral-content">
       <div class="mx-auto flex w-full max-w-5xl items-center gap-2 px-2">
         <RouterLink class="flex shrink-0 items-center gap-2 px-2 font-display text-xl whitespace-nowrap" to="/">
