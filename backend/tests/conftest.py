@@ -23,7 +23,7 @@ import litellm  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import articles, bridge, other_apps, subscriptions  # noqa: E402
+from app import articles, bridge, feeds, other_apps, subscriptions  # noqa: E402
 from app.db import init_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.paths import DATA_DIR, FRONTEND_DIST  # noqa: E402
@@ -53,6 +53,7 @@ def isolated(monkeypatch, request):
     shutil.rmtree(FRONTEND_DIST, ignore_errors=True)
     init_db()
     monkeypatch.setattr(subscriptions, "download", _no_network)
+    monkeypatch.setattr(feeds, "fetch_public", _no_network)
     monkeypatch.setattr(articles, "fetch_public", _no_network)
     monkeypatch.setattr(other_apps, "fetch_public", _no_network)
     if request.node.get_closest_marker("live"):

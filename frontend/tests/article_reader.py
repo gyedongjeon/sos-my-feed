@@ -83,7 +83,7 @@ def fixture_site(url):
 
 
 def fixture_feed(url):
-    if url.endswith('/essay'):
+    if url.endswith('/essay') or url.endswith('/blog/'):
         raise ValueError('Not a feed')
     entries = [
         dict(title=title, url='https://example.org/' + path, date='', summary='Saved excerpt.')
@@ -91,6 +91,11 @@ def fixture_feed(url):
                             ('A long headline about the boats that left the old harbour at dawn today', 'illustrated')]
     ]
     return dict(title='Source', articles=entries)
+
+
+def fixture_feed_address(url):
+    """The feed a page names: the blog's home page names its feed, and no other page names one."""
+    return 'https://example.org/feed' if url == 'https://example.org/blog/' else None
 
 
 def subscribe():
@@ -307,6 +312,15 @@ def check_page_from_no_feed(page, url):
     expect(dialog.get_by_text('The essay begins.')).to_be_attached()
     page.keyboard.press('Escape')
     expect(dialog).to_have_count(0)
+
+
+def check_named_feed(page, url):
+    """The address of a site's page leads to the feed the page names; here one subscribed to already."""
+    page.goto(url)
+    page.get_by_label('Feed URL').fill('https://example.org/blog/')
+    page.get_by_role('button', name='Subscribe').click()
+    expect(page.get_by_role('status').filter(has_text='Already subscribed.')).to_be_visible()
+    expect(page.get_by_role('button', name='Read the page')).to_have_count(0)
 
 
 def check_library(page, url):
@@ -704,6 +718,7 @@ if __name__ == '__main__':
     with (
         patch('app.articles.fetch_public', side_effect=fixture_article),
         patch('app.subscriptions.download', side_effect=fixture_feed),
+        patch('app.subscriptions.feed_address', side_effect=fixture_feed_address),
         patch('app.other_apps.fetch_public', side_effect=fixture_site),
         patch('app.explanations.complete', side_effect=fixture_model),
         patch('app.llm_settings.complete', side_effect=fixture_model),
@@ -725,6 +740,7 @@ if __name__ == '__main__':
             check_media(page, address)
             check_headline_on_a_phone(page, address)
             check_page_from_no_feed(page, address)
+            check_named_feed(page, address)
             check_library(page, address)
             check_shared(page, address)
             check_kept_article(page, address)

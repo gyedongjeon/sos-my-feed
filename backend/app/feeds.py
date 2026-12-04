@@ -7,6 +7,7 @@ import ssl
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from html import unescape
+from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 LIMIT = 4 * 1024 * 1024
@@ -17,6 +18,45 @@ USER_AGENT = 'Mozilla/5.0 (compatible; SOS-My-Feed/0.1; +https://github.com/sosm
 
 # What reading a feed or an article raises when the address, the network, or the content is at fault.
 UNREADABLE = (ValueError, OSError, http.client.HTTPException, ET.ParseError)
+
+
+# The types of the feeds a page names in its <link rel="alternate"> elements.
+FEED_TYPES = {'application/rss+xml', 'application/atom+xml'}
+
+
+class FeedLinks(HTMLParser):
+    """Collects the addresses of the feeds a page names, as browsers and feed readers find them."""
+
+    def __init__(self, base):
+        super().__init__()
+        self.base = base
+        self.found = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = {name: value or '' for name, value in attrs}
+        rel = attrs.get('rel', '').lower().split()
+        if tag == 'link' and 'alternate' in rel and attrs.get('type', '').lower().strip() in FEED_TYPES and attrs.get('href'):
+            address = urljoin(self.base, attrs['href'].strip())
+            if urlsplit(address).scheme in ('https', 'http') and address not in self.found:
+                self.found.append(address)
+
+
+def feed_links(data, base):
+    """The addresses of the feeds an HTML page names, in its order."""
+    parser = FeedLinks(base)
+    parser.feed(data.decode('utf-8', errors='replace'))
+    parser.close()
+    return parser.found
+
+
+def feed_address(url):
+    """The address of the first feed the page at an address names; None when it is not a page,
+    or names none."""
+    data, address, headers = fetch_public(url)
+    if headers.get_content_type() not in ('text/html', 'application/xhtml+xml'):
+        return None
+    found = feed_links(data, address)
+    return found[0] if found else None
 
 
 def download(url):

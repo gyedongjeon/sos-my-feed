@@ -148,8 +148,11 @@ Wiktionary or on Google instead, and can still be saved to **My words**.
     - **Videos**: a YouTube or Vimeo video plays in the reader once its button is pressed
       (YouTube's privacy-enhanced player, which loads nothing until then). A video the site plays
       with its own player, as BBC's, has a button that opens it on the article's page.
+- **The address of a site, rather than of its feed**: when the address typed in **Feed URL** is a
+  page that names its feed (in a `<link rel="alternate">` of type RSS or Atom, as browsers and
+  feed readers find it), the app subscribes to that feed, the first the page names.
 - **A page that has no feed**: when the address typed in **Feed URL** is not a feed the app can
-  read, it offers **Read the page**, which opens the page in the same reader, under the title the
+  read, and names none, it offers **Read the page**, which opens the page in the same reader, under the title the
   page gives for sharing (or else its own `<title>`), and **Save to my library**.
 - **My library** keeps pages from no feed, newest first: save one there by its address, or from
   the offer above. A page is kept with its text as it was when it was saved, so it can still be
