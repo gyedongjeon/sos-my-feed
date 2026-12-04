@@ -107,3 +107,43 @@ def test_a_page_is_saved_under_the_title_given_for_it(client, web):
 @pytest.mark.parametrize("title", [3, "x" * 501])
 def test_a_title_given_for_a_page_is_text_of_a_reasonable_length(client, web, title):
     assert client.post("/api/pages", json={"url": "https://example.org/essay", "title": title}).status_code == 422
+
+
+def test_a_page_is_read_from_the_start_at_first(client, web):
+    assert save(client).json()["position"] == 0
+
+
+def test_how_far_a_page_was_read_is_kept(client, web):
+    page_id = save(client).json()["id"]
+    assert client.put(f"/api/pages/{page_id}/position", json={"position": 0.4}).status_code == 204
+    assert client.get("/api/pages").json()[0]["position"] == 0.4
+    client.put(f"/api/pages/{page_id}/position", json={"position": 1})
+    assert client.get("/api/pages").json()[0]["position"] == 1
+
+
+@pytest.mark.parametrize("body", [{}, {"position": -0.1}, {"position": 1.5}, {"position": "half"}, {"position": True}])
+def test_how_far_a_page_was_read_is_between_its_start_and_end(client, web, body):
+    page_id = save(client).json()["id"]
+    assert client.put(f"/api/pages/{page_id}/position", json=body).status_code == 422
+
+
+def test_how_far_a_page_that_is_not_there_was_read_is_reported(client, web):
+    assert client.put("/api/pages/7/position", json={"position": 0.5}).status_code == 404
+
+
+def test_a_library_saved_before_positions_were_kept_gains_them(tmp_path, monkeypatch):
+    import sqlite3
+
+    from app import db
+
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "old.db")
+    with sqlite3.connect(db.DB_PATH) as conn:
+        conn.execute(
+            "CREATE TABLE saved_pages (id INTEGER PRIMARY KEY, url TEXT NOT NULL UNIQUE, title TEXT NOT NULL,"
+            " blocks TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0, saved_at TEXT NOT NULL DEFAULT '')"
+        )
+        conn.execute("INSERT INTO saved_pages (url, title, blocks) VALUES ('https://example.org/a', 'A', '[]')")
+    conn.close()
+    db.init_db()
+    with db.get_connection() as conn:
+        assert conn.execute("SELECT position FROM saved_pages").fetchone()[0] == 0

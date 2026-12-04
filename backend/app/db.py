@@ -77,9 +77,16 @@ CREATE TABLE IF NOT EXISTS saved_pages (
     -- The text of the page as JSON: its blocks, as `articles.read_article` gives them.
     blocks TEXT NOT NULL,
     read INTEGER NOT NULL DEFAULT 0,
-    saved_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    saved_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    -- How far the page was read, from 0 (its start) to 1 (its end).
+    position REAL NOT NULL DEFAULT 0
 );
 """
+
+# Columns added to a table after it was first made: the table, the column, and its definition.
+ADDED_COLUMNS = [
+    ("saved_pages", "position", "REAL NOT NULL DEFAULT 0"),
+]
 
 
 @contextmanager
@@ -101,3 +108,6 @@ def init_db() -> None:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with get_connection() as conn:
         conn.executescript(SCHEMA)
+        for table, column, definition in ADDED_COLUMNS:
+            if column not in {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")

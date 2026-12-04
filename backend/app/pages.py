@@ -9,7 +9,7 @@ from .articles import UNREADABLE, read_article
 from .db import get_connection
 from .problem import Problem
 
-LISTED = "SELECT id, url, title, read, saved_at FROM saved_pages"
+LISTED = "SELECT id, url, title, read, saved_at, position FROM saved_pages"
 
 
 def _listed(row) -> dict:
@@ -57,6 +57,13 @@ def page_text(page_id: int) -> dict:
 def mark_page(page_id: int, read: bool) -> None:
     with get_connection() as conn:
         if not conn.execute("UPDATE saved_pages SET read = ? WHERE id = ?", (int(read), page_id)).rowcount:
+            raise Problem(404, "No such page.")
+
+
+def place_page(page_id: int, position: float) -> None:
+    """Keeps how far a page was read, from 0 (its start) to 1 (its end)."""
+    with get_connection() as conn:
+        if not conn.execute("UPDATE saved_pages SET position = ? WHERE id = ?", (position, page_id)).rowcount:
             raise Problem(404, "No such page.")
 
 

@@ -73,6 +73,14 @@ def _mark_page(page_id, body, query):
     return 204, pages.mark_page(page_id, read)
 
 
+def _place_page(page_id, body, query):
+    position = _object(body).get("position")
+    # By the exact type: to Python, True is the number 1.
+    if type(position) not in (int, float) or not 0 <= position <= 1:
+        _refuse()
+    return 204, pages.place_page(page_id, position)
+
+
 def _image(body, query):
     data, media_type = articles.image(_text(query, "url", 2000))
     return Answer(200, data, {"Content-Type": media_type, "Cache-Control": "max-age=86400"})
@@ -179,6 +187,7 @@ ROUTES = [
         ("POST", r"/api/pages", _save_page),
         ("GET", r"/api/pages/([0-9]{1,18})/text", lambda page, body, query: (200, pages.page_text(page))),
         ("PUT", r"/api/pages/([0-9]{1,18})/read", _mark_page),
+        ("PUT", r"/api/pages/([0-9]{1,18})/position", _place_page),
         ("DELETE", r"/api/pages/([0-9]{1,18})", lambda page, body, query: (204, pages.remove_page(page))),
         ("GET", r"/api/opml", _export),
         ("POST", r"/api/opml", lambda body, query: (200, opml.read(body.encode()))),
