@@ -9,6 +9,7 @@ const page = (id: number, path: string, read = false): SavedPage => ({
   title: path,
   read,
   saved_at: `2026-12-0${id}T10:00:00Z`,
+  position: 0,
 })
 const ESSAY = page(1, 'essay')
 const NOTES = page(2, 'notes')
@@ -168,5 +169,20 @@ describe('an article kept from the reader', () => {
     const { store, fetchMock } = await loaded([], { 'POST /api/pages': { status: 201, body: NOTES } })
     await store.save(NOTES.url, 'Notes, as the feed calls them')
     expect(fetchMock.mock.calls[0][1]!.body).toBe('{"url":"https://example.org/notes","title":"Notes, as the feed calls them"}')
+  })
+})
+
+describe('how far a page was read', () => {
+  it('is kept', async () => {
+    const { store, fetchMock } = await loaded([ESSAY], { 'PUT /api/pages/1/position': { status: 204 } })
+    await store.place(store.pages[0], 0.4)
+    expect(store.pages[0].position).toBe(0.4)
+    expect(fetchMock.mock.calls[0][1]!.body).toBe('{"position":0.4}')
+  })
+
+  it('asks nothing when it has not changed', async () => {
+    const { store, fetchMock } = await loaded([ESSAY])
+    await store.place(store.pages[0], 0)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })

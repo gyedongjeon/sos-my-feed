@@ -61,3 +61,14 @@ export function siteName(address: string): string {
     return address
   }
 }
+
+/** How far a page of a text is through it, from 0 (its first page) to 1 (its last), which holds
+ * however the text is laid out next time. */
+export function readThrough(page: number, total: number): number {
+  return total > 1 ? (page - 1) / (total - 1) : 0
+}
+
+/** The page of a text laid out in `total` pages that is as far through it as `through`. */
+export function pageAt(through: number, total: number): number {
+  return Math.min(total, Math.max(1, 1 + Math.round(through * (total - 1))))
+}

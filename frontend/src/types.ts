@@ -38,6 +38,8 @@ export interface SavedPage {
   title: string
   read: boolean
   saved_at: string
+  /** How far it was read, from 0 (its start) to 1 (its end). */
+  position: number
 }
 
 /** A piece of an article, in reading order: text, a picture, or a video. */

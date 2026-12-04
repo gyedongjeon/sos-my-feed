@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { imageAddress, isTap, PAGE_GAP, pageCount, READER_THEMES, siteName, tapZone } from './reader'
+import { imageAddress, isTap, PAGE_GAP, pageAt, pageCount, READER_THEMES, readThrough, siteName, tapZone } from './reader'
 
 describe('a tap on the page', () => {
   it('turns back on the left fifth and forward on the right fifth', () => {
@@ -70,5 +70,22 @@ describe('the site of a page', () => {
 
   it('is the address itself when it cannot be read', () => {
     expect(siteName('not an address')).toBe('not an address')
+  })
+})
+
+describe('how far an article was read', () => {
+  it('runs from its first page to its last', () => {
+    expect(readThrough(1, 5)).toBe(0)
+    expect(readThrough(3, 5)).toBe(0.5)
+    expect(readThrough(5, 5)).toBe(1)
+    expect(readThrough(1, 1)).toBe(0)
+  })
+
+  it('leads back to the page at the same place, however many pages there are now', () => {
+    expect(pageAt(0, 9)).toBe(1)
+    expect(pageAt(0.5, 9)).toBe(5)
+    expect(pageAt(1, 9)).toBe(9)
+    expect(pageAt(0.5, 4)).toBe(3)
+    expect(pageAt(0.7, 1)).toBe(1)
   })
 })

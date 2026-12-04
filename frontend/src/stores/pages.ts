@@ -85,6 +85,13 @@ export const usePagesStore = defineStore('pages', {
         this.error = t('library.markFailed', { error: (e as Error).message })
       }
     },
+    /** Keeps how far a page was read, from 0 (its start) to 1 (its end), to open it there again.
+     * A place that cannot be kept is not worth a message: the page opens where it was before. */
+    async place(page: SavedPage, position: number) {
+      if (page.position === position) return
+      page.position = position
+      await api(`/pages/${page.id}/position`, { method: 'PUT', json: { position } }).catch(() => undefined)
+    },
     async remove(id: number) {
       try {
         await api(`/pages/${id}`, { method: 'DELETE' })

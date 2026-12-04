@@ -405,6 +405,26 @@ def check_kept_article(page, url):
     page.set_viewport_size(dict(width=990, height=750))
 
 
+def check_reading_place(page, url):
+    """A page of the library opens again where it was left."""
+    page.goto(url + 'library?save=' + quote('https://example.org/long', safe=''))
+    dialog = page.get_by_role('dialog')
+    counter = dialog.locator('.counter')
+    expect(counter).to_have_text(re.compile(r'^1 / '))
+    total = int(counter.inner_text().split('/')[1])
+    assert total >= 4, total
+    tap(page, 0.9)
+    tap(page, 0.9)
+    expect(counter).to_have_text(f'3 / {total}')
+    page.keyboard.press('Escape')
+    page.reload()
+    page.get_by_role('button', name='example.org').filter(has_text='example.org').first.click()
+    expect(counter).to_have_text(f'3 / {total}')
+    page.keyboard.press('Escape')
+    page.get_by_role('button', name='Remove').first.click()
+    expect(page.get_by_text('No pages yet.')).to_be_visible()
+
+
 def check_words(page, url):
     """A word selected in an article is looked up in Wiktionary or on Google, without turning the page."""
     page.goto(url)
@@ -744,6 +764,7 @@ if __name__ == '__main__':
             check_library(page, address)
             check_shared(page, address)
             check_kept_article(page, address)
+            check_reading_place(page, address)
             check_words(page, address)
             check_explained(page, address)
             check_menu(page, address)
