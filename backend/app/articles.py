@@ -66,6 +66,18 @@ AD_LABELS = {
 HOLDS = {'article', 'body', 'column', 'content', 'main'}
 
 
+# Where an element of a caption is set apart from the text next to it, until the caption is read.
+APART = '\x00'
+
+
+def apart(caption):
+    """A caption with a space where an element is set apart (`APART`), but next to punctuation that
+    keeps to the word before or after it, or to a space."""
+    caption = re.sub(r'\x00+(?=[\s.,;:!?)\]}»”’，。、：；！？）」』]|$)', '', caption)
+    caption = re.sub(r'(?<=[\s(\[{«“‘，。、：；！？（「『])\x00+|^\x00+', '', caption)
+    return re.sub(r'\x00+', ' ', caption)
+
+
 def words(name):
     """The words of a class or id, split at dashes, underscores, and capitals."""
     return {word.lower() for word in re.findall(r'[A-Z]*[a-z0-9]+|[A-Z]+', name)}
@@ -160,6 +172,9 @@ class ArticleParser(HTMLParser):
     # Text only screen readers are given, such as BBC's "Image caption, ".
     unseen = {'visually-hidden', 'sr-only', 'screen-reader-text'}
     headings = set('h2 h3 h4 h5 h6'.split())
+    # Elements set inside a word as readily as around one; any other element in a caption, such as
+    # the credit of the picture, is set apart from the text next to it.
+    phrasing = set('a abbr b bdi bdo code em i mark q s sub sup u'.split())
     # Elements that hold the page or its article, however they are named.
     holders = {'html', 'body', 'main', 'article'}
     void = set('area base br col embed hr img input link meta param source track wbr'.split())
@@ -218,7 +233,7 @@ class ArticleParser(HTMLParser):
 
     def end_figure(self):
         figure = self.figures.pop()
-        caption = ' '.join(''.join(figure['caption']).split())
+        caption = ' '.join(apart(''.join(figure['caption'])).split())
         if figure['media'] is not None:
             figure['media']['text'] = caption
         elif caption:
@@ -233,9 +248,15 @@ class ArticleParser(HTMLParser):
                 return 'quote'
         return 'paragraph'
 
+    def set_apart(self, tag, state):
+        """Sets an element inside a caption apart from the text next to it, but for one of phrasing."""
+        if state.caption and not state.hidden and tag not in self.phrasing:
+            self.figures[-1]['caption'].append(APART)
+
     def handle_starttag(self, tag, attrs):
         if tag in self.block_tags:
             self.flush()
+        self.set_apart(tag, self.state)
         attrs = {name: value or '' for name, value in attrs}
         if tag == 'meta' and attrs.get('property') == 'og:image' and not self.page_image:
             self.page_image = picture({'src': attrs.get('content', '')}, self.base)
@@ -316,6 +337,7 @@ class ArticleParser(HTMLParser):
                     self.flush()
                 while len(self.figures) > state.figures:
                     self.end_figure()
+                self.set_apart(tag, state)
                 self.state = state
                 del self.stack[index:]
                 break

@@ -380,3 +380,28 @@ def test_links_to_skip_a_part_of_the_page_and_to_prefer_the_site_on_google_are_l
         {"kind": "paragraph", "text": "Skip the queue, the guide says; skip to the tips."},
     ]
 
+
+def test_the_credit_of_a_picture_is_set_apart_from_its_caption():
+    """As DW and Bant set the credit in an element of its own, right after the caption."""
+    parser = ArticleParser("https://example.org/story")
+    parser.feed(
+        '<article><p>Text.</p><figure><img src="/a.jpg" alt=""><figcaption>Waltz at the UN since September 2025'
+        '<small class="copyright">Image: Frank Franklin II/AP</small></figcaption></figure>'
+        '<figure><img src="/b.jpg" alt=""><figcaption><span>Morphine, 1995</span>Fotoğraf: Pauline'
+        ' — <em>Cure</em>d at the Mus<a href="/m">ée</a></figcaption></figure></article>'
+    )
+    assert [block["text"] for block in parser.blocks()] == [
+        "Text.",
+        "Waltz at the UN since September 2025 Image: Frank Franklin II/AP",
+        "Morphine, 1995 Fotoğraf: Pauline — Cured at the Musée",
+    ]
+
+
+def test_a_credit_set_apart_keeps_to_the_punctuation_around_it():
+    parser = ArticleParser("https://example.org/story")
+    parser.feed(
+        '<article><p>Text.</p><figure><img src="/a.jpg" alt=""><figcaption>The caddie. (<span>Getty Images</span>)'
+        ' Source: <span>Inside Airbnb</span>.<span class="visually-hidden">圖像加註文字，</span><span>案情</span></figcaption>'
+        '</figure></article>'
+    )
+    assert parser.blocks()[1]["text"] == "The caddie. (Getty Images) Source: Inside Airbnb. 案情"
