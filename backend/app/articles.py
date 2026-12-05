@@ -11,14 +11,17 @@ from .problem import Problem
 class State(NamedTuple):
     """What holds inside an element: whether its text is left out, the group it is read into,
     whether it shows a picture or video (whose text, but the caption, is not the article's),
-    whether it is inside a link to another page, whether its text is a caption, and how many
-    figures it is inside."""
+    whether it is inside a link to another page, whether its text is a caption, how many
+    figures it is inside, the elements named as standing around the article that it is inside
+    (by the order they were opened in), and whether it is inside a link to another part of the page."""
     hidden: bool
     group: int
     media: bool = False
     linked: bool = False
     caption: bool = False
     figures: int = 0
+    around: tuple[int, ...] = ()
+    jump: bool = False
 
 
 # The pictures a page can show; anything else (a script, a page, an SVG) is not passed on.
@@ -34,6 +37,60 @@ PLAYERS = (
     (re.compile(r'^(?:https?:)?//(?:www\.)?youtube(?:-nocookie)?\.com/embed/([\w-]{6,20})'), 'https://www.youtube-nocookie.com/embed/{}'),
     (re.compile(r'^(?:https?:)?//player\.vimeo\.com/video/(\d+)'), 'https://player.vimeo.com/video/{}'),
 )
+# The words a page names (in its classes and ids) what stands around an article rather than in
+# it, after Mozilla's Readability: advertisements, and the buttons to share the article, links to
+# related ones, and comments.
+ADVERTS = {'ad', 'ads', 'adv', 'advert', 'adverts', 'advertisement', 'advertisements', 'advertising', 'advt', 'adsense'}
+EXTRAS = {'share', 'shares', 'sharing', 'social', 'socials', 'sns', 'related', 'comment', 'comments', 'disqus'}
+# The addresses that share a page on a social network or by mail, as its buttons link to them, and
+# the one that asks Google to prefer the site.
+SHARING = re.compile(
+    r'(facebook\.com/sharer|(twitter|x)\.com/(intent|share)|linkedin\.com/share|api\.whatsapp\.com/send|//wa\.me/'
+    r'|reddit\.com/submit|pinterest\.[a-z.]+/pin/create|t(elegram)?\.me/share|bsky\.app/intent|threads\.(net|com)/intent'
+    r'|[?&]action=share\b|^mailto:\?|google\.[a-z.]+/preferences/source)', re.I)
+# What a link to another part of the page says when it lets the reader skip one, as DW and BBC do.
+SKIP = re.compile(r'(skip|jump|passer)\b', re.I)
+# The text, but links, below which an element standing around an article is left out of it. An
+# advertisement's place holds its label, not text: one that holds more is the article's, as a page
+# laid out around its advertisements is.
+OWN_TEXT = 200
+# What labels an advertisement in the languages of the directory, when it stands as a line of its own.
+AD_LABELS = {
+    'ad', 'ads', 'advertisement', 'advertisements', 'sponsored', 'advertisement - scroll to continue',
+    'advertisement - continue reading below', 'story continues below advertisement', 'continua após a publicidade',
+    'passer la publicité',
+    '광고', '반응형', '広告', '广告', '廣告', 'publicidad', 'anuncio', 'publicité', 'anzeige', 'werbung', 'pubblicità',
+    'publicidade', 'anúncio', 'reklama', 'реклама', 'reklam', 'quảng cáo', 'โฆษณา', 'iklan', 'विज्ञापन', 'বিজ্ঞাপন',
+}
+# Words that say an element holds the article.
+HOLDS = {'article', 'body', 'column', 'content', 'main'}
+
+
+def words(name):
+    """The words of a class or id, split at dashes, underscores, and capitals."""
+    return {word.lower() for word in re.findall(r'[A-Z]*[a-z0-9]+|[A-Z]+', name)}
+
+
+def around(attrs):
+    """What an element stands around an article as, as a name of it says ('advert' or 'extra'),
+    unless another of its names says it holds the article (`post-content-wrap has-share-float`);
+    None for any other element."""
+    named = [words(name) for name in (attrs.get('class', '') + ' ' + attrs.get('id', '')).split()]
+    if any(not found.isdisjoint(HOLDS) and found.isdisjoint(ADVERTS | EXTRAS) for found in named):
+        return None
+    if any(not found.isdisjoint(EXTRAS) for found in named):
+        return 'extra'
+    if any(not found.isdisjoint(ADVERTS) for found in named):
+        return 'advert'
+    return None
+
+
+def left_out(element, total):
+    """Whether an element standing around an article is left out of it, by the text it holds:
+    little that is not a link, or, but for an advertisement's place, less than half of the text."""
+    if element['text'] - element['linked'] < OWN_TEXT:
+        return True
+    return element['kind'] == 'extra' and element['text'] * 2 < total
 
 
 def player(src):
@@ -103,6 +160,8 @@ class ArticleParser(HTMLParser):
     # Text only screen readers are given, such as BBC's "Image caption, ".
     unseen = {'visually-hidden', 'sr-only', 'screen-reader-text'}
     headings = set('h2 h3 h4 h5 h6'.split())
+    # Elements that hold the page or its article, however they are named.
+    holders = {'html', 'body', 'main', 'article'}
     void = set('area base br col embed hr img input link meta param source track wbr'.split())
 
     def __init__(self, base=''):
@@ -124,7 +183,11 @@ class ArticleParser(HTMLParser):
         self.groups = [[]]
         self.ranks = [0]
         self.state = State(hidden=False, group=0)
+        # The elements named as standing around the article, and the text each holds.
+        self.elements = []
         self.fragments = []
+        # Whether all of the text being collected is in links to other parts of the page.
+        self.jumps_only = True
 
     @property
     def hidden(self):
@@ -136,8 +199,10 @@ class ArticleParser(HTMLParser):
 
     def flush(self):
         line = ' '.join(''.join(self.fragments).split())
-        if line:
-            self.groups[self.group].append({'kind': self.kind(), 'text': line})
+        skip = self.jumps_only and SKIP.match(line)
+        self.jumps_only = True
+        if line and line.lower() not in AD_LABELS and not skip:
+            self.groups[self.group].append({'kind': self.kind(), 'text': line, 'around': self.state.around})
         self.fragments.clear()
 
     def add(self, block):
@@ -146,7 +211,8 @@ class ArticleParser(HTMLParser):
         # A picture shown twice (a page's placeholder and the picture itself) is kept once.
         shown = next((b for b in self.groups[self.group] if block['kind'] == 'image' and b.get('src') == block['src']), None)
         if shown is None:
-            self.groups[self.group].append(block)
+            self.groups[self.group].append({**block, 'around': self.state.around})
+            block = self.groups[self.group][-1]
         if self.state.figures and self.figures[-1]['media'] is None:
             self.figures[-1]['media'] = shown or block
 
@@ -156,7 +222,7 @@ class ArticleParser(HTMLParser):
         if figure['media'] is not None:
             figure['media']['text'] = caption
         elif caption:
-            self.groups[self.group].append({'kind': 'paragraph', 'text': caption})
+            self.groups[self.group].append({'kind': 'paragraph', 'text': caption, 'around': figure['around']})
 
     def kind(self):
         """What the text being collected is, by the innermost element that says so."""
@@ -198,16 +264,23 @@ class ArticleParser(HTMLParser):
         self.stack.append((tag, self.state))
         hidden = (self.hidden or tag in self.ignored or 'hidden' in attrs
                   or attrs.get('aria-hidden') == 'true' or attrs.get('data-block') in self.news_extras
-                  or not self.unseen.isdisjoint(attrs.get('class', '').split()))
+                  or not self.unseen.isdisjoint(attrs.get('class', '').split())
+                  or (tag == 'a' and SHARING.search(attrs.get('href', ''))))
         self.state = self.state._replace(hidden=hidden)
         if self.hidden:
             return
+        kind = around(attrs) if tag not in self.holders else None
+        if kind:
+            # Left out once the page is read, by the text it holds (`left_out`).
+            self.elements.append({'kind': kind, 'text': 0, 'linked': 0})
+            self.state = self.state._replace(around=(*self.state.around, len(self.elements) - 1))
         if tag == 'a' and attrs.get('href'):
             # A picture in a link to a page is a writer's portrait or a promotion, not the article's.
-            self.state = self.state._replace(linked=not PICTURE_FILE.search(urlsplit(attrs['href']).path))
+            self.state = self.state._replace(linked=not PICTURE_FILE.search(urlsplit(attrs['href']).path),
+                                             jump=attrs['href'].startswith('#'))
         if tag == 'figure':
             self.flush()
-            self.figures.append({'media': None, 'caption': []})
+            self.figures.append({'media': None, 'caption': [], 'around': self.state.around})
             self.state = self.state._replace(figures=self.state.figures + 1, media=True)
         elif attrs.get('data-block') in self.news_media:
             self.state = self.state._replace(media=True)
@@ -256,6 +329,14 @@ class ArticleParser(HTMLParser):
             self.figures[-1]['caption'].append(data)
         elif not self.state.media:
             self.fragments.append(data)
+            if data.strip() and not self.state.jump:
+                self.jumps_only = False
+        else:
+            return
+        for element in self.state.around:
+            self.elements[element]['text'] += len(data.strip())
+            if self.state.linked:
+                self.elements[element]['linked'] += len(data.strip())
 
     @property
     def title(self):
@@ -263,17 +344,26 @@ class ArticleParser(HTMLParser):
         or else its <title>; empty when it has neither."""
         return self.shared_title or ' '.join(''.join(self.title_parts).split())
 
+    def leave_out_around(self, blocks):
+        """The blocks of a part of the page without those of the elements standing around the
+        article that are left out (`left_out`)."""
+        total = sum(len(block['text']) for block in blocks)
+        out = {element for block in blocks for element in block['around'] if left_out(self.elements[element], total)}
+        return [{key: value for key, value in block.items() if key != 'around'}
+                for block in blocks if out.isdisjoint(block['around'])]
+
     def blocks(self):
         self.flush()
         while self.figures:
             self.end_figure()
+        groups = [self.leave_out_around(lines) for lines in self.groups]
         # Pictures and videos do not count toward which part of the page is the article.
-        candidates = (i for i, lines in enumerate(self.groups) if any(line['kind'] not in ('image', 'video') for line in lines))
-        best = max(candidates, key=lambda i: (self.ranks[i], sum(len(line['text']) for line in self.groups[i])),
+        candidates = (i for i, lines in enumerate(groups) if any(line['kind'] not in ('image', 'video') for line in lines))
+        best = max(candidates, key=lambda i: (self.ranks[i], sum(len(line['text']) for line in groups[i])),
                    default=None)
         if best is None:
             raise ValueError('No readable content')
-        blocks = self.groups[best]
+        blocks = groups[best]
         if self.page_image and not any(block['kind'] in ('image', 'video') for block in blocks):
             blocks = [{'kind': 'image', 'src': self.page_image, 'alt': '', 'text': ''}, *blocks]
         return blocks

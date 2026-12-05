@@ -249,3 +249,134 @@ def test_the_article_answer_carries_the_title_of_its_page(client, monkeypatch):
     page = b"<head><title>A page</title></head><article><p>News.</p></article>"
     monkeypatch.setattr(articles, "fetch_public", lambda url: (page, url, headers))
     assert client.post("/api/article", json={"url": "https://example.org/story"}).json()["title"] == "A page"
+
+
+def test_advertisements_are_left_out():
+    """As DW, The Local and Kyiv Post mark the space of an advertisement, labelled for the reader."""
+    parser = ArticleParser()
+    parser.feed(
+        '<article><p>Opening.</p>'
+        '<div class="a1amioo0 advertisement no-box"><span class="label-top">Advertisement</span><div class="gpt-slot"></div></div>'
+        '<div class="tl-ad-container">Advertisement</div>'
+        '<div class="section-wrapper ad_between_paragraphs"><div class="ad-placeholder">Advertisement</div></div>'
+        '<div id="topAdv">ADVERTISEMENT</div><p>Closing.</p></article>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": "Opening."}, {"kind": "paragraph", "text": "Closing."}]
+
+
+def test_the_label_of_an_advertisement_is_left_out_in_any_language():
+    parser = ArticleParser()
+    parser.feed(
+        "<article><p>Opening.</p><p>ADVERTISEMENT</p><div>Anzeige</div><p>광고</p><p>Publicité</p>"
+        "<p>Advertisement - Scroll to continue</p><p>Ad blockers hide this.</p><p>Closing.</p></article>"
+    )
+    assert parser.blocks() == [
+        {"kind": "paragraph", "text": "Opening."},
+        {"kind": "paragraph", "text": "Ad blockers hide this."},
+        {"kind": "paragraph", "text": "Closing."},
+    ]
+
+
+def test_buttons_to_share_and_links_to_related_articles_and_comments_are_left_out():
+    parser = ArticleParser()
+    parser.feed(
+        '<article><div class="share"><ul class="share-list"><li>Facebook</li><li>Email</li></ul></div>'
+        '<div class="tdm_block_socials">X</div><p>Opening.</p>'
+        '<div id="td_social_sharing_article_top"><a>Reddit</a></div>'
+        '<div class="related_news"><h2>Related News</h2><p>Another story</p></div>'
+        '<section class="noticias-relacionadas btRelatedPosts"><p>Yet another story</p></section>'
+        '<div class="comments-box">Comments</div><p>Closing.</p></article>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": "Opening."}, {"kind": "paragraph", "text": "Closing."}]
+
+
+def test_an_article_named_after_what_stands_around_it_is_still_read():
+    """A theme names the article's wrapper after its floating share buttons, and WordPress names
+    an article after its tags."""
+    parser = ArticleParser()
+    parser.feed(
+        '<div class="post-content-wrap has-share-float"><p>Opening.</p></div>'
+        '<article class="post tag-ads tag-social-media"><p>Closing.</p></article>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": "Closing."}]
+    parser = ArticleParser()
+    parser.feed('<main><div class="post-content-wrap has-share-float"><p>Opening.</p></div><p>Closing.</p></main>')
+    assert parser.blocks() == [{"kind": "paragraph", "text": "Opening."}, {"kind": "paragraph", "text": "Closing."}]
+
+
+def test_an_article_in_a_layout_named_after_its_advertisements_is_still_read():
+    """As Asahi and freeCodeCamp wrap the whole page, and the advertisements in it."""
+    story = "A sentence of a long story. " * 8
+    parser = ArticleParser()
+    parser.feed(
+        f'<div class="l-wrapper gate-ad"><div class="inner ad-layout"><p>{story}</p>'
+        f'<div class="ad ad--top">Advertisement</div><p>{story}</p>'
+        '<div class="related-posts"><p>Other</p></div></div></div>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": story.strip()}] * 2
+
+
+def test_the_article_is_chosen_without_what_stands_around_it():
+    """As the Inquirer follows its article with a longer feed of other stories."""
+    parser = ArticleParser()
+    parser.feed(
+        "<article><p>The story itself.</p></article>"
+        '<article><div class="feed-with-ads"><p>Another story, at some length.</p><p>And yet another one.</p>'
+        '<div class="ad">Advertisement</div><p>And one more after that.</p></div></article>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": "The story itself."}]
+
+
+def test_text_set_in_an_element_named_after_advertisements_is_still_read():
+    """As Estadão sets the paragraphs between its advertisements, and as a letter pasted from
+    Gmail keeps its classes."""
+    long = "A paragraph of the article, long enough to be more than the label of an advertisement. " * 3
+    parser = ArticleParser()
+    parser.feed(
+        f'<article><p>{long}</p><div class="styles__MultiParagraphAdStyled-sc-1yb8ue6-0"><p>{long}</p></div>'
+        f'<div class="ii gt adO"><p>{long}</p></div><p>{long}</p></article>'
+    )
+    assert len(parser.blocks()) == 4
+
+
+def test_links_that_share_the_article_are_left_out():
+    """As Substack sets a button to share a post in its text, and as sites list the services."""
+    parser = ArticleParser()
+    parser.feed(
+        '<article><p>Opening.</p><p class="button-wrapper"><a class="button primary"'
+        ' href="https://example.substack.com/p/post?utm_content=share&amp;action=share"><span>Share</span></a></p>'
+        '<ul><li><a href="https://www.facebook.com/sharer/sharer.php?u=x">Facebook</a></li>'
+        '<li><a href="https://twitter.com/intent/tweet?url=x">X</a></li><li><a href="https://wa.me/?text=x">WhatsApp</a></li></ul>'
+        '<p>Closing, on <a href="https://www.facebook.com/somebody">Facebook</a>.</p></article>'
+    )
+    assert parser.blocks() == [
+        {"kind": "paragraph", "text": "Opening."},
+        {"kind": "paragraph", "text": "Closing, on Facebook."},
+    ]
+
+
+def test_the_places_of_advertisements_of_blogs_and_buttons_of_social_networks_are_left_out():
+    """As Tistory labels its advertisements, and as Asahi names its buttons of social networks."""
+    parser = ArticleParser()
+    parser.feed(
+        '<article><p>Opening.</p><div class="revenue_unit_wrap"><div class="revenue_unit_item adsense responsive">'
+        '<div class="revenue_unit_info">반응형</div></div></div>'
+        '<div class="SnsUtilityArea"><div class="SnsBtn"><ul><li>Share</li></ul></div></div><p>Closing.</p></article>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": "Opening."}, {"kind": "paragraph", "text": "Closing."}]
+
+
+def test_links_to_skip_a_part_of_the_page_and_to_prefer_the_site_on_google_are_left_out():
+    """As DW and BBC let a part of the page be skipped, and as sites ask to be preferred on Google."""
+    parser = ArticleParser()
+    parser.feed(
+        '<article><a href="https://www.google.com/preferences/source?q=dw.com">Prefer DW on Google</a>'
+        '<p>Opening.</p><a href="#post-1"><span>Skip next section What you need to know</span></a>'
+        '<a href="#end-of-list">Skip TOP 뉴스 and continue reading</a><p>Passer la publicité</p>'
+        '<p>Skip the queue, the guide says; <a href="#tips">skip to the tips</a>.</p></article>'
+    )
+    assert parser.blocks() == [
+        {"kind": "paragraph", "text": "Opening."},
+        {"kind": "paragraph", "text": "Skip the queue, the guide says; skip to the tips."},
+    ]
+
