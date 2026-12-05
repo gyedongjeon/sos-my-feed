@@ -305,6 +305,35 @@ def check_headline_on_a_phone(page, url):
     page.set_viewport_size(dict(width=990, height=750))
 
 
+def check_pages_line_up_on_a_phone(browser, url):
+    """Every page of a long text starts at the left edge of the page shown, on a phone whose
+    screen is not a whole number of pixels wide, so that no line runs past its right edge."""
+    page = browser.new_page(viewport=dict(width=393, height=800), device_scale_factor=2.75)
+    # A phone's width in CSS pixels is often fractional (1080 / 2.625 = 411.43); Chrome here
+    # takes whole ones, so the margin makes up the fraction.
+    page.add_init_script('''addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML(
+        'beforeend', '<style>dialog.reader { padding-left: 16.6px !important }</style>'))''')
+    page.goto(url)
+    page.get_by_role('button', name='Source Long article').click()
+    dialog = page.get_by_role('dialog')
+    counter = dialog.locator('.counter')
+    expect(counter).to_have_text(re.compile(r'^1 / ([89]|\d{2,})$'))
+    total = int(counter.inner_text().split(' / ')[1])
+    view = dialog.locator('.view')
+    assert view.evaluate('view => view.getBoundingClientRect().width % 1 !== 0')
+    for shown in range(1, total + 1):
+        expect(counter).to_have_text(f'{shown} / {total}')
+        # Once the page has slid in: the lines on it start where it starts.
+        page.wait_for_function('''() => {
+            const view = document.querySelector('dialog.reader .view').getBoundingClientRect()
+            const lines = [...document.querySelectorAll('dialog.reader article p')].flatMap(p => [...p.getClientRects()])
+                .filter(line => line.right > view.left && line.left < view.right)
+            return lines.length && lines.every(line => Math.abs(line.left - view.left) < 0.5)
+        }''', timeout=2000)
+        page.keyboard.press('ArrowRight')
+    page.close()
+
+
 def check_page_from_no_feed(page, url):
     """An address that is not a feed is offered to be read as a page, under the title it gives itself."""
     page.goto(url)
@@ -931,6 +960,7 @@ if __name__ == '__main__':
             check_reader(page, address)
             check_media(page, address)
             check_headline_on_a_phone(page, address)
+            check_pages_line_up_on_a_phone(browser, address)
             check_page_from_no_feed(page, address)
             check_named_feed(page, address)
             check_library(page, address)

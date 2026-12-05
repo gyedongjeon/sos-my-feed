@@ -95,10 +95,14 @@ function turn(to: number) {
 let startAt = props.startAt
 
 function paginate() {
-  if (!view.value?.clientWidth || !sheet.value) return
+  // Measured to the fraction of a pixel, as the columns are laid out: a phone's screen is seldom
+  // a whole number of pixels wide, and a width rounded off would put each page a little further
+  // off its place than the one before.
+  const shown = view.value?.getBoundingClientRect().width
+  if (!shown || !sheet.value) return
   // The word is elsewhere once the text is laid out anew.
-  if (width.value && width.value !== view.value.clientWidth) chosen.value = null
-  width.value = view.value.clientWidth
+  if (width.value && width.value !== shown) chosen.value = null
+  width.value = shown
   total.value = pageCount(sheet.value.scrollWidth, width.value)
   if (startAt !== undefined && status.value === 'ready') {
     // Once, when the text is first laid out: where it was left before.
